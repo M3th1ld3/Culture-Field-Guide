@@ -19,7 +19,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <aside className="hidden md:flex w-64 flex-col border-r bg-card shadow-sm fixed h-full z-10">
         <div className="p-6">
           <h1 className="font-serif text-2xl font-bold text-primary tracking-tight">
-            Culture<span className="text-secondary">Agent</span>
+            Culture<span className="text-secondary">Catalyst</span>
           </h1>
           <p className="text-xs text-muted-foreground mt-1">Powered by Jamie Notter</p>
         </div>
@@ -57,7 +57,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       {/* Mobile Header */}
       <div className="md:hidden fixed top-0 left-0 right-0 h-16 bg-card border-b flex items-center justify-between px-4 z-20">
         <h1 className="font-serif text-xl font-bold text-primary">
-          Culture<span className="text-secondary">Agent</span>
+          Culture<span className="text-secondary">Catalyst</span>
         </h1>
         {/* Mobile menu trigger would go here - simplified for mockup */}
       </div>
