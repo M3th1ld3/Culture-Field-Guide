@@ -2,11 +2,56 @@ import Layout from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { ArrowRight, CheckCircle2, Terminal, ShieldAlert, Sparkles, Zap, BrainCircuit, Eye } from "lucide-react";
+import { ArrowRight, CheckCircle2, Terminal, ShieldAlert, Sparkles, Zap, BrainCircuit, Eye, Briefcase } from "lucide-react";
 import heroBg from "@assets/generated_images/minimalist_abstract_pattern_representing_a_disruption_in_a_structured_system.png";
 import { Link } from "wouter";
+import { usePersona } from "@/hooks/use-persona";
 
 export default function Dashboard() {
+  const { persona } = usePersona();
+
+  // Content personalization map
+  const content = {
+    Hacker: {
+        status: "SYSTEM STATUS: OPPORTUNITY DETECTED",
+        statusColor: "text-secondary",
+        statusBg: "bg-primary",
+        greeting: "Agent Alex, your mission today is radical transparency. The corporate firewall is down. Time to act.",
+        primaryAction: "Log Observation",
+        secondaryAction: "View Exploit Kit",
+        statsTitle: "Infiltration Level",
+        statsSub: "Mission Consistency",
+        quote: "Culture isn't what management says it is. It's what happens when they leave the room.",
+        author: "-- Jamie Notter // ROOT_USER"
+    },
+    Catalyst: {
+        status: "CATALYST STATUS: REACTION PRIMED",
+        statusColor: "text-orange-500",
+        statusBg: "bg-primary",
+        greeting: "Catalyst Alex, the organization is stagnant. It needs a spark. Today's focus: Radical Transparency.",
+        primaryAction: "Log Reaction",
+        secondaryAction: "Catalyst Tools",
+        statsTitle: "Reaction Momentum",
+        statsSub: "Spark Frequency",
+        quote: "You are the accelerant. Without you, the potential energy of this team remains dormant.",
+        author: "-- Jamie Notter // Chief Catalyst"
+    },
+    Agent: {
+        status: "MISSION STATUS: ON TRACK",
+        statusColor: "text-blue-500",
+        statusBg: "bg-primary",
+        greeting: "Agent Alex, your directive is clear. Implement Radical Transparency protocols to align the team.",
+        primaryAction: "File Report",
+        secondaryAction: "Agency Resources",
+        statsTitle: "Mission Progress",
+        statsSub: "Protocol Adherence",
+        quote: "Change is not an accident. It is a designed outcome of intentional leadership.",
+        author: "-- Jamie Notter // Director of Change"
+    }
+  };
+
+  const activeContent = persona ? content[persona] : content["Hacker"];
+
   // Mock daily content rotation
   const dailyContent = {
     type: "Pattern Spotting",
@@ -25,9 +70,9 @@ export default function Dashboard() {
         </div>
         <div className="relative z-10 p-8 md:p-12 flex flex-col md:flex-row gap-8 items-start">
           <div className="max-w-2xl flex-1">
-            <div className="inline-flex items-center gap-2 bg-primary text-secondary px-3 py-1 text-xs font-mono font-bold mb-4">
-              <span className="w-2 h-2 bg-secondary rounded-full animate-pulse"></span>
-              SYSTEM STATUS: OPPORTUNITY DETECTED
+            <div className={`inline-flex items-center gap-2 ${activeContent.statusBg} ${activeContent.statusColor} px-3 py-1 text-xs font-mono font-bold mb-4`}>
+              <span className={`w-2 h-2 ${activeContent.statusColor} bg-current rounded-full animate-pulse`}></span>
+              {activeContent.status}
             </div>
             
             <div className="mb-6">
@@ -50,12 +95,12 @@ export default function Dashboard() {
             <div className="flex flex-wrap gap-4">
               <Link href="/journal">
                 <Button size="lg" className="bg-primary text-secondary hover:bg-primary/90 shadow-none border-2 border-transparent hover:border-secondary transition-all rounded-none font-bold">
-                  <Terminal className="mr-2 h-4 w-4" /> Log Observation
+                  <Terminal className="mr-2 h-4 w-4" /> {activeContent.primaryAction}
                 </Button>
               </Link>
               <Link href="/resources">
                 <Button size="lg" variant="outline" className="bg-white border-2 border-primary text-primary hover:bg-muted rounded-none font-bold shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:translate-y-[1px] hover:shadow-none transition-all">
-                  Browse Patterns
+                  {activeContent.secondaryAction}
                 </Button>
               </Link>
             </div>
@@ -69,14 +114,14 @@ export default function Dashboard() {
           <Card className="border-2 border-primary shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] bg-white rounded-none">
             <CardHeader className="pb-2 border-b border-dashed">
               <CardTitle className="font-mono text-lg uppercase tracking-wider flex items-center gap-2">
-                <ShieldAlert className="h-4 w-4" /> Infiltration Level
+                <ShieldAlert className="h-4 w-4" /> {activeContent.statsTitle}
               </CardTitle>
             </CardHeader>
             <CardContent className="pt-4">
               <div className="space-y-4">
                 <div className="flex justify-between text-xs font-mono font-bold uppercase">
-                  <span>Experiments Run</span>
-                  <span className="bg-primary text-white px-1">4/5</span>
+                  <span>{activeContent.statsSub}</span>
+                  <span className="bg-primary text-white px-1">80%</span>
                 </div>
                 <Progress value={80} className="h-4 rounded-none border border-primary bg-muted [&>div]:bg-primary" />
                 
@@ -96,9 +141,9 @@ export default function Dashboard() {
                   :: MINDSET SHIFT ::
               </div>
               <p className="font-mono text-primary font-bold text-lg leading-relaxed">
-                "Stop trying to 'get buy-in'. Start running experiments that prove value."
+                "{activeContent.quote}"
               </p>
-              <p className="text-xs font-mono text-muted-foreground mt-4 block text-right">-- Myth Buster #42</p>
+              <p className="text-xs font-mono text-muted-foreground mt-4 block text-right">{activeContent.author}</p>
             </CardContent>
           </Card>
         </div>
