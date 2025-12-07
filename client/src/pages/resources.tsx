@@ -2,56 +2,62 @@ import Layout from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { PlayCircle, FileText, Download, Lock, Unlock } from "lucide-react";
+import { PlayCircle, FileText, Download, Lock, FlaskConical, Eye, BrainCircuit, Zap } from "lucide-react";
 
 export default function Resources() {
   const resources = [
     {
-      title: "The 5 Dysfunctions of a Team",
-      type: "Video",
-      duration: "12 min",
-      category: "Teamwork",
-      description: "A breakdown of Lencioni's model. How to identify system bugs in your team's OS.",
+      title: "The 'Meeting After the Meeting'",
+      type: "Guide",
+      duration: "5 min read",
+      category: "Pattern Spotting",
+      icon: Eye,
+      description: "How to identify when psychological safety is missing from formal spaces.",
       locked: false
     },
     {
-      title: "Radical Candor Cheat Sheet",
-      type: "PDF",
-      duration: "3 pages",
-      category: "Communication",
-      description: "Quick reference code for giving feedback that bypasses defensive firewalls.",
+      title: "The 'No Agenda' Refusal",
+      type: "Experiment",
+      duration: "1 week",
+      category: "Experiment Bank",
+      icon: FlaskConical,
+      description: "A script and tracker for declining meetings that lack clear purpose.",
       locked: false
     },
     {
-      title: "Meeting Audit Template",
+      title: "Myth: 'Culture Takes Years to Change'",
+      type: "Article",
+      duration: "3 min read",
+      category: "Mindset Shift",
+      icon: BrainCircuit,
+      description: "Why this common belief keeps you stuck, and how to change culture in 2 weeks.",
+      locked: false
+    },
+    {
+      title: "The 'Safe Space' Protocol",
+      type: "Tactic",
+      duration: "Interactive",
+      category: "Micro-Strategy",
+      icon: Zap,
+      description: "A 2-minute opening for meetings to invite dissenting opinions safely.",
+      locked: true
+    },
+    {
+      title: "Organizational Network Analysis",
       type: "Tool",
       duration: "Template",
-      category: "Productivity",
-      description: "Use this to evaluate whether your recurring meetings are actually driving value or just wasting CPU.",
-      locked: false
-    },
-    {
-      title: "Culture Map Exercise",
-      type: "Workshop",
-      duration: "60 min",
-      category: "Strategy",
-      description: "A facilitated session guide to map out your team's current vs. desired culture.",
+      category: "Pattern Spotting",
+      icon: Eye,
+      description: "Map out who actually influences decisions versus the org chart.",
       locked: true
     },
     {
-      title: "Building Trust Remotely",
-      type: "Article",
-      duration: "5 min read",
-      category: "Remote Work",
-      description: "Key strategies for maintaining high trust when you can't see each other daily.",
-      locked: true
-    },
-    {
-      title: "Conflict Resolution Script",
-      type: "Script",
-      duration: "Interactive",
-      category: "Conflict",
-      description: "Fill-in-the-blank scripts for navigating difficult conversations with peers.",
+      title: "The 'Feedback Fast'",
+      type: "Experiment",
+      duration: "2 weeks",
+      category: "Experiment Bank",
+      icon: FlaskConical,
+      description: "Stop giving feedback and start asking questions only. See what happens.",
       locked: true
     }
   ];
@@ -68,7 +74,8 @@ export default function Resources() {
           <Card key={i} className="flex flex-col border-2 border-primary shadow-none hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] transition-all duration-200 group rounded-none bg-white">
             <CardHeader>
               <div className="flex justify-between items-start mb-2">
-                <Badge variant="secondary" className="bg-primary text-secondary hover:bg-primary font-mono rounded-none uppercase text-[10px] tracking-wider">
+                <Badge variant="secondary" className="bg-primary text-secondary hover:bg-primary font-mono rounded-none uppercase text-[10px] tracking-wider flex items-center gap-1">
+                  <resource.icon className="h-3 w-3" />
                   {resource.category}
                 </Badge>
                 <span className="text-xs text-muted-foreground font-mono font-bold">{resource.duration}</span>
@@ -92,10 +99,10 @@ export default function Resources() {
                 }
               >
                 {resource.locked ? <Lock className="mr-2 h-4 w-4" /> : 
-                 resource.type === "Video" ? <PlayCircle className="mr-2 h-4 w-4" /> : 
-                 resource.type === "PDF" ? <Download className="mr-2 h-4 w-4" /> : 
-                 <FileText className="mr-2 h-4 w-4" />}
-                {resource.locked ? "Access Denied (Pro)" : `Access ${resource.type}`}
+                 resource.type === "Experiment" ? <FlaskConical className="mr-2 h-4 w-4" /> : 
+                 resource.type === "Guide" ? <FileText className="mr-2 h-4 w-4" /> : 
+                 <Zap className="mr-2 h-4 w-4" />}
+                {resource.locked ? "Access Denied (Pro)" : `Deploy ${resource.type}`}
               </Button>
             </CardFooter>
           </Card>
