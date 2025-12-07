@@ -5,7 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { format } from "date-fns";
-import { Calendar as CalendarIcon, Save, Sparkles } from "lucide-react";
+import { Calendar as CalendarIcon, Save, Terminal, Code } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 
@@ -15,10 +15,10 @@ export default function Journal() {
   return (
     <Layout>
       <div className="max-w-3xl mx-auto">
-        <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+        <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8 border-b pb-4 border-dashed">
           <div>
-            <h1 className="font-serif text-3xl font-bold text-primary">Daily Reflection</h1>
-            <p className="text-muted-foreground">Capture your thoughts and track your cultural impact.</p>
+            <h1 className="font-mono text-3xl font-bold text-primary tracking-tight">Daily Mission Log</h1>
+            <p className="text-muted-foreground font-mono text-sm mt-1">Capture your observations. Hack the culture.</p>
           </div>
           
           <Popover>
@@ -26,20 +26,21 @@ export default function Journal() {
               <Button
                 variant={"outline"}
                 className={cn(
-                  "w-[240px] justify-start text-left font-normal border-primary/20",
+                  "w-[240px] justify-start text-left font-normal border-2 border-primary rounded-none shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:translate-y-[1px] hover:shadow-none font-mono",
                   !date && "text-muted-foreground"
                 )}
               >
                 <CalendarIcon className="mr-2 h-4 w-4" />
-                {date ? format(date, "PPP") : <span>Pick a date</span>}
+                {date ? format(date, "PPP") : <span>Select Date</span>}
               </Button>
             </PopoverTrigger>
-            <PopoverContent className="w-auto p-0" align="end">
+            <PopoverContent className="w-auto p-0 rounded-none border-2 border-primary shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]" align="end">
               <Calendar
                 mode="single"
                 selected={date}
                 onSelect={setDate}
                 initialFocus
+                className="rounded-none"
               />
             </PopoverContent>
           </Popover>
@@ -47,50 +48,54 @@ export default function Journal() {
 
         <div className="space-y-8">
           {/* Prompt Section */}
-          <div className="bg-secondary/5 rounded-xl p-6 border border-secondary/20">
-            <div className="flex items-center gap-2 mb-3">
-              <Sparkles className="h-5 w-5 text-secondary" />
-              <h2 className="font-bold text-lg text-primary">Today's Prompt</h2>
+          <div className="bg-primary text-primary-foreground p-6 shadow-[4px_4px_0px_0px_rgba(200,200,200,1)] relative overflow-hidden">
+            <div className="absolute top-0 right-0 p-2 opacity-20">
+               <Terminal className="h-24 w-24" />
             </div>
-            <p className="text-xl font-serif text-primary/90 leading-relaxed">
-              "Identify one moment today where a process or rule got in the way of common sense. What did you do about it?"
-            </p>
+            <div className="relative z-10">
+              <div className="flex items-center gap-2 mb-3">
+                <span className="bg-secondary text-primary px-2 py-0.5 text-xs font-mono font-bold uppercase">Active Challenge</span>
+              </div>
+              <p className="text-xl font-mono font-medium leading-relaxed">
+                "Identify one moment today where a process or rule got in the way of common sense. What did you do about it?"
+              </p>
+            </div>
           </div>
 
           {/* Writing Area */}
-          <div className="bg-white rounded-xl shadow-sm border p-6 md:p-8 space-y-6">
+          <div className="bg-white border-2 border-primary p-6 md:p-8 space-y-6 shadow-[8px_8px_0px_0px_rgba(0,0,0,0.1)]">
             <div className="space-y-2">
-              <Label htmlFor="situation" className="text-base font-semibold text-primary">The Situation</Label>
+              <Label htmlFor="situation" className="text-sm font-bold text-primary uppercase font-mono bg-muted inline-block px-2 py-1">The Situation</Label>
               <Textarea 
                 id="situation" 
-                placeholder="Describe what happened..." 
-                className="min-h-[100px] bg-muted/30 border-none focus-visible:ring-1 focus-visible:ring-secondary text-lg resize-none" 
+                placeholder="Describe the system failure..." 
+                className="min-h-[100px] bg-white border-2 border-muted focus-visible:ring-0 focus-visible:border-primary text-lg resize-none rounded-none font-sans p-4" 
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="action" className="text-base font-semibold text-primary">My Action</Label>
+              <Label htmlFor="action" className="text-sm font-bold text-primary uppercase font-mono bg-muted inline-block px-2 py-1">My Exploit / Action</Label>
               <Textarea 
                 id="action" 
-                placeholder="What specific step did you take to shift the culture?" 
-                className="min-h-[100px] bg-muted/30 border-none focus-visible:ring-1 focus-visible:ring-secondary text-lg resize-none" 
+                placeholder="What specific step did you take to disrupt the pattern?" 
+                className="min-h-[100px] bg-white border-2 border-muted focus-visible:ring-0 focus-visible:border-primary text-lg resize-none rounded-none font-sans p-4" 
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="impact" className="text-base font-semibold text-primary">The Impact</Label>
+              <Label htmlFor="impact" className="text-sm font-bold text-primary uppercase font-mono bg-muted inline-block px-2 py-1">System Impact</Label>
               <Textarea 
                 id="impact" 
-                placeholder="What was the result? How did others react?" 
-                className="min-h-[100px] bg-muted/30 border-none focus-visible:ring-1 focus-visible:ring-secondary text-lg resize-none" 
+                placeholder="What was the result? How did the system respond?" 
+                className="min-h-[100px] bg-white border-2 border-muted focus-visible:ring-0 focus-visible:border-primary text-lg resize-none rounded-none font-sans p-4" 
               />
             </div>
           </div>
 
           <div className="flex justify-end gap-4">
-            <Button variant="ghost" className="text-muted-foreground">Save Draft</Button>
-            <Button size="lg" className="bg-primary hover:bg-primary/90 text-white min-w-[150px] shadow-lg">
-              <Save className="mr-2 h-4 w-4" /> Log Entry
+            <Button variant="ghost" className="text-muted-foreground font-mono hover:bg-destructive/10 hover:text-destructive">Discard Changes</Button>
+            <Button size="lg" className="bg-primary hover:bg-primary/90 text-white min-w-[150px] shadow-[4px_4px_0px_0px_rgba(0,0,0,0.2)] rounded-none font-mono font-bold border-2 border-transparent hover:border-secondary">
+              <Save className="mr-2 h-4 w-4" /> Commit Log
             </Button>
           </div>
         </div>

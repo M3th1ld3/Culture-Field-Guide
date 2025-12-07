@@ -4,40 +4,43 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: 'DM Sans', sans-serif;
-  --font-serif: 'Libre Baskerville', serif;
+  --font-sans: 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  
+  /* Using the mono font for headings to give it that 'hacker' vibe */
+  --font-serif: 'JetBrains Mono', monospace; 
 
-  --color-background: hsl(40 20% 98%); /* Warm off-white */
-  --color-foreground: hsl(222 47% 15%); /* Deep slate for text */
+  --color-background: hsl(0 0% 98%); /* Stark white/grey */
+  --color-foreground: hsl(0 0% 10%); /* Almost black */
   
   --color-card: hsl(0 0% 100%);
-  --color-card-foreground: hsl(222 47% 15%);
+  --color-card-foreground: hsl(0 0% 10%);
   
   --color-popover: hsl(0 0% 100%);
-  --color-popover-foreground: hsl(222 47% 15%);
+  --color-popover-foreground: hsl(0 0% 10%);
   
-  --color-primary: hsl(222 47% 20%); /* Deep corporate blue */
+  --color-primary: hsl(0 0% 9%); /* Jet black */
   --color-primary-foreground: hsl(0 0% 100%);
   
-  --color-secondary: hsl(173 58% 39%); /* Teal for growth/culture */
-  --color-secondary-foreground: hsl(0 0% 100%);
+  --color-secondary: hsl(84 100% 59%); /* Electric Lime - The "Glitch" / Hacker accent */
+  --color-secondary-foreground: hsl(0 0% 9%);
   
-  --color-muted: hsl(40 10% 92%);
-  --color-muted-foreground: hsl(220 10% 40%);
+  --color-muted: hsl(0 0% 94%);
+  --color-muted-foreground: hsl(0 0% 40%);
   
-  --color-accent: hsl(24 85% 65%); /* Warm coral for actions */
+  --color-accent: hsl(265 89% 66%); /* Digital Purple for secondary actions */
   --color-accent-foreground: hsl(0 0% 100%);
   
   --color-destructive: hsl(0 84% 60%);
   --color-destructive-foreground: hsl(0 0% 98%);
 
-  --color-border: hsl(220 13% 91%);
-  --color-input: hsl(220 13% 91%);
-  --color-ring: hsl(222 47% 20%);
+  --color-border: hsl(0 0% 90%);
+  --color-input: hsl(0 0% 90%);
+  --color-ring: hsl(0 0% 9%);
   
-  --radius-sm: 0.3rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 0.8rem;
+  --radius-sm: 0px; /* Square corners for brutalist/tech feel */
+  --radius-md: 2px;
+  --radius-lg: 4px;
 }
 
 @layer base {
@@ -48,6 +51,11 @@
     @apply font-sans antialiased bg-background text-foreground;
   }
   h1, h2, h3, h4, h5, h6 {
-    @apply font-serif text-primary tracking-tight;
+    @apply font-mono text-primary tracking-tight;
+  }
+  
+  /* Add a subtle scanline effect or tech feel to buttons */
+  button {
+    @apply font-mono tracking-wide;
   }
 }
