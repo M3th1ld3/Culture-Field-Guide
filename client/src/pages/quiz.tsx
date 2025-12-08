@@ -169,8 +169,8 @@ export default function Quiz() {
             </p>
           </motion.div>
 
-          <div className="grid md:grid-cols-2 gap-8 mb-12">
-            <Card className="border-2 border-primary shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] rounded-none">
+          <div className="grid md:grid-cols-2 gap-8 mb-12 items-stretch">
+            <Card className="border-2 border-primary shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] rounded-none h-full">
               <CardHeader>
                 <CardTitle className="font-mono uppercase text-lg">Core Strengths</CardTitle>
               </CardHeader>
@@ -186,12 +186,12 @@ export default function Quiz() {
               </CardContent>
             </Card>
 
-            <Card className="border-2 border-primary shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] rounded-none bg-muted/30">
+            <Card className="border-2 border-primary shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] rounded-none bg-muted/30 h-full flex flex-col">
               <CardHeader>
                 <CardTitle className="font-mono uppercase text-lg">Your Manifesto</CardTitle>
               </CardHeader>
-              <CardContent className="flex items-center justify-center h-full pb-8">
-                <blockquote className="font-serif italic text-2xl text-center text-primary">
+              <CardContent className="flex-1 flex items-center justify-center p-6">
+                <blockquote className="font-serif italic text-xl md:text-2xl text-center text-primary leading-relaxed">
                   "{archetypes[result].quote}"
                 </blockquote>
               </CardContent>
