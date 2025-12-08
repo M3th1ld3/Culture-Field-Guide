@@ -53,8 +53,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     }
   };
 
-  // Fallback to Hacker if no persona set (or during quiz)
-  const config = persona ? appConfig[persona] : appConfig["Hacker"];
+  // Fallback to Catalyst if no persona set (or during quiz)
+  const config = persona ? appConfig[persona] : appConfig["Catalyst"];
   
   // If on quiz page, use a minimal nav or the default
   const isQuiz = location === "/quiz";
@@ -75,7 +75,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             ) : persona === "Agent" ? (
                <>Culture<span className="text-blue-500">Agent</span></>
             ) : (
-               <>Culture<span className="text-secondary bg-primary px-1">_Hacker</span></>
+               <>Culture<span className="text-orange-500">Catalyst</span></>
             )}
           </h1>
           <p className={cn("text-xs text-muted-foreground mt-2", wrapperClass)}>{config.subtitle}</p>
@@ -179,7 +179,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             ) : persona === "Agent" ? (
                <>Culture<span className="text-blue-500">Agent</span></>
             ) : (
-               <>Culture<span className="text-secondary bg-primary px-1">_Hacker</span></>
+               <>Culture<span className="text-orange-500">Catalyst</span></>
             )}
         </h1>
         
