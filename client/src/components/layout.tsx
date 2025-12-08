@@ -6,7 +6,7 @@ import { usePersona } from "@/hooks/use-persona";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
-  const { persona, resetPersona } = usePersona();
+  const { persona, setPersona, resetPersona } = usePersona();
 
   // Dynamic content based on persona
   const appConfig = {
@@ -117,6 +117,36 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         </nav>
 
         <div className="p-4 border-t border-dashed">
+          <div className="mb-4">
+            <p className="text-[10px] font-mono text-muted-foreground uppercase mb-2">Dev: Switch Persona</p>
+            <div className="grid grid-cols-3 gap-1">
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  onClick={() => setPersona('Hacker')} 
+                  className={cn("text-[10px] h-7 px-0 font-mono", persona === 'Hacker' && "bg-primary text-secondary border-primary")}
+                >
+                  Hacker
+                </Button>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  onClick={() => setPersona('Catalyst')} 
+                  className={cn("text-[10px] h-7 px-0 font-mono", persona === 'Catalyst' && "bg-primary text-orange-500 border-primary")}
+                >
+                  Catalyst
+                </Button>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  onClick={() => setPersona('Agent')} 
+                  className={cn("text-[10px] h-7 px-0 font-mono", persona === 'Agent' && "bg-primary text-blue-500 border-primary")}
+                >
+                  Agent
+                </Button>
+            </div>
+          </div>
+
           <Button 
             variant="ghost" 
             onClick={() => {
