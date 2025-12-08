@@ -130,7 +130,7 @@ export default function DeepDive() {
                 <Button className="bg-primary text-secondary font-bold font-mono rounded-none uppercase shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-y-[1px]">
                   Get the Full Report
                 </Button>
-              </CardContent>
+              </Card>
             </div>
           </section>
 
