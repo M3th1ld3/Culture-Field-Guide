@@ -143,7 +143,7 @@ export default function DeepDive() {
                         rel="noopener noreferrer"
                         className="text-[10px] text-primary/60 hover:text-primary font-mono uppercase underline decoration-dashed underline-offset-2"
                      >
-                        Or pay annually ($190/yr) - Get 2 months free
+                        Or pay annually ($199/yr) - Get 2 months free
                      </a>
                   </div>
                 </div>
