@@ -165,8 +165,44 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       {/* Mobile Header */}
       <div className="md:hidden fixed top-0 left-0 right-0 h-16 bg-card border-b flex items-center justify-between px-4 z-20">
         <h1 className="font-mono text-xl font-bold text-primary">
-          Culture<span className="text-secondary bg-primary px-1">_Hacker</span>
+            {persona === "Hacker" ? (
+               <>Culture<span className="text-secondary bg-primary px-1">_Hacker</span></>
+            ) : persona === "Catalyst" ? (
+               <>Culture<span className="text-orange-500">Catalyst</span></>
+            ) : persona === "Agent" ? (
+               <>Culture<span className="text-blue-500">Agent</span></>
+            ) : (
+               <>Culture<span className="text-secondary bg-primary px-1">_Hacker</span></>
+            )}
         </h1>
+        
+        {/* Mobile Dev Controls */}
+        <div className="flex gap-1">
+            <Button 
+                variant="outline" 
+                size="sm" 
+                onClick={() => setPersona('Hacker')} 
+                className={cn("text-[10px] h-7 px-2 font-mono", persona === 'Hacker' && "bg-primary text-secondary border-primary")}
+            >
+                H
+            </Button>
+            <Button 
+                variant="outline" 
+                size="sm" 
+                onClick={() => setPersona('Catalyst')} 
+                className={cn("text-[10px] h-7 px-2 font-mono", persona === 'Catalyst' && "bg-primary text-orange-500 border-primary")}
+            >
+                C
+            </Button>
+            <Button 
+                variant="outline" 
+                size="sm" 
+                onClick={() => setPersona('Agent')} 
+                className={cn("text-[10px] h-7 px-2 font-mono", persona === 'Agent' && "bg-primary text-blue-500 border-primary")}
+            >
+                A
+            </Button>
+        </div>
       </div>
 
       {/* Main Content */}
