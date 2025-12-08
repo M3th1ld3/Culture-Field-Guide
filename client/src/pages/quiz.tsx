@@ -22,6 +22,16 @@ interface Question {
 
 const questions: Question[] = [
   {
+    id: 0,
+    text: "What is your primary role in the organization?",
+    options: [
+      { label: "Executive / Senior Leadership", value: "Agent" },
+      { label: "Middle Manager / Team Lead", value: "Agent" },
+      { label: "Individual Contributor", value: "Hacker" },
+      { label: "Consultant / External Partner", value: "Catalyst" },
+    ],
+  },
+  {
     id: 1,
     text: "When you see a stupid bureaucratic rule, what is your first instinct?",
     options: [
