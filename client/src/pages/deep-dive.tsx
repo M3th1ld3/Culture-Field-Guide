@@ -125,11 +125,14 @@ export default function DeepDive() {
                 <Lock className="h-8 w-8 text-muted-foreground mb-4" />
                 <h3 className="font-bold font-mono text-lg mb-2">Unlock All 12 Patterns</h3>
                 <p className="text-sm text-muted-foreground mb-6">
-                  Get the full "Hidden Patterns" report and diagnostic tool to identify what's holding your team back.
+                  Get the full <strong>Culture Change Toolkit</strong> including the "Hidden Patterns" report and diagnostic tool.
                 </p>
-                <Button className="bg-primary text-secondary font-bold font-mono rounded-none uppercase shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-y-[1px]">
-                  Get the Full Report
-                </Button>
+                <div className="flex flex-col gap-2 w-full max-w-xs">
+                  <Button className="w-full bg-primary text-secondary font-bold font-mono rounded-none uppercase shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-y-[1px]">
+                    Start 14-Day Trial - $19/mo
+                  </Button>
+                  <p className="text-[10px] text-muted-foreground font-mono uppercase">Cancel anytime • Expensable</p>
+                </div>
               </Card>
             </div>
           </section>

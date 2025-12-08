@@ -100,7 +100,7 @@ export default function Resources() {
               >
                 {resource.locked ? <Lock className="mr-2 h-4 w-4" /> : 
                  <Download className="mr-2 h-4 w-4" />}
-                {resource.locked ? "Access Denied (Pro)" : `Access ${resource.type}`}
+                {resource.locked ? "Unlock Toolkit ($19/mo)" : `Access ${resource.type}`}
               </Button>
             </CardFooter>
           </Card>
