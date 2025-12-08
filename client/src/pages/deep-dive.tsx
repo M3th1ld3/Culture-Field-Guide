@@ -127,11 +127,25 @@ export default function DeepDive() {
                 <p className="text-sm text-muted-foreground mb-6">
                   Get the full <strong>Culture Change Toolkit</strong> including the "Hidden Patterns" report and diagnostic tool.
                 </p>
-                <div className="flex flex-col gap-2 w-full max-w-xs">
-                  <Button className="w-full bg-primary text-secondary font-bold font-mono rounded-none uppercase shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-y-[1px]">
+                <div className="flex flex-col gap-3 w-full max-w-xs">
+                  <Button 
+                    className="w-full bg-primary text-secondary font-bold font-mono rounded-none uppercase shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-y-[1px]"
+                    onClick={() => window.open('https://buy.stripe.com/8x2bIUfyQftY8YS1E36wE00', '_blank')}
+                  >
                     Start 14-Day Trial - $19/mo
                   </Button>
-                  <p className="text-[10px] text-muted-foreground font-mono uppercase">Cancel anytime • Expensable</p>
+                  
+                  <div className="text-center space-y-1">
+                     <p className="text-[10px] text-muted-foreground font-mono uppercase">Cancel anytime • Expensable</p>
+                     <a 
+                        href="https://buy.stripe.com/6oUdR29asgy22AubeD6wE02" 
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[10px] text-primary/60 hover:text-primary font-mono uppercase underline decoration-dashed underline-offset-2"
+                     >
+                        Or pay annually ($190/yr) - Get 2 months free
+                     </a>
+                  </div>
                 </div>
               </Card>
             </div>

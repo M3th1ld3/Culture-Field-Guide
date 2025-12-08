@@ -91,10 +91,11 @@ export default function Resources() {
             </CardContent>
             <CardFooter className="pt-0">
               <Button 
-                disabled={resource.locked}
+                disabled={false} // Enable button to allow click
+                onClick={() => resource.locked ? window.open('https://buy.stripe.com/8x2bIUfyQftY8YS1E36wE00', '_blank') : null}
                 className={
                   resource.locked 
-                  ? "w-full bg-muted text-muted-foreground border border-transparent rounded-none font-mono opacity-70"
+                  ? "w-full bg-muted text-muted-foreground hover:bg-muted/80 hover:text-primary border border-transparent rounded-none font-mono transition-colors cursor-pointer"
                   : "w-full bg-white border-2 border-primary hover:bg-primary hover:text-white text-primary rounded-none font-mono font-bold transition-colors"
                 }
               >
