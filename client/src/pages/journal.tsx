@@ -65,28 +65,31 @@ export default function Journal() {
           {/* Writing Area */}
           <div className="bg-white border-2 border-primary p-6 md:p-8 space-y-6 shadow-[8px_8px_0px_0px_rgba(0,0,0,0.1)]">
             <div className="space-y-2">
-              <Label htmlFor="observation" className="text-sm font-bold text-primary uppercase font-mono bg-muted inline-block px-2 py-1">Observation / Data</Label>
+              <Label htmlFor="observation" className="text-sm font-bold text-primary uppercase font-mono bg-muted inline-block px-2 py-1">Words & Actions (Observation)</Label>
+              <p className="text-xs text-muted-foreground font-mono mb-2">What was actually said or done? (Be specific, no interpretations yet)</p>
               <Textarea 
                 id="observation" 
-                placeholder="What exactly happened? Be specific about behaviors, not just feelings..." 
+                placeholder="e.g., In the project review, Sarah said 'we value speed,' but then the team spent 45 minutes debating the font choice..." 
                 className="min-h-[100px] bg-white border-2 border-muted focus-visible:ring-0 focus-visible:border-primary text-lg resize-none rounded-none font-sans p-4" 
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="hypothesis" className="text-sm font-bold text-primary uppercase font-mono bg-muted inline-block px-2 py-1">Underlying Assumption</Label>
+              <Label htmlFor="hypothesis" className="text-sm font-bold text-primary uppercase font-mono bg-muted inline-block px-2 py-1">Thoughts & Assumptions (Analysis)</Label>
+              <p className="text-xs text-muted-foreground font-mono mb-2">What is the underlying belief driving this mismatch?</p>
               <Textarea 
                 id="hypothesis" 
-                placeholder="What is the hidden rule or belief driving this behavior?" 
+                placeholder="e.g., The team assumes that making a mistake is more dangerous than missing a deadline..." 
                 className="min-h-[100px] bg-white border-2 border-muted focus-visible:ring-0 focus-visible:border-primary text-lg resize-none rounded-none font-sans p-4" 
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="experiment" className="text-sm font-bold text-primary uppercase font-mono bg-muted inline-block px-2 py-1">Proposed Experiment</Label>
+              <Label htmlFor="experiment" className="text-sm font-bold text-primary uppercase font-mono bg-muted inline-block px-2 py-1">Stuff & Playbook (Intervention)</Label>
+              <p className="text-xs text-muted-foreground font-mono mb-2">What process or tool (Stuff) can you change to shift this?</p>
               <Textarea 
                 id="experiment" 
-                placeholder="What small action could challenge this assumption tomorrow?" 
+                placeholder="e.g., I will introduce a 'Good Enough for Now' checklist at the start of the next review meeting..." 
                 className="min-h-[100px] bg-white border-2 border-muted focus-visible:ring-0 focus-visible:border-primary text-lg resize-none rounded-none font-sans p-4" 
               />
             </div>

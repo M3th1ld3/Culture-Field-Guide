@@ -1,0 +1,169 @@
+import Layout from "@/components/layout";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Lock, BookOpen, Layers, Target, ArrowRight, ExternalLink } from "lucide-react";
+import { motion } from "framer-motion";
+
+export default function DeepDive() {
+  return (
+    <Layout>
+      <div className="max-w-4xl mx-auto mb-12">
+        <div className="mb-8 border-b border-primary/20 pb-6">
+          <h1 className="font-mono text-3xl font-bold text-primary mb-2">Deep Dive: The Science</h1>
+          <p className="text-muted-foreground font-mono text-sm">
+            Core frameworks and methodologies from Jamie Notter's research.
+          </p>
+        </div>
+
+        <div className="space-y-12">
+          {/* Section 1: Definition of Culture */}
+          <section>
+            <div className="flex items-center gap-2 mb-4">
+              <BookOpen className="h-6 w-6 text-primary" />
+              <h2 className="text-2xl font-bold font-mono text-primary">How Culture Really Works</h2>
+            </div>
+            <Card className="border-2 border-primary shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] rounded-none bg-white">
+              <CardContent className="p-8">
+                <blockquote className="text-xl font-medium leading-relaxed mb-6 border-l-4 border-secondary pl-4 italic">
+                  "Organizational culture is the collection of <span className="text-secondary bg-primary px-1">words</span>, <span className="text-secondary bg-primary px-1">actions</span>, <span className="text-secondary bg-primary px-1">thoughts</span>, and <span className="text-secondary bg-primary px-1">stuff</span> that clarifies and reinforces what is truly valued inside an organization."
+                </blockquote>
+                
+                <div className="grid md:grid-cols-2 gap-6 mt-8">
+                  <div className="bg-muted/30 p-4 border border-dashed border-primary/30">
+                    <h3 className="font-mono font-bold text-primary mb-2 flex items-center gap-2">
+                      <span className="bg-primary text-secondary w-6 h-6 flex items-center justify-center rounded-full text-xs">W</span> 
+                      Words
+                    </h3>
+                    <p className="text-sm text-muted-foreground">The language and stories used to communicate what the culture is. Avoid high-level metaphors like "we are a family" unless you want dysfunction.</p>
+                  </div>
+                  <div className="bg-muted/30 p-4 border border-dashed border-primary/30">
+                    <h3 className="font-mono font-bold text-primary mb-2 flex items-center gap-2">
+                      <span className="bg-primary text-secondary w-6 h-6 flex items-center justify-center rounded-full text-xs">A</span> 
+                      Actions
+                    </h3>
+                    <p className="text-sm text-muted-foreground">Behaviors in the workplace. When behaviors differ from words, <strong className="text-primary">behaviors always win</strong>.</p>
+                  </div>
+                  <div className="bg-muted/30 p-4 border border-dashed border-primary/30">
+                    <h3 className="font-mono font-bold text-primary mb-2 flex items-center gap-2">
+                      <span className="bg-primary text-secondary w-6 h-6 flex items-center justify-center rounded-full text-xs">T</span> 
+                      Thoughts
+                    </h3>
+                    <p className="text-sm text-muted-foreground">Deeper assumptions or beliefs about "why" we do things. Often unspoken and rarely challenged, but they drive behavior.</p>
+                  </div>
+                  <div className="bg-muted/30 p-4 border border-dashed border-primary/30">
+                    <h3 className="font-mono font-bold text-primary mb-2 flex items-center gap-2">
+                      <span className="bg-primary text-secondary w-6 h-6 flex items-center justify-center rounded-full text-xs">S</span> 
+                      Stuff
+                    </h3>
+                    <p className="text-sm text-muted-foreground">Tangible aspects: office design, software, dress code. Your "stuff" makes a statement about what is valued.</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </section>
+
+          {/* Section 2: Maturity Model */}
+          <section>
+            <div className="flex items-center gap-2 mb-4">
+              <Layers className="h-6 w-6 text-primary" />
+              <h2 className="text-2xl font-bold font-mono text-primary">The Maturity Model</h2>
+            </div>
+            <p className="mb-6 text-muted-foreground max-w-2xl">
+              Most organizations treat culture as "Unintended" (Level 0) or merely "Idealized" (Level 1). True high-performance cultures move to "Designed" (Level 2) and beyond.
+            </p>
+            
+            <div className="space-y-4">
+              {[
+                { level: 0, name: "Unintended", desc: "Culture evolves organically. Driven by founders' defaults. Success is luck.", current: false },
+                { level: 1, name: "Idealized", desc: "Values are documented (posters/slides), but often disconnected from reality.", current: false },
+                { level: 2, name: "Designed", desc: "Specific processes (Plays) are changed to drive new behaviors. Budget is spent.", current: true },
+                { level: 3, name: "Managed", desc: "Permanent infrastructure: Culture Project Managers, metrics, and ongoing review.", current: false },
+                { level: 4, name: "Embedded", desc: "Culture is integrated into all HR and operational systems. It's how work gets done.", current: false },
+                { level: 5, name: "Integrated", desc: "Culture is fully aligned with brand and customer experience. A competitive moat.", current: false },
+              ].map((lvl) => (
+                <div key={lvl.level} className={`flex items-start gap-4 p-4 border ${lvl.current ? 'border-2 border-primary bg-secondary/5 shadow-md' : 'border-border bg-white opacity-80'}`}>
+                  <div className={`shrink-0 w-12 h-12 flex items-center justify-center font-mono font-bold text-xl ${lvl.current ? 'bg-primary text-secondary' : 'bg-muted text-muted-foreground'}`}>
+                    {lvl.level}
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-lg font-mono flex items-center gap-2">
+                      {lvl.name}
+                      {lvl.current && <Badge className="bg-secondary text-primary hover:bg-secondary">Target State</Badge>}
+                    </h3>
+                    <p className="text-sm text-muted-foreground">{lvl.desc}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* Section 3: Hidden Patterns (Upsell) */}
+          <section>
+            <div className="flex items-center gap-2 mb-4">
+              <Target className="h-6 w-6 text-primary" />
+              <h2 className="text-2xl font-bold font-mono text-primary">Hidden Culture Patterns</h2>
+            </div>
+            
+            <div className="grid md:grid-cols-2 gap-6">
+              <Card className="border border-primary shadow-sm rounded-none">
+                <CardHeader>
+                  <CardTitle className="font-mono text-lg">Incomplete Innovation</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-muted-foreground mb-4">
+                    Committed to the <em>concept</em> of innovation (creativity, future focus) but lacking commitment to the <em>practices</em> (beta testing, failure tolerance).
+                  </p>
+                  <div className="bg-muted p-2 text-xs font-mono">
+                    <strong>Symptom:</strong> Lots of brainstorming, zero shipping.
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="border border-dashed border-primary/40 bg-muted/20 rounded-none flex flex-col items-center justify-center p-8 text-center">
+                <Lock className="h-8 w-8 text-muted-foreground mb-4" />
+                <h3 className="font-bold font-mono text-lg mb-2">Unlock All 12 Patterns</h3>
+                <p className="text-sm text-muted-foreground mb-6">
+                  Get the full "Hidden Patterns" report and diagnostic tool to identify what's holding your team back.
+                </p>
+                <Button className="bg-primary text-secondary font-bold font-mono rounded-none uppercase shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-y-[1px]">
+                  Get the Full Report
+                </Button>
+              </CardContent>
+            </div>
+          </section>
+
+          {/* Upsell / Coaching */}
+          <section className="mt-16 bg-primary text-primary-foreground p-8 md:p-12 border-2 border-primary shadow-[8px_8px_0px_0px_rgba(0,0,0,0.2)]">
+            <div className="flex flex-col md:flex-row items-center gap-8">
+              <div className="flex-1">
+                <h2 className="text-3xl font-mono font-bold mb-4 text-secondary">Need a Guide?</h2>
+                <p className="text-lg mb-6 leading-relaxed opacity-90">
+                  Reading the theory is one thing. Changing the culture of a complex organization is another. Jamie Notter works directly with leadership teams to move from <strong>Level 1 (Idealized)</strong> to <strong>Level 3 (Managed)</strong>.
+                </p>
+                <ul className="space-y-2 mb-8 font-mono text-sm">
+                  <li className="flex items-center gap-2">
+                    <ArrowRight className="h-4 w-4 text-secondary" /> Executive Strategy Sessions
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <ArrowRight className="h-4 w-4 text-secondary" /> "Hidden Patterns" Assessment
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <ArrowRight className="h-4 w-4 text-secondary" /> Culture Playbook Design
+                  </li>
+                </ul>
+                <Button size="lg" className="bg-secondary text-primary font-bold font-mono rounded-none uppercase w-full md:w-auto hover:bg-white transition-colors">
+                  Contact Jamie Notter <ExternalLink className="ml-2 h-4 w-4" />
+                </Button>
+              </div>
+              <div className="w-full md:w-1/3 aspect-square bg-white/10 flex items-center justify-center border-2 border-white/20">
+                <span className="font-mono text-sm text-white/50">[Jamie Notter Portrait]</span>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </Layout>
+  );
+}

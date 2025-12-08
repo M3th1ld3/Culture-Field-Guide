@@ -10,6 +10,7 @@ import Journal from "@/pages/journal";
 import Resources from "@/pages/resources";
 import Tracker from "@/pages/tracker";
 import Quiz from "@/pages/quiz";
+import DeepDive from "@/pages/deep-dive";
 import { useLocation } from "wouter";
 import { useEffect } from "react";
 
@@ -31,6 +32,7 @@ function Router() {
       <Route path="/journal" component={Journal}/>
       <Route path="/resources" component={Resources}/>
       <Route path="/tracker" component={Tracker}/>
+      <Route path="/deep-dive" component={DeepDive}/>
       <Route component={NotFound} />
     </Switch>
   );

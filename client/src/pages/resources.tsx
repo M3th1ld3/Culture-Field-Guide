@@ -2,10 +2,19 @@ import Layout from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { PlayCircle, FileText, Download, Lock, FlaskConical, Eye, BrainCircuit, Zap } from "lucide-react";
+import { PlayCircle, FileText, Download, Lock, FlaskConical, Eye, BrainCircuit, Zap, Layers, BookOpen } from "lucide-react";
 
 export default function Resources() {
   const resources = [
+    {
+      title: "Playbook Design Template",
+      type: "Template",
+      duration: "PDF",
+      category: "Tools",
+      icon: Layers,
+      description: "The official template for designing Process, Structure, and Technology plays.",
+      locked: false
+    },
     {
       title: "The 'Meeting After the Meeting'",
       type: "Guide",
@@ -16,22 +25,13 @@ export default function Resources() {
       locked: false
     },
     {
-      title: "The 'No Agenda' Refusal",
-      type: "Experiment",
-      duration: "1 week",
-      category: "Experiment Bank",
-      icon: FlaskConical,
-      description: "A script and tracker for declining meetings that lack clear purpose.",
-      locked: false
-    },
-    {
-      title: "Myth: 'Culture Takes Years to Change'",
-      type: "Article",
-      duration: "3 min read",
-      category: "Mindset Shift",
-      icon: BrainCircuit,
-      description: "Why this common belief keeps you stuck, and how to change culture in 2 weeks.",
-      locked: false
+      title: "Culture Maturity Assessment",
+      type: "Diagnostic",
+      duration: "10 min",
+      category: "Assessment",
+      icon: BookOpen,
+      description: "Determine if your organization is Unintended, Designed, or Managed.",
+      locked: true
     },
     {
       title: "The 'Safe Space' Protocol",
@@ -99,10 +99,8 @@ export default function Resources() {
                 }
               >
                 {resource.locked ? <Lock className="mr-2 h-4 w-4" /> : 
-                 resource.type === "Experiment" ? <FlaskConical className="mr-2 h-4 w-4" /> : 
-                 resource.type === "Guide" ? <FileText className="mr-2 h-4 w-4" /> : 
-                 <Zap className="mr-2 h-4 w-4" />}
-                {resource.locked ? "Access Denied (Pro)" : `Deploy ${resource.type}`}
+                 <Download className="mr-2 h-4 w-4" />}
+                {resource.locked ? "Access Denied (Pro)" : `Access ${resource.type}`}
               </Button>
             </CardFooter>
           </Card>

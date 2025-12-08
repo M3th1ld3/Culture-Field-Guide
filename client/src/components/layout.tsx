@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
-import { LayoutDashboard, Terminal, Crosshair, FileCode, LogOut, BrainCircuit, Zap, Briefcase } from "lucide-react";
+import { LayoutDashboard, Terminal, Crosshair, FileCode, LogOut, BrainCircuit, Zap, Briefcase, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePersona } from "@/hooks/use-persona";
 
@@ -18,6 +18,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       items: [
         { icon: LayoutDashboard, label: "Mission Control", href: "/" },
         { icon: Terminal, label: "Daily Log", href: "/journal" },
+        { icon: BookOpen, label: "Deep Dive", href: "/deep-dive" },
         { icon: Crosshair, label: "Infiltration Tracker", href: "/tracker" },
         { icon: FileCode, label: "Exploit Kit", href: "/resources" },
       ]
@@ -30,6 +31,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       items: [
         { icon: LayoutDashboard, label: "Spark Dashboard", href: "/" },
         { icon: Zap, label: "Reaction Journal", href: "/journal" },
+        { icon: BookOpen, label: "The Science", href: "/deep-dive" },
         { icon: Crosshair, label: "Impact Monitor", href: "/tracker" },
         { icon: FileCode, label: "Catalyst Tools", href: "/resources" },
       ]
@@ -42,6 +44,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       items: [
         { icon: LayoutDashboard, label: "Command Center", href: "/" },
         { icon: Briefcase, label: "Field Report", href: "/journal" },
+        { icon: BookOpen, label: "Frameworks", href: "/deep-dive" },
         { icon: Crosshair, label: "Progress Metrics", href: "/tracker" },
         { icon: FileCode, label: "Agency Resources", href: "/resources" },
       ]
