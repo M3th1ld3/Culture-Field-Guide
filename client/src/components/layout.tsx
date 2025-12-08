@@ -28,6 +28,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       subtitle: "Igniting Change // Reaction Active",
       accent: "text-orange-500",
       icon: Zap,
+      font: "font-sans",
       items: [
         { icon: LayoutDashboard, label: "Spark Dashboard", href: "/" },
         { icon: Zap, label: "Reaction Journal", href: "/journal" },
@@ -41,6 +42,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       subtitle: "Authorized Personnel Only",
       accent: "text-blue-500",
       icon: Briefcase,
+      font: "font-sans",
       items: [
         { icon: LayoutDashboard, label: "Command Center", href: "/" },
         { icon: Briefcase, label: "Field Report", href: "/journal" },
@@ -56,13 +58,16 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   
   // If on quiz page, use a minimal nav or the default
   const isQuiz = location === "/quiz";
+  
+  // Apply persona-specific styling wrapper
+  const wrapperClass = persona === 'Hacker' ? 'font-mono' : 'font-sans';
 
   return (
-    <div className="min-h-screen bg-background flex font-sans text-foreground">
+    <div className={cn("min-h-screen bg-background flex text-foreground", wrapperClass)}>
       {/* Sidebar for Desktop */}
       <aside className="hidden md:flex w-64 flex-col border-r bg-card shadow-none fixed h-full z-10">
         <div className="p-6 border-b border-dashed">
-          <h1 className="font-mono text-2xl font-bold text-primary tracking-tighter">
+          <h1 className={cn("text-2xl font-bold text-primary tracking-tighter", wrapperClass)}>
             {persona === "Hacker" ? (
                <>Culture<span className="text-secondary bg-primary px-1">_Hacker</span></>
             ) : persona === "Catalyst" ? (
@@ -73,7 +78,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                <>Culture<span className="text-secondary bg-primary px-1">_Hacker</span></>
             )}
           </h1>
-          <p className="text-xs text-muted-foreground mt-2 font-mono">{config.subtitle}</p>
+          <p className={cn("text-xs text-muted-foreground mt-2", wrapperClass)}>{config.subtitle}</p>
         </div>
 
         <nav className="flex-1 px-4 space-y-2 py-4">
@@ -86,10 +91,11 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                     <Link key={item.href} href={item.href}>
                         <div
                         className={cn(
-                            "flex items-center gap-3 px-4 py-3 border border-transparent transition-all duration-200 cursor-pointer group font-mono text-sm",
+                            "flex items-center gap-3 px-4 py-3 border border-transparent transition-all duration-200 cursor-pointer group text-sm",
                             isActive
                             ? "bg-muted border-primary/10 text-primary font-bold shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] translate-y-[-1px]"
-                            : "text-muted-foreground hover:bg-muted/50 hover:text-foreground hover:border-border"
+                            : "text-muted-foreground hover:bg-muted/50 hover:text-foreground hover:border-border",
+                            wrapperClass
                         )}
                         >
                         <Icon className={cn("h-4 w-4", isActive ? "text-primary" : "text-muted-foreground group-hover:text-primary")} />
@@ -104,10 +110,11 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <Link href="/quiz">
             <div
                 className={cn(
-                "flex items-center gap-3 px-4 py-3 border border-transparent transition-all duration-200 cursor-pointer group font-mono text-sm",
+                "flex items-center gap-3 px-4 py-3 border border-transparent transition-all duration-200 cursor-pointer group text-sm",
                 isQuiz
                     ? "bg-muted border-primary/10 text-primary font-bold shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] translate-y-[-1px]"
-                    : "text-muted-foreground hover:bg-muted/50 hover:text-foreground hover:border-border"
+                    : "text-muted-foreground hover:bg-muted/50 hover:text-foreground hover:border-border",
+                wrapperClass
                 )}
             >
                 <BrainCircuit className={cn("h-4 w-4", isQuiz ? "text-primary" : "text-muted-foreground group-hover:text-primary")} />
