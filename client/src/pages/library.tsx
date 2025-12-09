@@ -180,21 +180,35 @@ export default function Library() {
         ) : (
           <div className="space-y-8">
             {activeCategory === "all" && !searchQuery ? (
-              // Grouped view
-              Object.entries(groupedContent).map(([category, items]) => {
-                const config = categoryConfig[category as ContentCategory];
-                if (!config) return null;
+              // Grouped view - show preview of each category
+              Object.entries(categoryConfig).map(([category, config]) => {
+                const items = groupedContent[category] || [];
+                if (items.length === 0) return null;
                 const Icon = config.icon;
+                const previewItems = items.slice(0, 4);
+                const hasMore = items.length > 4;
                 
                 return (
-                  <div key={category}>
-                    <div className="flex items-center gap-2 mb-4">
-                      <Icon className="h-5 w-5 text-primary" />
-                      <h2 className="font-mono text-xl font-bold text-primary">{config.label}</h2>
-                      <Badge variant="secondary" className="rounded-none">{items.length}</Badge>
+                  <div key={category} className="mb-8">
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="flex items-center gap-2">
+                        <Icon className="h-5 w-5 text-primary" />
+                        <h2 className="font-mono text-xl font-bold text-primary">{config.label}</h2>
+                        <Badge variant="secondary" className="rounded-none">{items.length}</Badge>
+                      </div>
+                      {hasMore && (
+                        <Button 
+                          variant="ghost" 
+                          size="sm" 
+                          onClick={() => setActiveCategory(category)}
+                          className="text-xs font-mono"
+                        >
+                          View all {items.length} <ArrowRight className="ml-1 h-3 w-3" />
+                        </Button>
+                      )}
                     </div>
                     <div className="space-y-3">
-                      {items.map((item) => (
+                      {previewItems.map((item) => (
                         <ContentCard 
                           key={item.id} 
                           item={item} 
