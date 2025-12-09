@@ -108,3 +108,54 @@ export const experimentsRelations = relations(experiments, ({ one }) => ({
     references: [users.id],
   }),
 }));
+
+// Content categories for the library
+export const contentCategoryEnum = [
+  "pattern_spotting",
+  "experimentation_prompt", 
+  "mindset_shift",
+  "reflection_question",
+  "micro_strategy"
+] as const;
+
+export type ContentCategory = typeof contentCategoryEnum[number];
+
+// Content library table
+export const contentItems = pgTable("content_items", {
+  id: serial("id").primaryKey(),
+  category: varchar("category", { length: 50 }).notNull(),
+  title: varchar("title", { length: 255 }).notNull(),
+  content: text("content").notNull(),
+  example: text("example"),
+  source: varchar("source", { length: 255 }),
+  tags: text("tags").array(),
+  isActive: varchar("is_active", { length: 10 }).default("true"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertContentItemSchema = createInsertSchema(contentItems).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertContentItem = z.infer<typeof insertContentItemSchema>;
+export type ContentItem = typeof contentItems.$inferSelect;
+
+// Track which content user has seen (for daily prompts)
+export const userContentHistory = pgTable("user_content_history", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  contentItemId: serial("content_item_id").references(() => contentItems.id),
+  viewedAt: timestamp("viewed_at").defaultNow(),
+});
+
+export const userContentHistoryRelations = relations(userContentHistory, ({ one }) => ({
+  user: one(users, {
+    fields: [userContentHistory.userId],
+    references: [users.id],
+  }),
+  contentItem: one(contentItems, {
+    fields: [userContentHistory.contentItemId],
+    references: [contentItems.id],
+  }),
+}));

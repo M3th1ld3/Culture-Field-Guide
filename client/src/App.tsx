@@ -15,6 +15,7 @@ import Orientation from "@/pages/orientation";
 import Settings from "@/pages/settings";
 import Privacy from "@/pages/privacy";
 import Terms from "@/pages/terms";
+import Library from "@/pages/library";
 import { useLocation } from "wouter";
 import { useEffect } from "react";
 
@@ -43,6 +44,7 @@ function Router() {
       <Route path="/settings" component={Settings}/>
       <Route path="/privacy" component={Privacy}/>
       <Route path="/terms" component={Terms}/>
+      <Route path="/library" component={Library}/>
       <Route component={NotFound} />
     </Switch>
   );

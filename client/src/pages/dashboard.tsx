@@ -2,10 +2,27 @@ import Layout from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { ArrowRight, CheckCircle2, Terminal, ShieldAlert, Sparkles, Zap, BrainCircuit, Eye, Briefcase } from "lucide-react";
+import { ArrowRight, CheckCircle2, Terminal, ShieldAlert, Sparkles, Zap, BrainCircuit, Eye, Briefcase, Lightbulb, Brain, HelpCircle, Loader2 } from "lucide-react";
 import heroBg from "@assets/generated_images/minimalist_abstract_pattern_representing_a_disruption_in_a_structured_system.png";
 import { Link } from "wouter";
 import { usePersona } from "@/hooks/use-persona";
+import { useQuery } from "@tanstack/react-query";
+
+const categoryIcons: Record<string, typeof Eye> = {
+  pattern_spotting: Eye,
+  experimentation_prompt: Lightbulb,
+  mindset_shift: Brain,
+  reflection_question: HelpCircle,
+  micro_strategy: Zap,
+};
+
+const categoryLabels: Record<string, string> = {
+  pattern_spotting: "Pattern Spotting",
+  experimentation_prompt: "Today's Experiment",
+  mindset_shift: "Mindset Shift",
+  reflection_question: "Reflection",
+  micro_strategy: "Micro-Strategy",
+};
 
 export default function Dashboard() {
   const { persona } = usePersona();
@@ -52,8 +69,24 @@ export default function Dashboard() {
 
   const activeContent = persona ? content[persona] : content["Hacker"];
 
-  // Mock daily content rotation
-  const dailyContent = {
+  // Fetch daily prompt from API
+  const { data: dailyPrompt, isLoading: promptLoading } = useQuery({
+    queryKey: ["/api/daily-prompt"],
+    queryFn: async () => {
+      const res = await fetch("/api/daily-prompt");
+      if (!res.ok) return null;
+      return res.json();
+    },
+  });
+
+  // Fallback content if no prompt loaded
+  const dailyContent = dailyPrompt ? {
+    type: categoryLabels[dailyPrompt.category] || "Daily Insight",
+    icon: categoryIcons[dailyPrompt.category] || Eye,
+    title: dailyPrompt.title,
+    content: dailyPrompt.content,
+    action: dailyPrompt.example,
+  } : {
     type: "Pattern Spotting",
     icon: Eye,
     title: "The 'Meeting After the Meeting'",
@@ -76,20 +109,31 @@ export default function Dashboard() {
             </div>
             
             <div className="mb-6">
-                <div className="flex items-center gap-2 mb-2">
-                    <dailyContent.icon className="h-5 w-5 text-primary" />
-                    <span className="font-mono text-sm font-bold uppercase text-primary/70">{dailyContent.type}</span>
-                </div>
-                <h1 className="font-mono text-3xl md:text-4xl font-bold mb-4 leading-tight tracking-tighter">
-                {dailyContent.title}
-                </h1>
-                <p className="text-lg text-muted-foreground mb-4 max-w-lg font-medium">
-                {dailyContent.content}
-                </p>
-                <div className="bg-secondary/10 border-l-4 border-secondary p-4 mb-6">
-                    <p className="font-bold text-primary text-sm font-mono uppercase mb-1">Micro-Strategy:</p>
-                    <p className="italic text-primary/80">{dailyContent.action}</p>
-                </div>
+                {promptLoading ? (
+                  <div className="flex items-center gap-2 py-8">
+                    <Loader2 className="h-5 w-5 animate-spin text-primary" />
+                    <span className="font-mono text-sm text-muted-foreground">Loading today's insight...</span>
+                  </div>
+                ) : (
+                  <>
+                    <div className="flex items-center gap-2 mb-2">
+                        <dailyContent.icon className="h-5 w-5 text-primary" />
+                        <span className="font-mono text-sm font-bold uppercase text-primary/70">{dailyContent.type}</span>
+                    </div>
+                    <h1 className="font-mono text-3xl md:text-4xl font-bold mb-4 leading-tight tracking-tighter">
+                    {dailyContent.title}
+                    </h1>
+                    <p className="text-lg text-muted-foreground mb-4 max-w-lg font-medium">
+                    {dailyContent.content}
+                    </p>
+                    {dailyContent.action && (
+                      <div className="bg-secondary/10 border-l-4 border-secondary p-4 mb-6">
+                          <p className="font-bold text-primary text-sm font-mono uppercase mb-1">Try This:</p>
+                          <p className="italic text-primary/80">{dailyContent.action}</p>
+                      </div>
+                    )}
+                  </>
+                )}
             </div>
 
             <div className="flex flex-wrap gap-4">

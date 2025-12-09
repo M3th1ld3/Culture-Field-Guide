@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
-import { LayoutDashboard, Terminal, Crosshair, FileCode, LogOut, BrainCircuit, Zap, Briefcase, BookOpen, Settings } from "lucide-react";
+import { LayoutDashboard, Terminal, Crosshair, FileCode, LogOut, BrainCircuit, Zap, Briefcase, BookOpen, Settings, Library } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePersona } from "@/hooks/use-persona";
 
@@ -18,6 +18,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       items: [
         { icon: LayoutDashboard, label: "Dashboard", href: "/" },
         { icon: Terminal, label: "Field Notes", href: "/journal" },
+        { icon: Library, label: "Content Library", href: "/library" },
         { icon: BookOpen, label: "Deep Dive", href: "/deep-dive" },
         { icon: Crosshair, label: "Impact Tracker", href: "/tracker" },
         { icon: FileCode, label: "Change Toolkit", href: "/resources" },
@@ -33,6 +34,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       items: [
         { icon: LayoutDashboard, label: "Dashboard", href: "/" },
         { icon: Zap, label: "Field Notes", href: "/journal" },
+        { icon: Library, label: "Content Library", href: "/library" },
         { icon: BookOpen, label: "The Science", href: "/deep-dive" },
         { icon: Crosshair, label: "Impact Tracker", href: "/tracker" },
         { icon: FileCode, label: "Change Toolkit", href: "/resources" },
@@ -48,6 +50,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       items: [
         { icon: LayoutDashboard, label: "Dashboard", href: "/" },
         { icon: Briefcase, label: "Field Notes", href: "/journal" },
+        { icon: Library, label: "Content Library", href: "/library" },
         { icon: BookOpen, label: "Frameworks", href: "/deep-dive" },
         { icon: Crosshair, label: "Progress Tracker", href: "/tracker" },
         { icon: FileCode, label: "Change Toolkit", href: "/resources" },

@@ -2,15 +2,19 @@ import {
   users,
   journalEntries,
   experiments,
+  contentItems,
+  userContentHistory,
   type User,
   type UpsertUser,
   type JournalEntry,
   type InsertJournalEntry,
   type Experiment,
   type InsertExperiment,
+  type ContentItem,
+  type ContentCategory,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, sql } from "drizzle-orm";
+import { eq, desc, sql, and, notInArray, inArray } from "drizzle-orm";
 
 export interface IStorage {
   // User operations (required for Replit Auth)
@@ -38,6 +42,14 @@ export interface IStorage {
   listPrices(active?: boolean, limit?: number, offset?: number): Promise<any[]>;
   getPricesForProduct(productId: string): Promise<any[]>;
   getSubscription(subscriptionId: string): Promise<any>;
+
+  // Content library operations
+  getAllContent(): Promise<ContentItem[]>;
+  getContentByCategory(category: string): Promise<ContentItem[]>;
+  getContentItem(id: number): Promise<ContentItem | undefined>;
+  getDailyPrompt(userId: string): Promise<ContentItem | undefined>;
+  markContentViewed(userId: string, contentItemId: number): Promise<void>;
+  searchContent(query: string): Promise<ContentItem[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -210,6 +222,96 @@ export class DatabaseStorage implements IStorage {
       sql`SELECT * FROM stripe.subscriptions WHERE id = ${subscriptionId}`
     );
     return result.rows[0] || null;
+  }
+
+  // Content library operations
+  async getAllContent(): Promise<ContentItem[]> {
+    return await db
+      .select()
+      .from(contentItems)
+      .where(eq(contentItems.isActive, "true"))
+      .orderBy(contentItems.category, contentItems.title);
+  }
+
+  async getContentByCategory(category: string): Promise<ContentItem[]> {
+    return await db
+      .select()
+      .from(contentItems)
+      .where(and(
+        eq(contentItems.category, category),
+        eq(contentItems.isActive, "true")
+      ))
+      .orderBy(contentItems.title);
+  }
+
+  async getContentItem(id: number): Promise<ContentItem | undefined> {
+    const [item] = await db
+      .select()
+      .from(contentItems)
+      .where(eq(contentItems.id, id));
+    return item;
+  }
+
+  async getDailyPrompt(userId: string): Promise<ContentItem | undefined> {
+    // Get content IDs user has already seen today
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    
+    const viewedToday = await db
+      .select({ contentItemId: userContentHistory.contentItemId })
+      .from(userContentHistory)
+      .where(and(
+        eq(userContentHistory.userId, userId),
+        sql`${userContentHistory.viewedAt} >= ${today}`
+      ));
+    
+    const viewedIds = viewedToday.map(v => v.contentItemId);
+    
+    // Get a random unseen content item, or any random if all seen
+    let query = db
+      .select()
+      .from(contentItems)
+      .where(eq(contentItems.isActive, "true"))
+      .orderBy(sql`RANDOM()`)
+      .limit(1);
+    
+    if (viewedIds.length > 0) {
+      query = db
+        .select()
+        .from(contentItems)
+        .where(and(
+          eq(contentItems.isActive, "true"),
+          notInArray(contentItems.id, viewedIds)
+        ))
+        .orderBy(sql`RANDOM()`)
+        .limit(1);
+    }
+    
+    const [item] = await query;
+    return item;
+  }
+
+  async markContentViewed(userId: string, contentItemId: number): Promise<void> {
+    await db.insert(userContentHistory).values({
+      userId,
+      contentItemId,
+    });
+  }
+
+  async searchContent(query: string): Promise<ContentItem[]> {
+    const searchTerm = `%${query.toLowerCase()}%`;
+    return await db
+      .select()
+      .from(contentItems)
+      .where(and(
+        eq(contentItems.isActive, "true"),
+        sql`(
+          LOWER(${contentItems.title}) LIKE ${searchTerm} OR 
+          LOWER(${contentItems.content}) LIKE ${searchTerm} OR 
+          LOWER(${contentItems.example}) LIKE ${searchTerm}
+        )`
+      ))
+      .orderBy(contentItems.category, contentItems.title);
   }
 }
 
