@@ -16,7 +16,8 @@ interface Question {
   text: string;
   options: {
     label: string;
-    value: Archetype;
+    value: string;
+    archetype: Archetype;
   }[];
 }
 
@@ -25,55 +26,55 @@ const questions: Question[] = [
     id: 0,
     text: "What is your primary role in the organization?",
     options: [
-      { label: "Executive / Senior Leadership", value: "Agent" },
-      { label: "Middle Manager / Team Lead", value: "Agent" },
-      { label: "Individual Contributor", value: "Hacker" },
-      { label: "Consultant / External Partner", value: "Catalyst" },
+      { label: "Executive / Senior Leadership", value: "q0-exec", archetype: "Agent" },
+      { label: "Middle Manager / Team Lead", value: "q0-manager", archetype: "Agent" },
+      { label: "Individual Contributor", value: "q0-ic", archetype: "Hacker" },
+      { label: "Consultant / External Partner", value: "q0-consultant", archetype: "Catalyst" },
     ],
   },
   {
     id: 1,
     text: "When you see a stupid bureaucratic rule, what is your first instinct?",
     options: [
-      { label: "Find a workaround that bypasses it completely without anyone noticing.", value: "Hacker" },
-      { label: "Publicly question it to create a moment of tension and awareness.", value: "Catalyst" },
-      { label: "Propose a formal policy review to officially change it.", value: "Agent" },
+      { label: "Find a workaround that bypasses it completely without anyone noticing.", value: "q1-workaround", archetype: "Hacker" },
+      { label: "Publicly question it to create a moment of tension and awareness.", value: "q1-question", archetype: "Catalyst" },
+      { label: "Propose a formal policy review to officially change it.", value: "q1-formal", archetype: "Agent" },
     ],
   },
   {
     id: 2,
     text: "How do you prefer to influence your colleagues?",
     options: [
-      { label: "By planting small ideas and tools that spread virally.", value: "Hacker" },
-      { label: "By creating emotional experiences or shocks that shift their perspective.", value: "Catalyst" },
-      { label: "By guiding them through structured workshops and frameworks.", value: "Agent" },
+      { label: "By planting small ideas and tools that spread virally.", value: "q2-viral", archetype: "Hacker" },
+      { label: "By creating emotional experiences or shocks that shift their perspective.", value: "q2-emotional", archetype: "Catalyst" },
+      { label: "By guiding them through structured workshops and frameworks.", value: "q2-structured", archetype: "Agent" },
     ],
   },
   {
     id: 3,
     text: "What is your relationship with organizational hierarchy?",
     options: [
-      { label: "I ignore it. Competence matters more than rank.", value: "Hacker" },
-      { label: "I disrupt it. Hierarchy often stagnates energy.", value: "Catalyst" },
-      { label: "I leverage it. You need authority to sustain change.", value: "Agent" },
+      { label: "I ignore it. Competence matters more than rank.", value: "q3-ignore", archetype: "Hacker" },
+      { label: "I disrupt it. Hierarchy often stagnates energy.", value: "q3-disrupt", archetype: "Catalyst" },
+      { label: "I leverage it. You need authority to sustain change.", value: "q3-leverage", archetype: "Agent" },
     ],
   },
   {
     id: 4,
     text: "Which metaphor best describes your change style?",
     options: [
-      { label: "Rewriting the code: Changing the underlying operating system.", value: "Hacker" },
-      { label: "Starting a fire: Creating heat that forces transformation.", value: "Catalyst" },
-      { label: "Building a bridge: Connecting current state to future state.", value: "Agent" },
+      { label: "Rewriting the code: Changing the underlying operating system.", value: "q4-code", archetype: "Hacker" },
+      { label: "Starting a fire: Creating heat that forces transformation.", value: "q4-fire", archetype: "Catalyst" },
+      { label: "Building a bridge: Connecting current state to future state.", value: "q4-bridge", archetype: "Agent" },
     ],
   },
   {
     id: 5,
     text: "What is your biggest fear in a change initiative?",
     options: [
-      { label: "Getting caught or blocked by the 'immune system' of the org.", value: "Hacker" },
-      { label: "Things settling back to boring status quo too quickly.", value: "Catalyst" },
-      { label: "Chaos and lack of measurable progress.", value: "Agent" },
+      { label: "Getting caught or blocked by the 'immune system' of the org.", value: "q5-caught", archetype: "Hacker" },
+      { label: "Things settling back to boring status quo too quickly.", value: "q5-status-quo", archetype: "Catalyst" },
+      { label: "Chaos and lack of measurable progress.", value: "q5-chaos", archetype: "Agent" },
     ],
   },
 ];
@@ -107,13 +108,19 @@ const archetypes = {
 
 export default function Quiz() {
   const [currentQuestion, setCurrentQuestion] = useState(0);
-  const [answers, setAnswers] = useState<Record<number, Archetype>>({});
+  const [answers, setAnswers] = useState<Record<number, string>>({});
   const [result, setResult] = useState<Archetype | null>(null);
   const { setPersona } = usePersona();
   const [, setLocation] = useLocation();
 
-  const handleOptionSelect = (value: Archetype) => {
+  const handleOptionSelect = (value: string) => {
     setAnswers({ ...answers, [questions[currentQuestion].id]: value });
+  };
+  
+  const getArchetypeFromValue = (questionId: number, value: string): Archetype => {
+    const question = questions.find(q => q.id === questionId);
+    const option = question?.options.find(o => o.value === value);
+    return option?.archetype || "Catalyst";
   };
 
   const handleNext = () => {
@@ -126,11 +133,14 @@ export default function Quiz() {
 
   const calculateResult = () => {
     const counts = { Hacker: 0, Catalyst: 0, Agent: 0 };
-    Object.values(answers).forEach((a) => counts[a]++);
+    Object.entries(answers).forEach(([questionId, value]) => {
+      const archetype = getArchetypeFromValue(parseInt(questionId), value);
+      counts[archetype]++;
+    });
     
     // Find the max
     let max = 0;
-    let winner: Archetype = "Hacker"; // Default
+    let winner: Archetype = "Catalyst"; // Default to Catalyst
     
     (Object.keys(counts) as Archetype[]).forEach((type) => {
       if (counts[type] > max) {
@@ -253,7 +263,7 @@ export default function Quiz() {
               {questions[currentQuestion].text}
             </h2>
 
-            <RadioGroup value={answers[questions[currentQuestion].id]} onValueChange={(v) => handleOptionSelect(v as Archetype)}>
+            <RadioGroup value={answers[questions[currentQuestion].id]} onValueChange={(v) => handleOptionSelect(v)}>
               {questions[currentQuestion].options.map((option, index) => (
                 <div key={index} className="flex items-start space-x-3 mb-4">
                   <RadioGroupItem value={option.value} id={`q${questions[currentQuestion].id}-${index}`} className="mt-1" />
