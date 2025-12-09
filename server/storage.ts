@@ -352,19 +352,58 @@ export class DatabaseStorage implements IStorage {
   }
 
   async searchContent(query: string): Promise<ContentItem[]> {
-    const searchTerm = `%${query.toLowerCase()}%`;
-    return await db
+    const trimmedQuery = query.trim();
+    
+    if (!trimmedQuery) {
+      return await db
+        .select()
+        .from(contentItems)
+        .where(sql`(${contentItems.isActive} = 'true' OR ${contentItems.isActive} IS NULL)`)
+        .orderBy(desc(contentItems.viewCount))
+        .limit(10);
+    }
+
+    const { expandSearchTerms } = await import("@shared/keyword-lexicon");
+    const searchTerms = expandSearchTerms(trimmedQuery);
+    
+    if (searchTerms.length === 0) {
+      return await db
+        .select()
+        .from(contentItems)
+        .where(sql`(${contentItems.isActive} = 'true' OR ${contentItems.isActive} IS NULL)`)
+        .orderBy(desc(contentItems.viewCount))
+        .limit(10);
+    }
+
+    const conditions = searchTerms.map(term => {
+      const likeTerm = `%${term}%`;
+      return sql`(
+        LOWER(${contentItems.title}) LIKE ${likeTerm} OR 
+        LOWER(${contentItems.content}) LIKE ${likeTerm} OR 
+        LOWER(COALESCE(${contentItems.example}, '')) LIKE ${likeTerm} OR
+        EXISTS (SELECT 1 FROM unnest(${contentItems.tags}) AS t WHERE LOWER(t) LIKE ${likeTerm})
+      )`;
+    });
+
+    const results = await db
       .select()
       .from(contentItems)
       .where(and(
         sql`(${contentItems.isActive} = 'true' OR ${contentItems.isActive} IS NULL)`,
-        sql`(
-          LOWER(${contentItems.title}) LIKE ${searchTerm} OR 
-          LOWER(${contentItems.content}) LIKE ${searchTerm} OR 
-          LOWER(COALESCE(${contentItems.example}, '')) LIKE ${searchTerm}
-        )`
+        sql`(${sql.join(conditions, sql` OR `)})`
       ))
       .orderBy(contentItems.category, contentItems.title);
+
+    if (results.length === 0) {
+      return await db
+        .select()
+        .from(contentItems)
+        .where(sql`(${contentItems.isActive} = 'true' OR ${contentItems.isActive} IS NULL)`)
+        .orderBy(desc(contentItems.viewCount))
+        .limit(5);
+    }
+
+    return results;
   }
 
   // Engagement tracking

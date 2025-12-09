@@ -16,6 +16,7 @@ import Settings from "@/pages/settings";
 import Privacy from "@/pages/privacy";
 import Terms from "@/pages/terms";
 import Library from "@/pages/library";
+import Saved from "@/pages/saved";
 import { useLocation } from "wouter";
 import { useEffect } from "react";
 
@@ -45,6 +46,7 @@ function Router() {
       <Route path="/privacy" component={Privacy}/>
       <Route path="/terms" component={Terms}/>
       <Route path="/library" component={Library}/>
+      <Route path="/saved" component={Saved}/>
       <Route component={NotFound} />
     </Switch>
   );
