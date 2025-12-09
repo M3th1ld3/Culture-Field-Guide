@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import Layout from "@/components/layout";
 import { getQueryFn, apiRequest } from "@/lib/queryClient";
@@ -7,8 +7,9 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Search, Eye, Lightbulb, Brain, HelpCircle, Zap, Loader2, Bookmark, ArrowRight, BookOpen } from "lucide-react";
+import { Search, Eye, Lightbulb, Brain, HelpCircle, Zap, Loader2, Bookmark, BookmarkCheck, ArrowRight, BookOpen, Flame } from "lucide-react";
 import { Link } from "wouter";
+import { useToast } from "@/hooks/use-toast";
 
 type ContentCategory = "pattern_spotting" | "experimentation_prompt" | "mindset_shift" | "reflection_question" | "micro_strategy";
 
@@ -39,6 +40,59 @@ export default function Library() {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState<string>("all");
   const [expandedId, setExpandedId] = useState<number | null>(null);
+  const [savedIds, setSavedIds] = useState<Set<number>>(new Set());
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+
+  // Fetch saved content IDs
+  const { data: savedData } = useQuery({
+    queryKey: ["/api/saved-content"],
+    queryFn: async () => {
+      const res = await fetch("/api/saved-content", { credentials: "include" });
+      if (!res.ok) return { data: [] };
+      return res.json();
+    },
+  });
+
+  useEffect(() => {
+    if (savedData?.data) {
+      setSavedIds(new Set(savedData.data.map((item: ContentItem) => item.id)));
+    }
+  }, [savedData]);
+
+  const saveMutation = useMutation({
+    mutationFn: async (contentId: number) => {
+      await apiRequest("POST", `/api/content/${contentId}/save`);
+    },
+    onSuccess: (_, contentId) => {
+      setSavedIds(prev => new Set(Array.from(prev).concat(contentId)));
+      queryClient.invalidateQueries({ queryKey: ["/api/saved-content"] });
+      toast({ title: "Saved!", description: "Added to your bookmarks" });
+    },
+  });
+
+  const unsaveMutation = useMutation({
+    mutationFn: async (contentId: number) => {
+      await apiRequest("DELETE", `/api/content/${contentId}/save`);
+    },
+    onSuccess: (_, contentId) => {
+      setSavedIds(prev => {
+        const next = new Set(prev);
+        next.delete(contentId);
+        return next;
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/saved-content"] });
+      toast({ title: "Removed", description: "Removed from bookmarks" });
+    },
+  });
+
+  const toggleSave = (contentId: number) => {
+    if (savedIds.has(contentId)) {
+      unsaveMutation.mutate(contentId);
+    } else {
+      saveMutation.mutate(contentId);
+    }
+  };
 
   const { data, isLoading } = useQuery({
     queryKey: ["/api/content", activeCategory !== "all" ? `?category=${activeCategory}` : "", searchQuery ? `?search=${searchQuery}` : ""].filter(Boolean),
@@ -145,6 +199,8 @@ export default function Library() {
                           item={item} 
                           expanded={expandedId === item.id}
                           onToggle={() => setExpandedId(expandedId === item.id ? null : item.id)}
+                          isSaved={savedIds.has(item.id)}
+                          onToggleSave={() => toggleSave(item.id)}
                         />
                       ))}
                     </div>
@@ -160,6 +216,8 @@ export default function Library() {
                     item={item} 
                     expanded={expandedId === item.id}
                     onToggle={() => setExpandedId(expandedId === item.id ? null : item.id)}
+                    isSaved={savedIds.has(item.id)}
+                    onToggleSave={() => toggleSave(item.id)}
                   />
                 ))}
               </div>
@@ -171,7 +229,13 @@ export default function Library() {
   );
 }
 
-function ContentCard({ item, expanded, onToggle }: { item: ContentItem; expanded: boolean; onToggle: () => void }) {
+function ContentCard({ item, expanded, onToggle, isSaved, onToggleSave }: { 
+  item: ContentItem; 
+  expanded: boolean; 
+  onToggle: () => void;
+  isSaved: boolean;
+  onToggleSave: () => void;
+}) {
   const config = categoryConfig[item.category as ContentCategory];
   if (!config) return null;
   const Icon = config.icon;
@@ -189,7 +253,14 @@ function ContentCard({ item, expanded, onToggle }: { item: ContentItem; expanded
               <Icon className="h-4 w-4" />
             </div>
             <div>
-              <CardTitle className="font-mono text-lg leading-tight">{item.title}</CardTitle>
+              <div className="flex items-center gap-2">
+                <CardTitle className="font-mono text-lg leading-tight">{item.title}</CardTitle>
+                {(item.viewCount ?? 0) >= 5 && (
+                  <span className="flex items-center gap-0.5 text-orange-500" title="Trending">
+                    <Flame className="h-4 w-4" />
+                  </span>
+                )}
+              </div>
               <div className="flex items-center gap-2 mt-1">
                 <Badge variant="outline" className="rounded-none text-[10px] font-mono">
                   {config.label}
@@ -200,6 +271,18 @@ function ContentCard({ item, expanded, onToggle }: { item: ContentItem; expanded
               </div>
             </div>
           </div>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleSave();
+            }}
+            className={isSaved ? "text-primary" : "text-muted-foreground hover:text-primary"}
+            data-testid={`button-save-${item.id}`}
+          >
+            {isSaved ? <BookmarkCheck className="h-5 w-5" /> : <Bookmark className="h-5 w-5" />}
+          </Button>
         </div>
       </CardHeader>
       <CardContent>
