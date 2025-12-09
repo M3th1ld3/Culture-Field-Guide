@@ -35,3 +35,12 @@ A daily journal and toolkit app for employees who want to change their workplace
 - December 2024: Renamed from "Culture Hacker" to "Culture Field Guide"
 - December 2024: Added Replit Auth and PostgreSQL backend
 - December 2024: Implemented persona-based UI customization
+- December 2024: Added Impact Tracker with live data from journal entries
+  - Journal entries now include impact rating (red/yellow/green), people affected, time invested
+  - Impact rating is required before saving entries
+  - Tracker metrics (Shift Score, Hacks Logged, Current Streak, People Reached) are live
+  - Metric cards are expandable to show contributing entries
+  - Charts include explanatory text
+- December 2024: Reordered navigation: Field Notes → Impact Tracker → Deep Dive → Content Library
+- December 2024: Added "Try These Next" section to Deep Dive pulling from content library
+- December 2024: Content Library shows 100 seeded items with search, bookmarking, and social sharing
