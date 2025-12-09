@@ -133,25 +133,55 @@ export function WalkthroughOverlay({
   onPrev: () => void;
   onClose: () => void;
 }) {
-  const [position, setPosition] = useState({ top: 0, left: 0 });
+  const [position, setPosition] = useState({ top: 0, left: 0, arrowDirection: "left" as "left" | "top" });
+  const [targetRect, setTargetRect] = useState<DOMRect | null>(null);
 
   useEffect(() => {
-    if (!isActive || !step.target) return;
-
-    const target = document.querySelector(step.target);
-    if (target) {
-      const rect = target.getBoundingClientRect();
-      target.scrollIntoView({ behavior: "smooth", block: "center" });
-      
-      setTimeout(() => {
-        const updatedRect = target.getBoundingClientRect();
-        setPosition({
-          top: updatedRect.bottom + 10,
-          left: updatedRect.left,
-        });
-      }, 300);
+    if (!isActive || !step.target) {
+      setTargetRect(null);
+      return;
     }
-  }, [isActive, step]);
+
+    const updatePosition = () => {
+      const target = document.querySelector(step.target!);
+      if (target) {
+        const rect = target.getBoundingClientRect();
+        setTargetRect(rect);
+        
+        const cardWidth = 340;
+        const cardHeight = 200;
+        const padding = 16;
+        
+        // Position card to the right of the nav item (sidebar is on left)
+        let top = rect.top;
+        let left = rect.right + padding;
+        let arrowDirection: "left" | "top" = "left";
+        
+        // If it would go off the right edge, position below instead
+        if (left + cardWidth > window.innerWidth - padding) {
+          left = rect.left;
+          top = rect.bottom + padding;
+          arrowDirection = "top";
+        }
+        
+        // Make sure it doesn't go off the bottom
+        if (top + cardHeight > window.innerHeight - padding) {
+          top = window.innerHeight - cardHeight - padding;
+        }
+        
+        // Make sure it doesn't go off the top
+        if (top < padding) {
+          top = padding;
+        }
+        
+        setPosition({ top, left, arrowDirection });
+      }
+    };
+
+    updatePosition();
+    window.addEventListener("resize", updatePosition);
+    return () => window.removeEventListener("resize", updatePosition);
+  }, [isActive, step, currentStep]);
 
   if (!isActive) return null;
 
@@ -164,25 +194,47 @@ export function WalkthroughOverlay({
         onClick={onClose}
       />
       
-      {step.target && (
-        <style>{`
-          ${step.target} {
-            position: relative;
-            z-index: 51;
-            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.5), 0 0 20px rgba(16, 185, 129, 0.3);
-            border-radius: 4px;
-          }
-        `}</style>
+      {/* Highlight cutout for target element */}
+      {targetRect && step.target && (
+        <>
+          <div 
+            className="fixed z-51 pointer-events-none"
+            style={{
+              top: targetRect.top - 4,
+              left: targetRect.left - 4,
+              width: targetRect.width + 8,
+              height: targetRect.height + 8,
+              boxShadow: "0 0 0 9999px rgba(0,0,0,0.5), 0 0 0 4px rgba(16, 185, 129, 0.8)",
+              borderRadius: "4px",
+            }}
+          />
+          <style>{`
+            ${step.target} {
+              position: relative;
+              z-index: 51;
+            }
+          `}</style>
+        </>
       )}
 
       <Card
         className={cn(
-          "fixed z-[52] w-[340px] shadow-2xl border-2 border-primary rounded-none animate-in fade-in slide-in-from-bottom-4 duration-300",
+          "fixed z-[52] w-[340px] shadow-2xl border-2 border-emerald-500 rounded-none animate-in fade-in duration-200",
           isCenter && "top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
         )}
-        style={!isCenter ? { top: position.top, left: Math.max(16, Math.min(position.left, window.innerWidth - 360)) } : undefined}
+        style={!isCenter ? { top: position.top, left: position.left } : undefined}
         data-testid="walkthrough-card"
       >
+        {/* Arrow pointer */}
+        {!isCenter && (
+          <div 
+            className={cn(
+              "absolute w-3 h-3 bg-card border-emerald-500 rotate-45",
+              position.arrowDirection === "left" && "-left-1.5 top-4 border-l-2 border-b-2",
+              position.arrowDirection === "top" && "left-4 -top-1.5 border-l-2 border-t-2"
+            )}
+          />
+        )}
         <CardHeader className="pb-2">
           <div className="flex items-start justify-between">
             <div className="flex items-center gap-2">
