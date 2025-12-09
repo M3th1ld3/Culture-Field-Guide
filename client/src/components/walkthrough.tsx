@@ -194,27 +194,17 @@ export function WalkthroughOverlay({
         onClick={onClose}
       />
       
-      {/* Highlight cutout for target element */}
-      {targetRect && step.target && (
-        <>
-          <div 
-            className="fixed z-51 pointer-events-none"
-            style={{
-              top: targetRect.top - 4,
-              left: targetRect.left - 4,
-              width: targetRect.width + 8,
-              height: targetRect.height + 8,
-              boxShadow: "0 0 0 9999px rgba(0,0,0,0.5), 0 0 0 4px rgba(16, 185, 129, 0.8)",
-              borderRadius: "4px",
-            }}
-          />
-          <style>{`
-            ${step.target} {
-              position: relative;
-              z-index: 51;
-            }
-          `}</style>
-        </>
+      {/* Highlight the target element - make it fully visible above overlay */}
+      {step.target && (
+        <style>{`
+          ${step.target} {
+            position: relative;
+            z-index: 51 !important;
+            background: white !important;
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.8), 0 0 20px rgba(16, 185, 129, 0.4) !important;
+            border-radius: 4px;
+          }
+        `}</style>
       )}
 
       <Card
