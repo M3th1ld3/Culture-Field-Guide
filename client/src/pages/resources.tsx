@@ -1,10 +1,24 @@
+import { useState } from "react";
 import Layout from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { PlayCircle, FileText, Download, Lock, FlaskConical, Eye, BrainCircuit, Zap, Layers, BookOpen } from "lucide-react";
+import { PlayCircle, FileText, Download, Lock, FlaskConical, Eye, BrainCircuit, Zap, Layers, BookOpen, Loader2 } from "lucide-react";
+import { redirectToCheckout, PRICE_IDS } from "@/lib/stripe";
 
 export default function Resources() {
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleUnlock = async () => {
+    setIsLoading(true);
+    try {
+      await redirectToCheckout(PRICE_IDS.monthly);
+    } catch (error) {
+      console.error("Checkout error:", error);
+      setIsLoading(false);
+    }
+  };
+
   const resources = [
     {
       title: "Playbook Design Template",
@@ -91,16 +105,22 @@ export default function Resources() {
             </CardContent>
             <CardFooter className="pt-0">
               <Button 
-                disabled={false} // Enable button to allow click
-                onClick={() => resource.locked ? window.open('https://buy.stripe.com/8x2bIUfyQftY8YS1E36wE00', '_blank') : null}
+                disabled={isLoading}
+                onClick={() => resource.locked ? handleUnlock() : null}
                 className={
                   resource.locked 
                   ? "w-full bg-muted text-muted-foreground hover:bg-muted/80 hover:text-primary border border-transparent rounded-none font-mono transition-colors cursor-pointer"
                   : "w-full bg-white border-2 border-primary hover:bg-primary hover:text-white text-primary rounded-none font-mono font-bold transition-colors"
                 }
+                data-testid={`button-resource-${i}`}
               >
-                {resource.locked ? <Lock className="mr-2 h-4 w-4" /> : 
-                 <Download className="mr-2 h-4 w-4" />}
+                {isLoading && resource.locked ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : resource.locked ? (
+                  <Lock className="mr-2 h-4 w-4" />
+                ) : (
+                  <Download className="mr-2 h-4 w-4" />
+                )}
                 {resource.locked ? "Unlock Toolkit ($19/mo)" : `Access ${resource.type}`}
               </Button>
             </CardFooter>

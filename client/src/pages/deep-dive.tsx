@@ -1,12 +1,28 @@
+import { useState } from "react";
 import Layout from "@/components/layout";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { Lock, BookOpen, Layers, Target, ArrowRight, ExternalLink } from "lucide-react";
+import { Lock, BookOpen, Layers, Target, ArrowRight, ExternalLink, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
+import { redirectToCheckout, PRICE_IDS } from "@/lib/stripe";
 
 export default function DeepDive() {
+  const [isLoadingMonthly, setIsLoadingMonthly] = useState(false);
+  const [isLoadingAnnual, setIsLoadingAnnual] = useState(false);
+
+  const handleCheckout = async (plan: 'monthly' | 'annual') => {
+    const setLoading = plan === 'monthly' ? setIsLoadingMonthly : setIsLoadingAnnual;
+    setLoading(true);
+    try {
+      await redirectToCheckout(plan === 'monthly' ? PRICE_IDS.monthly : PRICE_IDS.annual);
+    } catch (error) {
+      console.error("Checkout error:", error);
+      setLoading(false);
+    }
+  };
+
   return (
     <Layout>
       <div className="max-w-4xl mx-auto mb-12">
@@ -130,21 +146,24 @@ export default function DeepDive() {
                 <div className="flex flex-col gap-3 w-full max-w-xs">
                   <Button 
                     className="w-full bg-primary text-secondary font-bold font-mono rounded-none uppercase shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-y-[1px]"
-                    onClick={() => window.open('https://buy.stripe.com/8x2bIUfyQftY8YS1E36wE00', '_blank')}
+                    onClick={() => handleCheckout('monthly')}
+                    disabled={isLoadingMonthly}
+                    data-testid="button-checkout-monthly"
                   >
+                    {isLoadingMonthly ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
                     Start 14-Day Trial - $19/mo
                   </Button>
                   
                   <div className="text-center space-y-1">
                      <p className="text-[10px] text-muted-foreground font-mono uppercase">Cancel anytime • Expensable</p>
-                     <a 
-                        href="https://buy.stripe.com/6oUdR29asgy22AubeD6wE02" 
-                        target="_blank"
-                        rel="noopener noreferrer"
+                     <button 
+                        onClick={() => handleCheckout('annual')}
+                        disabled={isLoadingAnnual}
                         className="text-[10px] text-primary/60 hover:text-primary font-mono uppercase underline decoration-dashed underline-offset-2"
+                        data-testid="button-checkout-annual"
                      >
-                        Or pay annually ($199/yr) - Get 2 months free
-                     </a>
+                        {isLoadingAnnual ? "Processing..." : "Or pay annually ($199/yr) - Get 2 months free"}
+                     </button>
                   </div>
                 </div>
               </Card>
