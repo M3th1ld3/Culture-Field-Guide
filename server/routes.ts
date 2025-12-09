@@ -90,6 +90,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Tracker routes
+  app.get('/api/tracker-summary', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const summary = await storage.getTrackerSummary(userId);
+      res.json(summary);
+    } catch (error) {
+      console.error("Error fetching tracker summary:", error);
+      res.status(500).json({ message: "Failed to fetch tracker summary" });
+    }
+  });
+
   // Experiment routes
   app.get('/api/experiments', isAuthenticated, async (req: any, res) => {
     try {
