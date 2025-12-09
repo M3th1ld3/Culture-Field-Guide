@@ -7,6 +7,7 @@ import heroBg from "@assets/generated_images/minimalist_abstract_pattern_represe
 import { Link } from "wouter";
 import { usePersona } from "@/hooks/use-persona";
 import { useQuery } from "@tanstack/react-query";
+import { getQueryFn } from "@/lib/queryClient";
 
 const categoryIcons: Record<string, typeof Eye> = {
   pattern_spotting: Eye,
@@ -69,14 +70,10 @@ export default function Dashboard() {
 
   const activeContent = persona ? content[persona] : content["Hacker"];
 
-  // Fetch daily prompt from API
+  // Fetch daily prompt from API (returns null if not authenticated)
   const { data: dailyPrompt, isLoading: promptLoading } = useQuery({
     queryKey: ["/api/daily-prompt"],
-    queryFn: async () => {
-      const res = await fetch("/api/daily-prompt");
-      if (!res.ok) return null;
-      return res.json();
-    },
+    queryFn: getQueryFn({ on401: "returnNull" }),
   });
 
   // Fallback content if no prompt loaded

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import Layout from "@/components/layout";
+import { getQueryFn } from "@/lib/queryClient";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -34,13 +35,15 @@ export default function Library() {
   const [expandedId, setExpandedId] = useState<number | null>(null);
 
   const { data, isLoading } = useQuery({
-    queryKey: ["/api/content", activeCategory, searchQuery],
-    queryFn: async () => {
+    queryKey: ["/api/content", activeCategory !== "all" ? `?category=${activeCategory}` : "", searchQuery ? `?search=${searchQuery}` : ""].filter(Boolean),
+    queryFn: async ({ queryKey }) => {
       const params = new URLSearchParams();
       if (searchQuery) params.set("search", searchQuery);
       else if (activeCategory !== "all") params.set("category", activeCategory);
       
-      const res = await fetch(`/api/content?${params}`);
+      const res = await fetch(`/api/content?${params}`, {
+        credentials: "include",
+      });
       if (!res.ok) throw new Error("Failed to fetch content");
       return res.json();
     },

@@ -229,7 +229,7 @@ export class DatabaseStorage implements IStorage {
     return await db
       .select()
       .from(contentItems)
-      .where(eq(contentItems.isActive, "true"))
+      .where(sql`${contentItems.isActive} = 'true' OR ${contentItems.isActive} IS NULL`)
       .orderBy(contentItems.category, contentItems.title);
   }
 
@@ -239,7 +239,7 @@ export class DatabaseStorage implements IStorage {
       .from(contentItems)
       .where(and(
         eq(contentItems.category, category),
-        eq(contentItems.isActive, "true")
+        sql`(${contentItems.isActive} = 'true' OR ${contentItems.isActive} IS NULL)`
       ))
       .orderBy(contentItems.title);
   }
@@ -253,7 +253,15 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getDailyPrompt(userId: string): Promise<ContentItem | undefined> {
-    // Get content IDs user has already seen today
+    const categories = [
+      "pattern_spotting",
+      "experimentation_prompt", 
+      "mindset_shift",
+      "reflection_question",
+      "micro_strategy"
+    ];
+    
+    // Get categories user has seen today
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     
@@ -265,30 +273,66 @@ export class DatabaseStorage implements IStorage {
         sql`${userContentHistory.viewedAt} >= ${today}`
       ));
     
-    const viewedIds = viewedToday.map(v => v.contentItemId);
+    const viewedIds = viewedToday.map(v => v.contentItemId).filter((id): id is number => id !== null);
     
-    // Get a random unseen content item, or any random if all seen
-    let query = db
-      .select()
-      .from(contentItems)
-      .where(eq(contentItems.isActive, "true"))
-      .orderBy(sql`RANDOM()`)
-      .limit(1);
-    
+    // Get categories of viewed items to find which categories haven't been shown
+    let unseenCategories = [...categories];
     if (viewedIds.length > 0) {
-      query = db
+      const viewedItems = await db
+        .select({ category: contentItems.category })
+        .from(contentItems)
+        .where(inArray(contentItems.id, viewedIds));
+      
+      const viewedCategories = new Set(viewedItems.map(i => i.category));
+      unseenCategories = categories.filter(c => !viewedCategories.has(c));
+    }
+    
+    // If all categories have been shown today, reset to all categories
+    if (unseenCategories.length === 0) {
+      unseenCategories = [...categories];
+    }
+    
+    // Pick a random unseen category, then a random unseen item from that category
+    const targetCategory = unseenCategories[Math.floor(Math.random() * unseenCategories.length)];
+    
+    let items: ContentItem[];
+    if (viewedIds.length > 0) {
+      items = await db
         .select()
         .from(contentItems)
         .where(and(
-          eq(contentItems.isActive, "true"),
+          eq(contentItems.category, targetCategory),
+          sql`(${contentItems.isActive} = 'true' OR ${contentItems.isActive} IS NULL)`,
           notInArray(contentItems.id, viewedIds)
+        ))
+        .orderBy(sql`RANDOM()`)
+        .limit(1);
+      
+      // If all items in this category viewed, get any item from this category
+      if (items.length === 0) {
+        items = await db
+          .select()
+          .from(contentItems)
+          .where(and(
+            eq(contentItems.category, targetCategory),
+            sql`(${contentItems.isActive} = 'true' OR ${contentItems.isActive} IS NULL)`
+          ))
+          .orderBy(sql`RANDOM()`)
+          .limit(1);
+      }
+    } else {
+      items = await db
+        .select()
+        .from(contentItems)
+        .where(and(
+          eq(contentItems.category, targetCategory),
+          sql`(${contentItems.isActive} = 'true' OR ${contentItems.isActive} IS NULL)`
         ))
         .orderBy(sql`RANDOM()`)
         .limit(1);
     }
     
-    const [item] = await query;
-    return item;
+    return items[0];
   }
 
   async markContentViewed(userId: string, contentItemId: number): Promise<void> {
@@ -304,11 +348,11 @@ export class DatabaseStorage implements IStorage {
       .select()
       .from(contentItems)
       .where(and(
-        eq(contentItems.isActive, "true"),
+        sql`(${contentItems.isActive} = 'true' OR ${contentItems.isActive} IS NULL)`,
         sql`(
           LOWER(${contentItems.title}) LIKE ${searchTerm} OR 
           LOWER(${contentItems.content}) LIKE ${searchTerm} OR 
-          LOWER(${contentItems.example}) LIKE ${searchTerm}
+          LOWER(COALESCE(${contentItems.example}, '')) LIKE ${searchTerm}
         )`
       ))
       .orderBy(contentItems.category, contentItems.title);

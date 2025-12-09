@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import { relations } from "drizzle-orm";
 import {
   index,
+  integer,
   jsonb,
   pgTable,
   text,
@@ -145,7 +146,7 @@ export type ContentItem = typeof contentItems.$inferSelect;
 export const userContentHistory = pgTable("user_content_history", {
   id: serial("id").primaryKey(),
   userId: varchar("user_id").notNull().references(() => users.id),
-  contentItemId: serial("content_item_id").references(() => contentItems.id),
+  contentItemId: integer("content_item_id").notNull().references(() => contentItems.id),
   viewedAt: timestamp("viewed_at").defaultNow(),
 });
 
