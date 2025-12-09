@@ -29,8 +29,8 @@ export default function Orientation() {
   const mapItems = [
     {
       icon: LayoutDashboard,
-      title: "Mission Control",
-      desc: "Your daily dashboard for active experiments and status updates."
+      title: "Dashboard",
+      desc: "Your daily hub for active experiments and status updates."
     },
     {
       icon: PenTool,
@@ -39,8 +39,8 @@ export default function Orientation() {
     },
     {
       icon: Target,
-      title: "Infiltration Tracker",
-      desc: "Monitor your impact over time. See how small tweaks add up to big change."
+      title: "Impact Tracker",
+      desc: "Monitor your progress over time. See how small tweaks add up to big change."
     }
   ];
 
@@ -50,7 +50,7 @@ export default function Orientation() {
         <div className="text-center mb-16">
           <h1 className="font-mono text-4xl md:text-5xl font-bold text-primary mb-6">Field Orientation</h1>
           <p className="text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-            Welcome to the resistance, {persona}. <br/>
+            Welcome to the team, {persona}. <br/>
             You don't need permission to change culture. You just need better data and smarter tools.
           </p>
         </div>

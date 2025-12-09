@@ -11,16 +11,16 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // Dynamic content based on persona
   const appConfig = {
     Hacker: {
-      title: "Culture_Hacker",
+      title: "Culture Hacker",
       subtitle: "v1.0 // System Access: GRANTED",
       accent: "text-secondary",
       icon: Terminal,
       items: [
-        { icon: LayoutDashboard, label: "Mission Control", href: "/" },
-        { icon: Terminal, label: "Daily Log", href: "/journal" },
+        { icon: LayoutDashboard, label: "Dashboard", href: "/" },
+        { icon: Terminal, label: "Field Journal", href: "/journal" },
         { icon: BookOpen, label: "Deep Dive", href: "/deep-dive" },
-        { icon: Crosshair, label: "Infiltration Tracker", href: "/tracker" },
-        { icon: FileCode, label: "Exploit Kit", href: "/resources" },
+        { icon: Crosshair, label: "Impact Tracker", href: "/tracker" },
+        { icon: FileCode, label: "Change Toolkit", href: "/resources" },
       ]
     },
     Catalyst: {

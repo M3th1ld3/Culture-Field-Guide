@@ -66,7 +66,7 @@ export default function Resources() {
     <Layout>
       <div className="mb-8 border-b border-dashed pb-6">
         <h1 className="font-mono text-3xl font-bold text-primary mb-2">The Toolkit</h1>
-        <p className="text-muted-foreground font-mono text-sm">Exploits, scripts, and patches for the modern workplace.</p>
+        <p className="text-muted-foreground font-mono text-sm">Tools, templates, and guides for the modern workplace.</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

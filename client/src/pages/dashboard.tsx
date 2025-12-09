@@ -16,13 +16,13 @@ export default function Dashboard() {
         status: "SYSTEM STATUS: OPPORTUNITY DETECTED",
         statusColor: "text-secondary",
         statusBg: "bg-primary",
-        greeting: "Agent Alex, your mission today is radical transparency. The corporate firewall is down. Time to act.",
+        greeting: "Agent Alex, welcome back. Today's focus is radical transparency. The system is ready for an update.",
         primaryAction: "Log Observation",
-        secondaryAction: "View Exploit Kit",
-        statsTitle: "Infiltration Level",
+        secondaryAction: "View Toolkit",
+        statsTitle: "Impact Level",
         statsSub: "Mission Consistency",
         quote: "Culture isn't what management says it is. It's what happens when they leave the room.",
-        author: "-- Jamie Notter // ROOT_USER"
+        author: "-- Jamie Notter // Culture Hacker"
     },
     Catalyst: {
         status: "CATALYST STATUS: REACTION PRIMED",
