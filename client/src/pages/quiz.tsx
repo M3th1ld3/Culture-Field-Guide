@@ -202,7 +202,7 @@ export default function Quiz() {
             <Button onClick={resetQuiz} variant="outline" className="font-mono uppercase border-2 border-primary rounded-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-y-[1px] hover:shadow-none">
               <RefreshCcw className="mr-2 h-4 w-4" /> Retake Analysis
             </Button>
-            <Link href="/">
+            <Link href="/orientation">
               <Button className="font-mono uppercase bg-primary text-secondary border-2 border-primary rounded-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-y-[1px] hover:shadow-none hover:bg-primary/90 font-bold">
                 Access Dashboard <ArrowRight className="ml-2 h-4 w-4" />
               </Button>

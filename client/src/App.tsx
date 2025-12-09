@@ -11,6 +11,7 @@ import Resources from "@/pages/resources";
 import Tracker from "@/pages/tracker";
 import Quiz from "@/pages/quiz";
 import DeepDive from "@/pages/deep-dive";
+import Orientation from "@/pages/orientation";
 import { useLocation } from "wouter";
 import { useEffect } from "react";
 
@@ -29,6 +30,7 @@ function Router() {
     <Switch>
       <Route path="/" component={Dashboard}/>
       <Route path="/quiz" component={Quiz}/>
+      <Route path="/orientation" component={Orientation}/>
       <Route path="/journal" component={Journal}/>
       <Route path="/resources" component={Resources}/>
       <Route path="/tracker" component={Tracker}/>
