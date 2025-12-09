@@ -1,0 +1,37 @@
+# Culture Field Guide
+
+## Overview
+A daily journal and toolkit app for employees who want to change their workplace culture from the inside - without formal management buy-in. Built on Jamie Notter's research-based culture change methodologies.
+
+**Target User:** Individual employees who want to effect bottom-up culture change
+**Business Model:** SaaS subscription ($19/mo or $199/yr via Stripe)
+**Creator:** Jamie Notter (jamienotter.com) - culture consultant and author
+
+## Current State
+- Full-stack React + Express app with PostgreSQL database
+- Replit Auth integration for user accounts
+- Persona-based UI customization (Hacker, Catalyst, Agent archetypes)
+- Core pages: Dashboard, Field Notes (journal), Deep Dive (frameworks), Tracker, Resources
+
+## Key Features
+1. **Personality Quiz** - 6-question assessment that segments users into archetypes
+2. **Daily Field Notes** - WATS-based prompts (Words, Actions, Thoughts, Stuff)
+3. **Experiment Tracker** - Log and track culture "tweaks"
+4. **Deep Dive** - Jamie's frameworks (Maturity Model, Culture Patterns)
+5. **Resources** - Playbook templates and tools
+
+## Architecture
+- **Frontend:** React + Vite, TailwindCSS, shadcn/ui components, Wouter routing
+- **Backend:** Express.js with Replit Auth (OpenID Connect)
+- **Database:** PostgreSQL with Drizzle ORM
+- **Key Tables:** users, sessions, journal_entries, experiments
+
+## User Preferences
+- "Corporate Brutalist" aesthetic with softer, approachable language
+- Default persona: Catalyst (not Hacker) for new users
+- Field notes concept central to branding
+
+## Recent Changes
+- December 2024: Renamed from "Culture Hacker" to "Culture Field Guide"
+- December 2024: Added Replit Auth and PostgreSQL backend
+- December 2024: Implemented persona-based UI customization

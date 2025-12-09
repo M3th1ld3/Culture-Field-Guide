@@ -11,44 +11,44 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // Dynamic content based on persona
   const appConfig = {
     Hacker: {
-      title: "Culture Hacker",
-      subtitle: "v1.0 // System Access: GRANTED",
+      title: "Culture Field Guide",
+      subtitle: "Field Notes // Hacker Mode",
       accent: "text-secondary",
       icon: Terminal,
       items: [
         { icon: LayoutDashboard, label: "Dashboard", href: "/" },
-        { icon: Terminal, label: "Field Journal", href: "/journal" },
+        { icon: Terminal, label: "Field Notes", href: "/journal" },
         { icon: BookOpen, label: "Deep Dive", href: "/deep-dive" },
         { icon: Crosshair, label: "Impact Tracker", href: "/tracker" },
         { icon: FileCode, label: "Change Toolkit", href: "/resources" },
       ]
     },
     Catalyst: {
-      title: "Culture Catalyst",
-      subtitle: "Igniting Change // Reaction Active",
+      title: "Culture Field Guide",
+      subtitle: "Field Notes // Catalyst Mode",
       accent: "text-orange-500",
       icon: Zap,
       font: "font-sans",
       items: [
-        { icon: LayoutDashboard, label: "Spark Dashboard", href: "/" },
-        { icon: Zap, label: "Reaction Journal", href: "/journal" },
+        { icon: LayoutDashboard, label: "Dashboard", href: "/" },
+        { icon: Zap, label: "Field Notes", href: "/journal" },
         { icon: BookOpen, label: "The Science", href: "/deep-dive" },
-        { icon: Crosshair, label: "Impact Monitor", href: "/tracker" },
-        { icon: FileCode, label: "Catalyst Tools", href: "/resources" },
+        { icon: Crosshair, label: "Impact Tracker", href: "/tracker" },
+        { icon: FileCode, label: "Change Toolkit", href: "/resources" },
       ]
     },
     Agent: {
-      title: "Culture Agent",
-      subtitle: "Authorized Personnel Only",
+      title: "Culture Field Guide",
+      subtitle: "Field Notes // Agent Mode",
       accent: "text-blue-500",
       icon: Briefcase,
       font: "font-sans",
       items: [
-        { icon: LayoutDashboard, label: "Command Center", href: "/" },
-        { icon: Briefcase, label: "Field Report", href: "/journal" },
+        { icon: LayoutDashboard, label: "Dashboard", href: "/" },
+        { icon: Briefcase, label: "Field Notes", href: "/journal" },
         { icon: BookOpen, label: "Frameworks", href: "/deep-dive" },
-        { icon: Crosshair, label: "Progress Metrics", href: "/tracker" },
-        { icon: FileCode, label: "Agency Resources", href: "/resources" },
+        { icon: Crosshair, label: "Progress Tracker", href: "/tracker" },
+        { icon: FileCode, label: "Change Toolkit", href: "/resources" },
       ]
     }
   };
@@ -68,15 +68,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <aside className="hidden md:flex w-64 flex-col border-r bg-card shadow-none fixed h-full z-10">
         <div className="p-6 border-b border-dashed">
           <h1 className={cn("text-2xl font-bold text-primary tracking-tighter", wrapperClass)}>
-            {persona === "Hacker" ? (
-               <>Culture<span className="text-secondary bg-primary px-1">_Hacker</span></>
-            ) : persona === "Catalyst" ? (
-               <>Culture<span className="text-orange-500">Catalyst</span></>
-            ) : persona === "Agent" ? (
-               <>Culture<span className="text-blue-500">Agent</span></>
-            ) : (
-               <>Culture<span className="text-orange-500">Catalyst</span></>
-            )}
+            Culture <span className="text-emerald-600">Field Guide</span>
           </h1>
           <p className={cn("text-xs text-muted-foreground mt-2", wrapperClass)}>{config.subtitle}</p>
         </div>
@@ -172,15 +164,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       {/* Mobile Header */}
       <div className="md:hidden fixed top-0 left-0 right-0 h-16 bg-card border-b flex items-center justify-between px-4 z-20">
         <h1 className="font-mono text-xl font-bold text-primary">
-            {persona === "Hacker" ? (
-               <>Culture<span className="text-secondary bg-primary px-1">_Hacker</span></>
-            ) : persona === "Catalyst" ? (
-               <>Culture<span className="text-orange-500">Catalyst</span></>
-            ) : persona === "Agent" ? (
-               <>Culture<span className="text-blue-500">Agent</span></>
-            ) : (
-               <>Culture<span className="text-orange-500">Catalyst</span></>
-            )}
+            Culture <span className="text-emerald-600">Field Guide</span>
         </h1>
         
         {/* Mobile Dev Controls */}
