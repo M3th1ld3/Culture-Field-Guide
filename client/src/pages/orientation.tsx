@@ -100,8 +100,8 @@ export default function Orientation() {
         </div>
 
         <div className="flex justify-center">
-            <Link href="/">
-                <Button size="lg" className="font-mono uppercase bg-primary text-secondary border-2 border-primary rounded-none shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] hover:translate-y-[2px] hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:bg-primary/90 font-bold text-lg px-8 py-6">
+            <Link href="/journal">
+                <Button size="lg" className="font-mono uppercase bg-primary text-secondary border-2 border-primary rounded-none shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] hover:translate-y-[2px] hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:bg-primary/90 font-bold text-lg px-8 py-6" data-testid="button-start-mission">
                     Start Your Mission <ArrowRight className="ml-2 h-6 w-6" />
                 </Button>
             </Link>
