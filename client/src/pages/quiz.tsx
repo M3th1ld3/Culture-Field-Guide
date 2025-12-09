@@ -154,6 +154,13 @@ export default function Quiz() {
     return (
       <Layout>
         <div className="max-w-3xl mx-auto py-12">
+          <div className="text-center mb-8">
+            <h1 className="text-4xl md:text-5xl font-bold text-primary tracking-tighter mb-2">
+              Culture <span className="text-emerald-600">Field Guide</span>
+            </h1>
+            <p className="text-sm text-muted-foreground">by Jamie Notter</p>
+          </div>
+          
           <motion.div 
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -216,8 +223,15 @@ export default function Quiz() {
   return (
     <Layout>
       <div className="max-w-2xl mx-auto py-12">
+        <div className="text-center mb-12">
+          <h1 className="text-4xl md:text-5xl font-bold text-primary tracking-tighter mb-2">
+            Culture <span className="text-emerald-600">Field Guide</span>
+          </h1>
+          <p className="text-sm text-muted-foreground">by Jamie Notter</p>
+        </div>
+        
         <div className="mb-8 text-center">
-          <h1 className="font-mono text-3xl font-bold mb-2">System Diagnostics: Identity Check</h1>
+          <h2 className="font-mono text-2xl font-bold mb-2">System Diagnostics: Identity Check</h2>
           <p className="text-muted-foreground">Answer honestly. There are no wrong answers, only different vectors of change.</p>
         </div>
 
