@@ -17,6 +17,16 @@ import {
 import { db } from "./db";
 import { eq, desc, sql, and, notInArray, inArray } from "drizzle-orm";
 
+export interface TrackerSummary {
+  shiftScore: number;
+  hacksLogged: number;
+  currentStreak: number;
+  peopleReached: number;
+  recentEntries: JournalEntry[];
+  weeklyActivity: { day: string; entries: number; avgImpact: number }[];
+  consistencyData: { week: string; entries: number }[];
+}
+
 export interface IStorage {
   // User operations (required for Replit Auth)
   getUser(id: string): Promise<User | undefined>;
@@ -28,6 +38,9 @@ export interface IStorage {
   getJournalEntries(userId: string): Promise<JournalEntry[]>;
   createJournalEntry(entry: InsertJournalEntry): Promise<JournalEntry>;
   getJournalEntry(id: number): Promise<JournalEntry | undefined>;
+  
+  // Tracker operations
+  getTrackerSummary(userId: string): Promise<TrackerSummary>;
 
   // Experiment operations
   getExperiments(userId: string): Promise<Experiment[]>;
@@ -124,6 +137,101 @@ export class DatabaseStorage implements IStorage {
       .from(journalEntries)
       .where(eq(journalEntries.id, id));
     return entry;
+  }
+
+  // Tracker operations
+  async getTrackerSummary(userId: string): Promise<TrackerSummary> {
+    const entries = await this.getJournalEntries(userId);
+    
+    // Calculate shift score (average impact rating weighted by consistency)
+    const entriesWithImpact = entries.filter(e => e.impactRating !== null);
+    const avgImpact = entriesWithImpact.length > 0 
+      ? entriesWithImpact.reduce((sum, e) => sum + (e.impactRating || 0), 0) / entriesWithImpact.length 
+      : 0;
+    const shiftScore = Math.round(avgImpact * 20); // Scale 0-100
+    
+    // Count hacks logged (entries with impact rating >= 3 or with experiments)
+    const hacksLogged = entries.filter(e => 
+      (e.impactRating && e.impactRating >= 3) || e.experimentId !== null
+    ).length;
+    
+    // Calculate current streak (consecutive days with entries)
+    let currentStreak = 0;
+    if (entries.length > 0) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const sortedDates = [...new Set(entries.map(e => {
+        const d = new Date(e.date);
+        d.setHours(0, 0, 0, 0);
+        return d.getTime();
+      }))].sort((a, b) => b - a);
+      
+      let checkDate = today.getTime();
+      for (const dateTime of sortedDates) {
+        if (dateTime === checkDate || dateTime === checkDate - 86400000) {
+          currentStreak++;
+          checkDate = dateTime - 86400000;
+        } else if (dateTime < checkDate - 86400000) {
+          break;
+        }
+      }
+    }
+    
+    // Sum people affected
+    const peopleReached = entries.reduce((sum, e) => sum + (e.peopleAffected || 0), 0);
+    
+    // Weekly activity (last 7 days)
+    const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const weeklyActivity: TrackerSummary['weeklyActivity'] = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      d.setHours(0, 0, 0, 0);
+      const dayEntries = entries.filter(e => {
+        const entryDate = new Date(e.date);
+        entryDate.setHours(0, 0, 0, 0);
+        return entryDate.getTime() === d.getTime();
+      });
+      const avgDayImpact = dayEntries.length > 0 
+        ? dayEntries.reduce((s, e) => s + (e.impactRating || 0), 0) / dayEntries.length 
+        : 0;
+      weeklyActivity.push({
+        day: days[d.getDay()],
+        entries: dayEntries.length,
+        avgImpact: Math.round(avgDayImpact * 10) / 10
+      });
+    }
+    
+    // Consistency data (last 4 weeks)
+    const consistencyData: TrackerSummary['consistencyData'] = [];
+    for (let w = 3; w >= 0; w--) {
+      const weekStart = new Date();
+      weekStart.setDate(weekStart.getDate() - (w * 7 + 6));
+      weekStart.setHours(0, 0, 0, 0);
+      const weekEnd = new Date(weekStart);
+      weekEnd.setDate(weekEnd.getDate() + 6);
+      weekEnd.setHours(23, 59, 59, 999);
+      
+      const weekEntries = entries.filter(e => {
+        const d = new Date(e.date);
+        return d >= weekStart && d <= weekEnd;
+      });
+      
+      consistencyData.push({
+        week: `Week ${4 - w}`,
+        entries: weekEntries.length
+      });
+    }
+    
+    return {
+      shiftScore,
+      hacksLogged,
+      currentStreak,
+      peopleReached,
+      recentEntries: entries.slice(0, 10),
+      weeklyActivity,
+      consistencyData
+    };
   }
 
   // Experiment operations

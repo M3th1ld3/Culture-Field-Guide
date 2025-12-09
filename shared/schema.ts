@@ -58,6 +58,11 @@ export const journalEntries = pgTable("journal_entries", {
   stuff: text("stuff"), // What physical things reveal
   patternType: varchar("pattern_type", { length: 50 }), // e.g., "Meeting After the Meeting"
   notes: text("notes"), // General observations
+  // Impact tracking fields
+  impactRating: integer("impact_rating"), // 1-5 scale of perceived impact
+  peopleAffected: integer("people_affected"), // Estimated number of people affected
+  effortMinutes: integer("effort_minutes"), // Time spent on this intervention
+  experimentId: integer("experiment_id").references(() => experiments.id), // Link to an active experiment
   createdAt: timestamp("created_at").defaultNow(),
 });
 
