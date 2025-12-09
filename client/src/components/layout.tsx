@@ -32,9 +32,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       icon: Terminal,
       items: [
         { icon: Terminal, label: "Field Notes", href: "/journal", primary: true },
+        { icon: Crosshair, label: "Impact Tracker", href: "/tracker" },
         { icon: Library, label: "Content Library", href: "/library" },
         { icon: Bookmark, label: "Saved Items", href: "/saved" },
-        { icon: Crosshair, label: "Impact Tracker", href: "/tracker" },
         { icon: BookOpen, label: "Deep Dive", href: "/deep-dive" },
         { icon: FileCode, label: "Change Toolkit", href: "/resources" },
         { icon: LayoutDashboard, label: "Overview", href: "/" },
@@ -49,9 +49,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       font: "font-sans",
       items: [
         { icon: Zap, label: "Field Notes", href: "/journal", primary: true },
+        { icon: Crosshair, label: "Impact Tracker", href: "/tracker" },
         { icon: Library, label: "Content Library", href: "/library" },
         { icon: Bookmark, label: "Saved Items", href: "/saved" },
-        { icon: Crosshair, label: "Impact Tracker", href: "/tracker" },
         { icon: BookOpen, label: "The Science", href: "/deep-dive" },
         { icon: FileCode, label: "Change Toolkit", href: "/resources" },
         { icon: LayoutDashboard, label: "Overview", href: "/" },
@@ -66,9 +66,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       font: "font-sans",
       items: [
         { icon: Briefcase, label: "Field Notes", href: "/journal", primary: true },
+        { icon: Crosshair, label: "Impact Tracker", href: "/tracker" },
         { icon: Library, label: "Content Library", href: "/library" },
         { icon: Bookmark, label: "Saved Items", href: "/saved" },
-        { icon: Crosshair, label: "Progress Tracker", href: "/tracker" },
         { icon: BookOpen, label: "Frameworks", href: "/deep-dive" },
         { icon: FileCode, label: "Change Toolkit", href: "/resources" },
         { icon: LayoutDashboard, label: "Overview", href: "/" },
