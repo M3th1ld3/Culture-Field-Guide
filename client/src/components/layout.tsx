@@ -3,10 +3,23 @@ import { cn } from "@/lib/utils";
 import { LayoutDashboard, Terminal, Crosshair, FileCode, LogOut, BrainCircuit, Zap, Briefcase, BookOpen, Settings, Library, Bookmark } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePersona } from "@/hooks/use-persona";
+import { useWalkthrough, WalkthroughOverlay, WalkthroughTrigger } from "@/components/walkthrough";
+import { useEffect } from "react";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
   const { persona, setPersona, resetPersona } = usePersona();
+  const walkthrough = useWalkthrough();
+  const isQuizPage = location === "/quiz";
+
+  useEffect(() => {
+    if (walkthrough.shouldShowWalkthrough() && !isQuizPage && persona) {
+      const timer = setTimeout(() => {
+        walkthrough.startWalkthrough();
+      }, 1500);
+      return () => clearTimeout(timer);
+    }
+  }, [persona, isQuizPage]);
 
   // Dynamic content based on persona
   const appConfig = {
@@ -66,13 +79,23 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const config = persona ? appConfig[persona] : appConfig["Catalyst"];
   
   // If on quiz page, use a minimal nav or the default
-  const isQuiz = location === "/quiz";
+  const isQuiz = isQuizPage;
   
+    
   // Apply persona-specific styling wrapper
   const wrapperClass = persona === 'Hacker' ? 'font-mono' : 'font-sans';
 
   return (
     <div className={cn("min-h-screen bg-background flex text-foreground", wrapperClass)}>
+      <WalkthroughOverlay
+        isActive={walkthrough.isActive}
+        step={walkthrough.step}
+        currentStep={walkthrough.currentStep}
+        totalSteps={walkthrough.totalSteps}
+        onNext={walkthrough.nextStep}
+        onPrev={walkthrough.prevStep}
+        onClose={walkthrough.endWalkthrough}
+      />
       {/* Sidebar for Desktop */}
       <aside className="hidden md:flex w-64 flex-col border-r bg-card shadow-none fixed h-full z-10">
         <div className="p-6 border-b border-dashed">
@@ -125,6 +148,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         </nav>
 
         <div className="p-4 border-t border-dashed">
+          <div className="mb-4">
+            <WalkthroughTrigger onClick={walkthrough.startWalkthrough} />
+          </div>
           <div className="mb-4">
             <p className="text-[10px] font-mono text-muted-foreground uppercase mb-2">Dev: Switch Persona</p>
             <div className="grid grid-cols-3 gap-1">
