@@ -1,7 +1,7 @@
 import Layout from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { ArrowRight, Eye, RefreshCw, PenTool, LayoutDashboard, Target } from "lucide-react";
+import { ArrowRight, Eye, RefreshCw, PenTool, LayoutDashboard, Target, Bell, Settings } from "lucide-react";
 import { Link } from "wouter";
 import { usePersona } from "@/hooks/use-persona";
 
@@ -17,7 +17,7 @@ export default function Orientation() {
     {
       icon: RefreshCw,
       title: "2. Tweak the System",
-      desc: "Don't launch a massive initiative. Run small, low-risk experiments (Tweaks) that disrupt the status quo without triggering the immune system."
+      desc: "Don't launch a massive initiative. Run small, low-risk experiments (Tweaks) that disrupt the status quo without triggering the immune system—your organization's natural resistance to change."
     },
     {
       icon: Target,
@@ -30,7 +30,7 @@ export default function Orientation() {
     {
       icon: LayoutDashboard,
       title: "Dashboard",
-      desc: "Your daily hub for active experiments and status updates."
+      desc: "Your daily hub for active experiments and status updates. You'll get a daily prompt to help you stay focused on what matters."
     },
     {
       icon: PenTool,
@@ -50,7 +50,7 @@ export default function Orientation() {
         <div className="text-center mb-16">
           <h1 className="font-mono text-4xl md:text-5xl font-bold text-primary mb-6">Field Orientation</h1>
           <p className="text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-            Welcome to the team, {persona}. <br/>
+            Welcome to the team, fellow Culture {persona}. We're glad you're here. <br/>
             You don't need permission to change culture. You just need better data and smarter tools.
           </p>
         </div>
@@ -88,6 +88,14 @@ export default function Orientation() {
                         </CardContent>
                     </Card>
                 ))}
+            </div>
+            
+            {/* Notification Settings Note */}
+            <div className="mt-6 p-4 bg-muted/50 border border-dashed border-primary/20 flex items-start gap-3">
+                <Bell className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
+                <p className="text-sm text-muted-foreground">
+                    <strong className="text-foreground">Daily prompts</strong> will help keep you on track. You can adjust your notification preferences anytime in <Link href="/settings" className="text-primary underline underline-offset-2 hover:text-primary/80">Settings</Link>.
+                </p>
             </div>
         </div>
 

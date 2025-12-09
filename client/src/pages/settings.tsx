@@ -1,0 +1,138 @@
+import { useState } from "react";
+import Layout from "@/components/layout";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
+import { Bell, Mail, Clock, CreditCard, User } from "lucide-react";
+import { usePersona } from "@/hooks/use-persona";
+import { redirectToCustomerPortal } from "@/lib/stripe";
+
+export default function Settings() {
+  const { persona } = usePersona();
+  const [dailyPrompts, setDailyPrompts] = useState(true);
+  const [weeklyDigest, setWeeklyDigest] = useState(true);
+  const [promptTime, setPromptTime] = useState("09:00");
+  const [isManagingSubscription, setIsManagingSubscription] = useState(false);
+
+  const handleManageSubscription = async () => {
+    setIsManagingSubscription(true);
+    try {
+      await redirectToCustomerPortal();
+    } catch (error) {
+      console.error("Error opening customer portal:", error);
+      setIsManagingSubscription(false);
+    }
+  };
+
+  return (
+    <Layout>
+      <div className="max-w-2xl mx-auto py-12">
+        <h1 className="font-mono text-3xl font-bold text-primary mb-2">Settings</h1>
+        <p className="text-muted-foreground mb-8">Manage your preferences and account</p>
+
+        <div className="space-y-6">
+          {/* Profile */}
+          <Card className="border-2 border-primary/10 rounded-none shadow-sm">
+            <CardHeader>
+              <div className="flex items-center gap-3">
+                <User className="h-5 w-5 text-primary" />
+                <CardTitle className="font-mono text-lg">Profile</CardTitle>
+              </div>
+              <CardDescription>Your account information</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="flex items-center justify-between p-3 bg-muted/50 rounded-sm">
+                <span className="text-sm text-muted-foreground">Current Persona</span>
+                <span className="font-mono font-bold text-primary">{persona || "Not set"}</span>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Notifications */}
+          <Card className="border-2 border-primary/10 rounded-none shadow-sm">
+            <CardHeader>
+              <div className="flex items-center gap-3">
+                <Bell className="h-5 w-5 text-primary" />
+                <CardTitle className="font-mono text-lg">Notifications</CardTitle>
+              </div>
+              <CardDescription>Choose when and how you want to be reminded</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="flex items-center justify-between">
+                <div className="space-y-0.5">
+                  <Label htmlFor="daily-prompts" className="font-medium">Daily Prompts</Label>
+                  <p className="text-sm text-muted-foreground">Get a daily reminder to log your observations</p>
+                </div>
+                <Switch 
+                  id="daily-prompts" 
+                  checked={dailyPrompts} 
+                  onCheckedChange={setDailyPrompts}
+                  data-testid="switch-daily-prompts"
+                />
+              </div>
+
+              {dailyPrompts && (
+                <div className="flex items-center justify-between pl-4 border-l-2 border-primary/20">
+                  <div className="space-y-0.5">
+                    <Label htmlFor="prompt-time" className="font-medium flex items-center gap-2">
+                      <Clock className="h-4 w-4" /> Prompt Time
+                    </Label>
+                    <p className="text-sm text-muted-foreground">When should we send your daily prompt?</p>
+                  </div>
+                  <input 
+                    type="time" 
+                    id="prompt-time"
+                    value={promptTime}
+                    onChange={(e) => setPromptTime(e.target.value)}
+                    className="border border-primary/20 rounded-sm px-3 py-2 text-sm font-mono"
+                    data-testid="input-prompt-time"
+                  />
+                </div>
+              )}
+
+              <div className="flex items-center justify-between">
+                <div className="space-y-0.5">
+                  <Label htmlFor="weekly-digest" className="font-medium flex items-center gap-2">
+                    <Mail className="h-4 w-4" /> Weekly Digest
+                  </Label>
+                  <p className="text-sm text-muted-foreground">Receive a weekly summary of your progress</p>
+                </div>
+                <Switch 
+                  id="weekly-digest" 
+                  checked={weeklyDigest} 
+                  onCheckedChange={setWeeklyDigest}
+                  data-testid="switch-weekly-digest"
+                />
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Subscription */}
+          <Card className="border-2 border-primary/10 rounded-none shadow-sm">
+            <CardHeader>
+              <div className="flex items-center gap-3">
+                <CreditCard className="h-5 w-5 text-primary" />
+                <CardTitle className="font-mono text-lg">Subscription</CardTitle>
+              </div>
+              <CardDescription>Manage your billing and subscription</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button 
+                onClick={handleManageSubscription}
+                disabled={isManagingSubscription}
+                className="w-full font-mono bg-primary text-secondary rounded-none hover:bg-primary/90"
+                data-testid="button-manage-subscription"
+              >
+                {isManagingSubscription ? "Opening..." : "Manage Subscription"}
+              </Button>
+              <p className="text-xs text-muted-foreground text-center mt-3">
+                Update payment method, view invoices, or cancel subscription
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </Layout>
+  );
+}

@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
-import { LayoutDashboard, Terminal, Crosshair, FileCode, LogOut, BrainCircuit, Zap, Briefcase, BookOpen } from "lucide-react";
+import { LayoutDashboard, Terminal, Crosshair, FileCode, LogOut, BrainCircuit, Zap, Briefcase, BookOpen, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePersona } from "@/hooks/use-persona";
 
@@ -21,6 +21,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         { icon: BookOpen, label: "Deep Dive", href: "/deep-dive" },
         { icon: Crosshair, label: "Impact Tracker", href: "/tracker" },
         { icon: FileCode, label: "Change Toolkit", href: "/resources" },
+        { icon: Settings, label: "Settings", href: "/settings" },
       ]
     },
     Catalyst: {
@@ -35,6 +36,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         { icon: BookOpen, label: "The Science", href: "/deep-dive" },
         { icon: Crosshair, label: "Impact Tracker", href: "/tracker" },
         { icon: FileCode, label: "Change Toolkit", href: "/resources" },
+        { icon: Settings, label: "Settings", href: "/settings" },
       ]
     },
     Agent: {
@@ -49,6 +51,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         { icon: BookOpen, label: "Frameworks", href: "/deep-dive" },
         { icon: Crosshair, label: "Progress Tracker", href: "/tracker" },
         { icon: FileCode, label: "Change Toolkit", href: "/resources" },
+        { icon: Settings, label: "Settings", href: "/settings" },
       ]
     }
   };
@@ -197,10 +200,35 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       </div>
 
       {/* Main Content */}
-      <main className="flex-1 md:ml-64 p-6 md:p-12 pt-20 md:pt-12 overflow-y-auto bg-slate-50">
-        <div className="max-w-5xl mx-auto animate-in fade-in slide-in-from-bottom-4 duration-500">
+      <main className="flex-1 md:ml-64 p-6 md:p-12 pt-20 md:pt-12 overflow-y-auto bg-slate-50 flex flex-col min-h-screen">
+        <div className="max-w-5xl mx-auto animate-in fade-in slide-in-from-bottom-4 duration-500 flex-1">
           {children}
         </div>
+        
+        {/* Footer */}
+        <footer className="max-w-5xl mx-auto w-full mt-16 pt-8 border-t border-dashed border-primary/20">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
+            <div className="flex items-center gap-4">
+              <a 
+                href="https://jamienotter.com" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="hover:text-primary transition-colors"
+              >
+                &copy; {new Date().getFullYear()} Jamie Notter
+              </a>
+            </div>
+            <div className="flex items-center gap-4 font-mono">
+              <Link href="/privacy" className="hover:text-primary transition-colors">
+                Privacy Policy
+              </Link>
+              <span className="text-primary/30">|</span>
+              <Link href="/terms" className="hover:text-primary transition-colors">
+                Terms of Use
+              </Link>
+            </div>
+          </div>
+        </footer>
       </main>
     </div>
   );

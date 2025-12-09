@@ -12,6 +12,9 @@ import Tracker from "@/pages/tracker";
 import Quiz from "@/pages/quiz";
 import DeepDive from "@/pages/deep-dive";
 import Orientation from "@/pages/orientation";
+import Settings from "@/pages/settings";
+import Privacy from "@/pages/privacy";
+import Terms from "@/pages/terms";
 import { useLocation } from "wouter";
 import { useEffect } from "react";
 
@@ -20,8 +23,10 @@ function Router() {
   const [location, setLocation] = useLocation();
 
   // Simple redirect logic for prototype
+  // Allow access to privacy/terms without persona
+  const publicPaths = ["/quiz", "/privacy", "/terms"];
   useEffect(() => {
-    if (!persona && location !== "/quiz") {
+    if (!persona && !publicPaths.includes(location)) {
        setLocation("/quiz");
     }
   }, [persona, location, setLocation]);
@@ -35,6 +40,9 @@ function Router() {
       <Route path="/resources" component={Resources}/>
       <Route path="/tracker" component={Tracker}/>
       <Route path="/deep-dive" component={DeepDive}/>
+      <Route path="/settings" component={Settings}/>
+      <Route path="/privacy" component={Privacy}/>
+      <Route path="/terms" component={Terms}/>
       <Route component={NotFound} />
     </Switch>
   );
