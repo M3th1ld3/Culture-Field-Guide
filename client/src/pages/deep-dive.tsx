@@ -3,14 +3,54 @@ import Layout from "@/components/layout";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { Lock, BookOpen, Layers, Target, ArrowRight, ExternalLink, Loader2 } from "lucide-react";
-import { motion } from "framer-motion";
+import { Lock, BookOpen, Layers, Target, ArrowRight, ExternalLink, Loader2, Lightbulb, Sparkles } from "lucide-react";
 import { redirectToCheckout, PRICE_IDS } from "@/lib/stripe";
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "wouter";
+
+interface ContentItem {
+  id: number;
+  category: string;
+  title: string;
+  content: string;
+  example: string | null;
+}
 
 export default function DeepDive() {
   const [isLoadingMonthly, setIsLoadingMonthly] = useState(false);
   const [isLoadingAnnual, setIsLoadingAnnual] = useState(false);
+
+  const { data: suggestedContent } = useQuery<{ data: ContentItem[] }>({
+    queryKey: ['/api/content'],
+    retry: 1,
+  });
+
+  // Get a variety of suggestions by sampling different categories
+  const getSuggestions = () => {
+    const items = suggestedContent?.data || [];
+    if (items.length === 0) return [];
+    
+    // Group by category and pick one from each
+    const byCategory: Record<string, ContentItem[]> = {};
+    items.forEach(item => {
+      if (!byCategory[item.category]) byCategory[item.category] = [];
+      byCategory[item.category].push(item);
+    });
+    
+    const categories = Object.keys(byCategory);
+    const selected: ContentItem[] = [];
+    
+    // Pick one item from up to 3 different categories
+    for (let i = 0; i < Math.min(3, categories.length); i++) {
+      const cat = categories[i];
+      const catItems = byCategory[cat];
+      if (catItems.length > 0) {
+        selected.push(catItems[Math.floor(Math.random() * catItems.length)]);
+      }
+    }
+    
+    return selected;
+  };
 
   const handleCheckout = async (plan: 'monthly' | 'annual') => {
     const setLoading = plan === 'monthly' ? setIsLoadingMonthly : setIsLoadingAnnual;
@@ -23,6 +63,8 @@ export default function DeepDive() {
     }
   };
 
+  const suggestions = getSuggestions();
+
   return (
     <Layout>
       <div className="max-w-4xl mx-auto mb-12">
@@ -32,6 +74,41 @@ export default function DeepDive() {
             Core frameworks and methodologies from Jamie Notter's research.
           </p>
         </div>
+
+        {/* Suggested Reading Section */}
+        {suggestions.length > 0 && (
+          <div className="mb-10 bg-secondary/10 border-2 border-secondary p-6">
+            <div className="flex items-center gap-2 mb-4">
+              <Sparkles className="h-5 w-5 text-primary" />
+              <h2 className="font-mono font-bold text-primary uppercase text-sm">Try These Next</h2>
+            </div>
+            <p className="text-sm text-muted-foreground mb-4">
+              Based on your field notes, here are some strategies to explore:
+            </p>
+            <div className="grid md:grid-cols-3 gap-4">
+              {suggestions.map((item) => (
+                <Link key={item.id} href="/library">
+                  <Card className="border border-primary/30 hover:border-primary transition-all cursor-pointer bg-white h-full">
+                    <CardContent className="p-4">
+                      <div className="flex items-start gap-2 mb-2">
+                        <Lightbulb className="h-4 w-4 text-primary shrink-0 mt-0.5" />
+                        <h3 className="font-mono font-bold text-sm text-primary line-clamp-2">{item.title}</h3>
+                      </div>
+                      <p className="text-xs text-muted-foreground line-clamp-3">{item.content}</p>
+                    </CardContent>
+                  </Card>
+                </Link>
+              ))}
+            </div>
+            <div className="mt-4 text-right">
+              <Link href="/library">
+                <Button variant="ghost" size="sm" className="font-mono text-xs" data-testid="link-view-library">
+                  Browse full library <ArrowRight className="ml-1 h-3 w-3" />
+                </Button>
+              </Link>
+            </div>
+          </div>
+        )}
 
         <div className="space-y-12">
           {/* Section 1: Definition of Culture */}
@@ -155,7 +232,7 @@ export default function DeepDive() {
                   </Button>
                   
                   <div className="text-center space-y-1">
-                     <p className="text-[10px] text-muted-foreground font-mono uppercase">Cancel anytime • Expensable</p>
+                     <p className="text-[10px] text-muted-foreground font-mono uppercase">Cancel anytime</p>
                      <button 
                         onClick={() => handleCheckout('annual')}
                         disabled={isLoadingAnnual}

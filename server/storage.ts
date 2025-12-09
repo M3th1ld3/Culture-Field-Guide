@@ -160,11 +160,12 @@ export class DatabaseStorage implements IStorage {
     if (entries.length > 0) {
       const today = new Date();
       today.setHours(0, 0, 0, 0);
-      const sortedDates = [...new Set(entries.map(e => {
+      const dateSet = new Set(entries.map(e => {
         const d = new Date(e.date);
         d.setHours(0, 0, 0, 0);
         return d.getTime();
-      }))].sort((a, b) => b - a);
+      }));
+      const sortedDates = Array.from(dateSet).sort((a, b) => b - a);
       
       let checkDate = today.getTime();
       for (const dateTime of sortedDates) {
