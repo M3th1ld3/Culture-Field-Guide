@@ -7,7 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Search, Eye, Lightbulb, Brain, HelpCircle, Zap, Loader2, Bookmark, BookmarkCheck, ArrowRight, BookOpen, Flame } from "lucide-react";
+import { Search, Eye, Lightbulb, Brain, HelpCircle, Zap, Loader2, Bookmark, BookmarkCheck, ArrowRight, BookOpen, Flame, Share2, Copy, Twitter, Linkedin, Mail } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Link } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 
@@ -237,8 +238,29 @@ function ContentCard({ item, expanded, onToggle, isSaved, onToggleSave }: {
   onToggleSave: () => void;
 }) {
   const config = categoryConfig[item.category as ContentCategory];
+  const { toast } = useToast();
   if (!config) return null;
   const Icon = config.icon;
+
+  const shareText = `${item.title}: ${item.content.slice(0, 100)}...`;
+  const shareUrl = typeof window !== 'undefined' ? `${window.location.origin}/library?highlight=${item.id}` : '';
+
+  const copyToClipboard = () => {
+    navigator.clipboard.writeText(`${item.title}\n\n${item.content}\n\n${shareUrl}`);
+    toast({ title: "Copied!", description: "Content copied to clipboard" });
+  };
+
+  const shareToTwitter = () => {
+    window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`, '_blank');
+  };
+
+  const shareToLinkedIn = () => {
+    window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`, '_blank');
+  };
+
+  const shareByEmail = () => {
+    window.open(`mailto:?subject=${encodeURIComponent(item.title)}&body=${encodeURIComponent(`${item.content}\n\n${shareUrl}`)}`, '_blank');
+  };
 
   return (
     <Card 
@@ -271,18 +293,49 @@ function ContentCard({ item, expanded, onToggle, isSaved, onToggleSave }: {
               </div>
             </div>
           </div>
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={(e) => {
-              e.stopPropagation();
-              onToggleSave();
-            }}
-            className={isSaved ? "text-primary" : "text-muted-foreground hover:text-primary"}
-            data-testid={`button-save-${item.id}`}
-          >
-            {isSaved ? <BookmarkCheck className="h-5 w-5" /> : <Bookmark className="h-5 w-5" />}
-          </Button>
+          <div className="flex items-center gap-1">
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={(e) => e.stopPropagation()}
+                  className="text-muted-foreground hover:text-primary"
+                  data-testid={`button-share-${item.id}`}
+                >
+                  <Share2 className="h-4 w-4" />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-48 p-2" onClick={(e) => e.stopPropagation()}>
+                <div className="space-y-1">
+                  <Button variant="ghost" size="sm" className="w-full justify-start gap-2" onClick={copyToClipboard} data-testid={`button-copy-${item.id}`}>
+                    <Copy className="h-4 w-4" /> Copy
+                  </Button>
+                  <Button variant="ghost" size="sm" className="w-full justify-start gap-2" onClick={shareToTwitter} data-testid={`button-twitter-${item.id}`}>
+                    <Twitter className="h-4 w-4" /> Twitter
+                  </Button>
+                  <Button variant="ghost" size="sm" className="w-full justify-start gap-2" onClick={shareToLinkedIn} data-testid={`button-linkedin-${item.id}`}>
+                    <Linkedin className="h-4 w-4" /> LinkedIn
+                  </Button>
+                  <Button variant="ghost" size="sm" className="w-full justify-start gap-2" onClick={shareByEmail} data-testid={`button-email-${item.id}`}>
+                    <Mail className="h-4 w-4" /> Email
+                  </Button>
+                </div>
+              </PopoverContent>
+            </Popover>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={(e) => {
+                e.stopPropagation();
+                onToggleSave();
+              }}
+              className={isSaved ? "text-primary" : "text-muted-foreground hover:text-primary"}
+              data-testid={`button-save-${item.id}`}
+            >
+              {isSaved ? <BookmarkCheck className="h-5 w-5" /> : <Bookmark className="h-5 w-5" />}
+            </Button>
+          </div>
         </div>
       </CardHeader>
       <CardContent>
