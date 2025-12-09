@@ -1,4 +1,4 @@
-import { Link, useLocation } from "wouter";
+import { Link, useLocation, useRoute } from "wouter";
 import { cn } from "@/lib/utils";
 import { LayoutDashboard, Terminal, Crosshair, FileCode, LogOut, BrainCircuit, Zap, Briefcase, BookOpen, Settings, Library, Bookmark } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -191,17 +191,19 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             </div>
           </div>
 
-          <Button 
-            variant="ghost" 
-            onClick={() => {
-                resetPersona();
-                window.location.href = "/quiz";
-            }}
-            className="w-full justify-start gap-3 text-muted-foreground hover:text-destructive hover:bg-destructive/10 font-mono text-xs"
-          >
-            <LogOut className="h-4 w-4" />
-            <span>RESET_IDENTITY</span>
-          </Button>
+          <Link href="/quiz">
+            <Button 
+              variant="ghost" 
+              onClick={() => {
+                  resetPersona();
+                  localStorage.removeItem("walkthrough_completed");
+              }}
+              className="w-full justify-start gap-3 text-muted-foreground hover:text-destructive hover:bg-destructive/10 font-mono text-xs"
+            >
+              <LogOut className="h-4 w-4" />
+              <span>RESET_IDENTITY</span>
+            </Button>
+          </Link>
         </div>
       </aside>
 
