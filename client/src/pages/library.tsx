@@ -1,13 +1,14 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import Layout from "@/components/layout";
-import { getQueryFn } from "@/lib/queryClient";
+import { getQueryFn, apiRequest } from "@/lib/queryClient";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Search, Eye, Lightbulb, Brain, HelpCircle, Zap, Loader2 } from "lucide-react";
+import { Search, Eye, Lightbulb, Brain, HelpCircle, Zap, Loader2, Bookmark, ArrowRight, BookOpen } from "lucide-react";
+import { Link } from "wouter";
 
 type ContentCategory = "pattern_spotting" | "experimentation_prompt" | "mindset_shift" | "reflection_question" | "micro_strategy";
 
@@ -19,6 +20,11 @@ interface ContentItem {
   example: string | null;
   source: string | null;
   tags: string[] | null;
+  tier: string;
+  upsellLink: string | null;
+  upsellText: string | null;
+  viewCount: number | null;
+  saveCount: number | null;
 }
 
 const categoryConfig: Record<ContentCategory, { label: string; icon: typeof Eye; color: string }> = {
@@ -184,9 +190,14 @@ function ContentCard({ item, expanded, onToggle }: { item: ContentItem; expanded
             </div>
             <div>
               <CardTitle className="font-mono text-lg leading-tight">{item.title}</CardTitle>
-              <Badge variant="outline" className="mt-1 rounded-none text-[10px] font-mono">
-                {config.label}
-              </Badge>
+              <div className="flex items-center gap-2 mt-1">
+                <Badge variant="outline" className="rounded-none text-[10px] font-mono">
+                  {config.label}
+                </Badge>
+                {item.source && (
+                  <span className="text-[10px] text-muted-foreground">via {item.source}</span>
+                )}
+              </div>
             </div>
           </div>
         </div>
@@ -196,7 +207,7 @@ function ContentCard({ item, expanded, onToggle }: { item: ContentItem; expanded
         
         {expanded && item.example && (
           <div className="mt-4 p-4 bg-muted/50 border border-dashed border-primary/20">
-            <p className="text-xs font-mono uppercase text-muted-foreground mb-2">Example</p>
+            <p className="text-xs font-mono uppercase text-muted-foreground mb-2">Try This</p>
             <p className="text-sm italic text-foreground/80">{item.example}</p>
           </div>
         )}
@@ -209,6 +220,23 @@ function ContentCard({ item, expanded, onToggle }: { item: ContentItem; expanded
               </Badge>
             ))}
           </div>
+        )}
+
+        {expanded && item.upsellLink && (
+          <Link href={item.upsellLink}>
+            <div 
+              className="mt-4 p-3 bg-secondary/20 border border-secondary flex items-center justify-between group hover:bg-secondary/30 transition-colors"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center gap-2">
+                <BookOpen className="h-4 w-4 text-primary" />
+                <span className="text-sm font-medium text-primary">
+                  {item.upsellText || "Go Deeper"}
+                </span>
+              </div>
+              <ArrowRight className="h-4 w-4 text-primary group-hover:translate-x-1 transition-transform" />
+            </div>
+          </Link>
         )}
         
         {!expanded && (

@@ -4,6 +4,7 @@ import {
   experiments,
   contentItems,
   userContentHistory,
+  userContentSaves,
   type User,
   type UpsertUser,
   type JournalEntry,
@@ -50,6 +51,14 @@ export interface IStorage {
   getDailyPrompt(userId: string): Promise<ContentItem | undefined>;
   markContentViewed(userId: string, contentItemId: number): Promise<void>;
   searchContent(query: string): Promise<ContentItem[]>;
+  
+  // Engagement tracking
+  incrementViewCount(contentItemId: number): Promise<void>;
+  saveContent(userId: string, contentItemId: number): Promise<void>;
+  unsaveContent(userId: string, contentItemId: number): Promise<void>;
+  getUserSavedContent(userId: string): Promise<ContentItem[]>;
+  isContentSaved(userId: string, contentItemId: number): Promise<boolean>;
+  getPopularContent(limit?: number): Promise<ContentItem[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -356,6 +365,67 @@ export class DatabaseStorage implements IStorage {
         )`
       ))
       .orderBy(contentItems.category, contentItems.title);
+  }
+
+  // Engagement tracking
+  async incrementViewCount(contentItemId: number): Promise<void> {
+    await db.execute(
+      sql`UPDATE content_items SET view_count = COALESCE(view_count, 0) + 1 WHERE id = ${contentItemId}`
+    );
+  }
+
+  async saveContent(userId: string, contentItemId: number): Promise<void> {
+    await db.insert(userContentSaves).values({ userId, contentItemId });
+    await db.execute(
+      sql`UPDATE content_items SET save_count = COALESCE(save_count, 0) + 1 WHERE id = ${contentItemId}`
+    );
+  }
+
+  async unsaveContent(userId: string, contentItemId: number): Promise<void> {
+    await db.delete(userContentSaves).where(
+      and(
+        eq(userContentSaves.userId, userId),
+        eq(userContentSaves.contentItemId, contentItemId)
+      )
+    );
+    await db.execute(
+      sql`UPDATE content_items SET save_count = GREATEST(COALESCE(save_count, 0) - 1, 0) WHERE id = ${contentItemId}`
+    );
+  }
+
+  async getUserSavedContent(userId: string): Promise<ContentItem[]> {
+    const result = await db
+      .select({ content: contentItems })
+      .from(userContentSaves)
+      .innerJoin(contentItems, eq(userContentSaves.contentItemId, contentItems.id))
+      .where(eq(userContentSaves.userId, userId))
+      .orderBy(desc(userContentSaves.savedAt));
+    
+    return result.map(r => r.content);
+  }
+
+  async isContentSaved(userId: string, contentItemId: number): Promise<boolean> {
+    const [result] = await db
+      .select()
+      .from(userContentSaves)
+      .where(
+        and(
+          eq(userContentSaves.userId, userId),
+          eq(userContentSaves.contentItemId, contentItemId)
+        )
+      )
+      .limit(1);
+    
+    return !!result;
+  }
+
+  async getPopularContent(limit = 10): Promise<ContentItem[]> {
+    return await db
+      .select()
+      .from(contentItems)
+      .where(sql`(${contentItems.isActive} = 'true' OR ${contentItems.isActive} IS NULL)`)
+      .orderBy(desc(contentItems.viewCount), desc(contentItems.saveCount))
+      .limit(limit);
   }
 }
 

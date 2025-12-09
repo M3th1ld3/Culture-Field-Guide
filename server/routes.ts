@@ -329,6 +329,71 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Engagement tracking routes
+  app.post('/api/content/:id/view', async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.incrementViewCount(id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error tracking view:", error);
+      res.status(500).json({ message: "Failed to track view" });
+    }
+  });
+
+  app.post('/api/content/:id/save', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const contentId = parseInt(req.params.id);
+      
+      const alreadySaved = await storage.isContentSaved(userId, contentId);
+      if (alreadySaved) {
+        return res.status(400).json({ message: "Content already saved" });
+      }
+      
+      await storage.saveContent(userId, contentId);
+      res.json({ success: true, saved: true });
+    } catch (error) {
+      console.error("Error saving content:", error);
+      res.status(500).json({ message: "Failed to save content" });
+    }
+  });
+
+  app.delete('/api/content/:id/save', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const contentId = parseInt(req.params.id);
+      
+      await storage.unsaveContent(userId, contentId);
+      res.json({ success: true, saved: false });
+    } catch (error) {
+      console.error("Error unsaving content:", error);
+      res.status(500).json({ message: "Failed to unsave content" });
+    }
+  });
+
+  app.get('/api/saved-content', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const saved = await storage.getUserSavedContent(userId);
+      res.json({ data: saved });
+    } catch (error) {
+      console.error("Error fetching saved content:", error);
+      res.status(500).json({ message: "Failed to fetch saved content" });
+    }
+  });
+
+  app.get('/api/popular-content', async (req, res) => {
+    try {
+      const limit = parseInt(req.query.limit as string) || 10;
+      const popular = await storage.getPopularContent(limit);
+      res.json({ data: popular });
+    } catch (error) {
+      console.error("Error fetching popular content:", error);
+      res.status(500).json({ message: "Failed to fetch popular content" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

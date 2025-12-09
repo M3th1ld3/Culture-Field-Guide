@@ -121,6 +121,10 @@ export const contentCategoryEnum = [
 
 export type ContentCategory = typeof contentCategoryEnum[number];
 
+// Content tiers for freemium model
+export const contentTierEnum = ["free", "premium"] as const;
+export type ContentTier = typeof contentTierEnum[number];
+
 // Content library table
 export const contentItems = pgTable("content_items", {
   id: serial("id").primaryKey(),
@@ -130,8 +134,21 @@ export const contentItems = pgTable("content_items", {
   example: text("example"),
   source: varchar("source", { length: 255 }),
   tags: text("tags").array(),
+  tier: varchar("tier", { length: 20 }).default("free").notNull(),
+  upsellLink: varchar("upsell_link", { length: 255 }),
+  upsellText: varchar("upsell_text", { length: 100 }),
+  viewCount: integer("view_count").default(0),
+  saveCount: integer("save_count").default(0),
   isActive: varchar("is_active", { length: 10 }).default("true"),
   createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Track user saves/bookmarks for engagement analytics
+export const userContentSaves = pgTable("user_content_saves", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  contentItemId: integer("content_item_id").notNull().references(() => contentItems.id),
+  savedAt: timestamp("saved_at").defaultNow(),
 });
 
 export const insertContentItemSchema = createInsertSchema(contentItems).omit({
