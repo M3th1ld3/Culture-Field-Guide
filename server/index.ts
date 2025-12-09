@@ -24,11 +24,20 @@ export function log(message: string, source = "express") {
   console.log(`${formattedTime} [${source}] ${message}`);
 }
 
+// Set to true to temporarily disable Stripe (for testing without payment integration)
+const STRIPE_DISABLED = true;
+
 async function initStripe() {
+  if (STRIPE_DISABLED) {
+    console.log('Stripe integration is temporarily disabled');
+    return;
+  }
+
   const databaseUrl = process.env.DATABASE_URL;
 
   if (!databaseUrl) {
-    throw new Error('DATABASE_URL environment variable is required for Stripe integration.');
+    console.warn('DATABASE_URL not found - Stripe integration disabled');
+    return;
   }
 
   try {
@@ -61,7 +70,7 @@ async function initStripe() {
       });
   } catch (error) {
     console.error('Failed to initialize Stripe:', error);
-    throw error;
+    console.warn('Continuing without Stripe integration...');
   }
 }
 

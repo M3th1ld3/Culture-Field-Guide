@@ -141,8 +141,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Stripe routes
+  // Stripe routes - temporarily disabled flag (matches server/index.ts)
+  const STRIPE_DISABLED = true;
+  
   app.get('/api/stripe/publishable-key', async (req, res) => {
+    if (STRIPE_DISABLED) {
+      return res.json({ publishableKey: null, disabled: true });
+    }
     try {
       const publishableKey = await getStripePublishableKey();
       res.json({ publishableKey });
@@ -170,6 +175,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   app.post('/api/checkout', isAuthenticated, async (req: any, res) => {
+    if (STRIPE_DISABLED) {
+      return res.status(503).json({ message: "Payments temporarily unavailable", disabled: true });
+    }
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -201,6 +209,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   app.post('/api/customer-portal', isAuthenticated, async (req: any, res) => {
+    if (STRIPE_DISABLED) {
+      return res.status(503).json({ message: "Billing portal temporarily unavailable", disabled: true });
+    }
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
