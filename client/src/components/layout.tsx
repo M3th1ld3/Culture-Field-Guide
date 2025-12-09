@@ -29,13 +29,13 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       accent: "text-secondary",
       icon: Terminal,
       items: [
-        { icon: LayoutDashboard, label: "Dashboard", href: "/" },
-        { icon: Terminal, label: "Field Notes", href: "/journal" },
+        { icon: Terminal, label: "Field Notes", href: "/journal", primary: true },
         { icon: Library, label: "Content Library", href: "/library" },
         { icon: Bookmark, label: "Saved Items", href: "/saved" },
-        { icon: BookOpen, label: "Deep Dive", href: "/deep-dive" },
         { icon: Crosshair, label: "Impact Tracker", href: "/tracker" },
+        { icon: BookOpen, label: "Deep Dive", href: "/deep-dive" },
         { icon: FileCode, label: "Change Toolkit", href: "/resources" },
+        { icon: LayoutDashboard, label: "Overview", href: "/" },
         { icon: Settings, label: "Settings", href: "/settings" },
       ]
     },
@@ -46,13 +46,13 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       icon: Zap,
       font: "font-sans",
       items: [
-        { icon: LayoutDashboard, label: "Dashboard", href: "/" },
-        { icon: Zap, label: "Field Notes", href: "/journal" },
+        { icon: Zap, label: "Field Notes", href: "/journal", primary: true },
         { icon: Library, label: "Content Library", href: "/library" },
         { icon: Bookmark, label: "Saved Items", href: "/saved" },
-        { icon: BookOpen, label: "The Science", href: "/deep-dive" },
         { icon: Crosshair, label: "Impact Tracker", href: "/tracker" },
+        { icon: BookOpen, label: "The Science", href: "/deep-dive" },
         { icon: FileCode, label: "Change Toolkit", href: "/resources" },
+        { icon: LayoutDashboard, label: "Overview", href: "/" },
         { icon: Settings, label: "Settings", href: "/settings" },
       ]
     },
@@ -63,13 +63,13 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       icon: Briefcase,
       font: "font-sans",
       items: [
-        { icon: LayoutDashboard, label: "Dashboard", href: "/" },
-        { icon: Briefcase, label: "Field Notes", href: "/journal" },
+        { icon: Briefcase, label: "Field Notes", href: "/journal", primary: true },
         { icon: Library, label: "Content Library", href: "/library" },
         { icon: Bookmark, label: "Saved Items", href: "/saved" },
-        { icon: BookOpen, label: "Frameworks", href: "/deep-dive" },
         { icon: Crosshair, label: "Progress Tracker", href: "/tracker" },
+        { icon: BookOpen, label: "Frameworks", href: "/deep-dive" },
         { icon: FileCode, label: "Change Toolkit", href: "/resources" },
+        { icon: LayoutDashboard, label: "Overview", href: "/" },
         { icon: Settings, label: "Settings", href: "/settings" },
       ]
     }
@@ -105,27 +105,37 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <p className={cn("text-xs text-muted-foreground mt-2", wrapperClass)}>{config.subtitle}</p>
         </div>
 
-        <nav className="flex-1 px-4 space-y-2 py-4">
+        <nav className="flex-1 px-4 space-y-1 py-4">
           {!isQuiz && (
              <>
-                {config.items.map((item) => {
+                {config.items.map((item, index) => {
                     const Icon = item.icon;
                     const isActive = location === item.href;
+                    const isPrimary = (item as any).primary;
+                    const isSecondary = item.label === "Overview" || item.label === "Settings";
                     return (
-                    <Link key={item.href} href={item.href}>
+                    <div key={item.href}>
+                      {index === config.items.length - 2 && (
+                        <div className="border-t border-dashed border-muted-foreground/20 my-3" />
+                      )}
+                      <Link href={item.href}>
                         <div
                         className={cn(
                             "flex items-center gap-3 px-4 py-3 border border-transparent transition-all duration-200 cursor-pointer group text-sm",
                             isActive
                             ? "bg-muted border-primary/10 text-primary font-bold shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] translate-y-[-1px]"
                             : "text-muted-foreground hover:bg-muted/50 hover:text-foreground hover:border-border",
+                            isPrimary && !isActive && "bg-primary/5 border-primary/20 text-foreground font-medium",
+                            isSecondary && "text-xs py-2",
                             wrapperClass
                         )}
                         >
-                        <Icon className={cn("h-4 w-4", isActive ? "text-primary" : "text-muted-foreground group-hover:text-primary")} />
+                        <Icon className={cn("h-4 w-4", isActive ? "text-primary" : isPrimary ? "text-primary" : "text-muted-foreground group-hover:text-primary", isSecondary && "h-3.5 w-3.5")} />
                         <span>{item.label}</span>
+                        {isPrimary && !isActive && <span className="ml-auto text-[10px] bg-primary/10 text-primary px-1.5 py-0.5 rounded font-mono">START</span>}
                         </div>
-                    </Link>
+                      </Link>
+                    </div>
                     );
                 })}
              </>
