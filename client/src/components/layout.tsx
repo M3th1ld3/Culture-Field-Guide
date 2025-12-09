@@ -1,4 +1,4 @@
-import { Link, useLocation, useRoute } from "wouter";
+import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
 import { LayoutDashboard, Terminal, Crosshair, FileCode, LogOut, BrainCircuit, Zap, Briefcase, BookOpen, Settings, Library, Bookmark } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -7,9 +7,11 @@ import { useWalkthrough, WalkthroughOverlay, WalkthroughTrigger } from "@/compon
 import { useEffect } from "react";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  const [location] = useLocation();
+  const [location, setLocation] = useLocation();
   const { persona, setPersona, resetPersona } = usePersona();
-  const walkthrough = useWalkthrough();
+  const walkthrough = useWalkthrough(() => {
+    setLocation("/journal");
+  });
   const isQuizPage = location === "/quiz";
 
   useEffect(() => {

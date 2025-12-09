@@ -71,7 +71,7 @@ const walkthroughSteps: WalkthroughStep[] = [
 
 const WALKTHROUGH_KEY = "culture-field-guide-walkthrough-complete";
 
-export function useWalkthrough() {
+export function useWalkthrough(onComplete?: () => void) {
   const [isActive, setIsActive] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
 
@@ -83,7 +83,10 @@ export function useWalkthrough() {
   const endWalkthrough = useCallback(() => {
     setIsActive(false);
     localStorage.setItem(WALKTHROUGH_KEY, "true");
-  }, []);
+    if (onComplete) {
+      onComplete();
+    }
+  }, [onComplete]);
 
   const nextStep = useCallback(() => {
     if (currentStep < walkthroughSteps.length - 1) {
