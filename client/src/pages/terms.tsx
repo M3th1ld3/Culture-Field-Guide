@@ -57,8 +57,8 @@ export default function Terms() {
             <h2 className="font-mono text-xl font-bold text-primary">Contact</h2>
             <p className="text-muted-foreground leading-relaxed">
               For questions about these terms, contact Jamie Notter at{" "}
-              <a href="https://jamienotter.com/contact" target="_blank" rel="noopener noreferrer" className="text-primary underline hover:text-primary/80">
-                jamienotter.com/contact
+              <a href="https://jamienotter.com/#contact-jamie" target="_blank" rel="noopener noreferrer" className="text-primary underline hover:text-primary/80">
+                jamienotter.com/#contact-jamie
               </a>
             </p>
           </section>

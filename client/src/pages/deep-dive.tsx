@@ -266,7 +266,7 @@ export default function DeepDive() {
                     <ArrowRight className="h-4 w-4 text-secondary" /> Culture Playbook Design
                   </li>
                 </ul>
-                <a href="https://jamienotter.com/contact" target="_blank" rel="noopener noreferrer">
+                <a href="https://jamienotter.com/#contact-jamie" target="_blank" rel="noopener noreferrer">
                   <Button size="lg" className="bg-secondary text-primary font-bold font-mono rounded-none uppercase w-full md:w-auto hover:bg-white transition-colors" data-testid="button-contact-jamie">
                     Contact Jamie Notter <ExternalLink className="ml-2 h-4 w-4" />
                   </Button>

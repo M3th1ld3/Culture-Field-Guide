@@ -70,6 +70,14 @@ export default function Library() {
       queryClient.invalidateQueries({ queryKey: ["/api/saved-content"] });
       toast({ title: "Saved!", description: "Added to your bookmarks" });
     },
+    onError: (error: any) => {
+      const isAuthError = error?.message?.includes('401') || error?.message?.includes('Unauthorized');
+      toast({ 
+        title: isAuthError ? "Login required" : "Error", 
+        description: isAuthError ? "Please log in to save content." : "Failed to save.",
+        variant: "destructive"
+      });
+    },
   });
 
   const unsaveMutation = useMutation({
@@ -273,7 +281,7 @@ function ContentCard({ item, expanded, onToggle, isSaved, onToggleSave }: {
   };
 
   const shareByEmail = () => {
-    window.open(`mailto:?subject=${encodeURIComponent(item.title)}&body=${encodeURIComponent(`${item.content}\n\n${shareUrl}`)}`, '_blank');
+    window.location.href = `mailto:?subject=${encodeURIComponent(item.title)}&body=${encodeURIComponent(`${item.content}\n\n${shareUrl}`)}`;
   };
 
   return (

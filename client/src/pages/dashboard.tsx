@@ -197,7 +197,8 @@ export default function Dashboard() {
              </h2>
           </div>
           
-          <Card className="group hover:bg-slate-50 transition-all duration-300 border border-border shadow-sm rounded-none">
+          <Link href="/tracker">
+            <Card className="group hover:bg-slate-50 transition-all duration-300 border border-border shadow-sm rounded-none cursor-pointer">
               <div className="flex flex-col md:flex-row">
                 <div className="w-1 bg-secondary md:w-1 shrink-0 h-1 md:h-auto" />
                 <div className="p-6 flex-1">
@@ -211,16 +212,16 @@ export default function Dashboard() {
                   <p className="text-muted-foreground line-clamp-2 mb-4 font-sans">
                     Declining all meetings without a clear purpose statement for one week to see if efficiency improves.
                   </p>
-                  <Link href="/tracker">
-                    <Button variant="link" className="p-0 h-auto text-primary font-mono text-xs font-bold uppercase flex items-center gap-1 hover:no-underline hover:bg-secondary hover:px-1 transition-all" data-testid="button-update-status">
-                      Update Status <ArrowRight className="h-3 w-3" />
-                    </Button>
-                  </Link>
+                  <span className="p-0 h-auto text-primary font-mono text-xs font-bold uppercase flex items-center gap-1" data-testid="button-update-status">
+                    Update Status <ArrowRight className="h-3 w-3" />
+                  </span>
                 </div>
               </div>
             </Card>
+          </Link>
 
-            <Card className="group hover:bg-slate-50 transition-all duration-300 border border-border shadow-sm rounded-none">
+          <Link href="/journal">
+            <Card className="group hover:bg-slate-50 transition-all duration-300 border border-border shadow-sm rounded-none cursor-pointer">
               <div className="flex flex-col md:flex-row">
                 <div className="w-1 bg-primary md:w-1 shrink-0 h-1 md:h-auto" />
                 <div className="p-6 flex-1">
@@ -234,14 +235,13 @@ export default function Dashboard() {
                   <p className="text-muted-foreground line-clamp-2 mb-4 font-sans">
                     Reflected on how we reward people for fixing fires they started, rather than preventing them.
                   </p>
-                  <Link href="/journal">
-                    <Button variant="link" className="p-0 h-auto text-primary font-mono text-xs font-bold uppercase flex items-center gap-1 hover:no-underline hover:bg-secondary hover:px-1 transition-all" data-testid="button-read-log">
-                      Read Log <ArrowRight className="h-3 w-3" />
-                    </Button>
-                  </Link>
+                  <span className="p-0 h-auto text-primary font-mono text-xs font-bold uppercase flex items-center gap-1" data-testid="button-read-log">
+                    Read Log <ArrowRight className="h-3 w-3" />
+                  </span>
                 </div>
               </div>
             </Card>
+          </Link>
 
           <Link href="/tracker">
             <Card className="border-2 border-dashed border-primary/20 bg-transparent hover:border-primary/50 hover:bg-white transition-all cursor-pointer flex items-center justify-center p-8 rounded-none group" data-testid="card-start-experiment">

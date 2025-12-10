@@ -22,7 +22,7 @@ type ImpactLevel = 'red' | 'yellow' | 'green' | null;
 type EntryType = 'prompted' | 'open';
 
 const impactConfig = {
-  red: { label: "Low Impact", description: "Minimal change observed", color: "bg-red-500", textColor: "text-red-600", score: 1 },
+  red: { label: "Low Impact", description: "Minimal change observed", color: "bg-amber-400", textColor: "text-amber-600", score: 1 },
   yellow: { label: "Medium Impact", description: "Some positive shift", color: "bg-yellow-500", textColor: "text-yellow-600", score: 3 },
   green: { label: "High Impact", description: "Significant change", color: "bg-green-500", textColor: "text-green-600", score: 5 },
 };
@@ -155,10 +155,11 @@ export default function Journal() {
       setTimeout(() => {
         setLocation("/tracker");
       }, 1000);
-    } catch (error) {
+    } catch (error: any) {
+      const isAuthError = error?.message?.includes('401') || error?.message?.includes('Unauthorized');
       toast({
-        title: "Error saving",
-        description: "Something went wrong. Please try again.",
+        title: isAuthError ? "Login required" : "Error saving",
+        description: isAuthError ? "Please log in to save your field notes." : "Something went wrong. Please try again.",
         variant: "destructive",
       });
     }
@@ -238,7 +239,7 @@ export default function Journal() {
                   {entry.impactRating && (
                     <span className={cn(
                       "ml-1 w-2 h-2 rounded-full inline-block",
-                      entry.impactRating >= 4 ? "bg-green-500" : entry.impactRating >= 2 ? "bg-yellow-500" : "bg-red-500"
+                      entry.impactRating >= 4 ? "bg-green-500" : entry.impactRating >= 2 ? "bg-yellow-500" : "bg-amber-400"
                     )} />
                   )}
                 </Badge>
