@@ -239,14 +239,16 @@ export default function Dashboard() {
               </div>
             </Card>
 
-          <Card className="border-2 border-dashed border-primary/20 bg-transparent hover:border-primary/50 hover:bg-white transition-all cursor-pointer flex items-center justify-center p-8 rounded-none group">
-            <div className="text-center">
-              <div className="bg-white border border-primary p-3 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] w-fit mx-auto mb-3 group-hover:translate-y-[-2px] group-hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-all">
-                 <Zap className="h-6 w-6 text-primary" />
+          <Link href="/tracker">
+            <Card className="border-2 border-dashed border-primary/20 bg-transparent hover:border-primary/50 hover:bg-white transition-all cursor-pointer flex items-center justify-center p-8 rounded-none group" data-testid="card-start-experiment">
+              <div className="text-center">
+                <div className="bg-white border border-primary p-3 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] w-fit mx-auto mb-3 group-hover:translate-y-[-2px] group-hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-all">
+                   <Zap className="h-6 w-6 text-primary" />
+                </div>
+                <h3 className="font-mono font-bold text-primary uppercase text-sm">Start New Experiment</h3>
               </div>
-              <h3 className="font-mono font-bold text-primary uppercase text-sm">Start New Experiment</h3>
-            </div>
-          </Card>
+            </Card>
+          </Link>
         </div>
       </div>
     </Layout>
