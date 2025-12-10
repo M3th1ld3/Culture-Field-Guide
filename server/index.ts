@@ -4,6 +4,7 @@ import { serveStatic } from "./static";
 import { runMigrations } from "stripe-replit-sync";
 import { getStripeSync } from "./stripeClient";
 import { WebhookHandlers } from "./webhookHandlers";
+import { seedContentIfEmpty } from "./seed-content";
 
 const app = express();
 
@@ -75,6 +76,9 @@ async function initStripe() {
 }
 
 (async () => {
+  // Seed content library if empty
+  await seedContentIfEmpty();
+  
   // Initialize Stripe first
   await initStripe();
 

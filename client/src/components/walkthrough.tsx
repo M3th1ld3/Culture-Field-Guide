@@ -145,6 +145,9 @@ export function WalkthroughOverlay({
       return;
     }
 
+    let attempts = 0;
+    let retryTimer: NodeJS.Timeout;
+
     const updatePosition = () => {
       const target = document.querySelector(step.target!);
       if (target) {
@@ -178,12 +181,22 @@ export function WalkthroughOverlay({
         }
         
         setPosition({ top, left, arrowDirection });
+      } else if (attempts < 10) {
+        // Retry finding the target element after a short delay
+        attempts++;
+        retryTimer = setTimeout(updatePosition, 100);
       }
     };
 
-    updatePosition();
+    // Initial delay to wait for DOM elements to render
+    const initialTimer = setTimeout(updatePosition, 50);
     window.addEventListener("resize", updatePosition);
-    return () => window.removeEventListener("resize", updatePosition);
+    
+    return () => {
+      clearTimeout(initialTimer);
+      clearTimeout(retryTimer);
+      window.removeEventListener("resize", updatePosition);
+    };
   }, [isActive, step, currentStep]);
 
   if (!isActive) return null;

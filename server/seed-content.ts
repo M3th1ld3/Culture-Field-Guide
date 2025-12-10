@@ -1116,8 +1116,8 @@ const contentData = [
 
 export async function seedContentIfEmpty(): Promise<void> {
   try {
-    const [result] = await db.execute(sql`SELECT COUNT(*) as count FROM content_items`);
-    const count = Number((result as any).count);
+    const result = await db.select({ count: sql<number>`count(*)` }).from(contentItems);
+    const count = Number(result[0]?.count ?? 0);
     
     if (count > 0) {
       console.log(`Content library already has ${count} items, skipping seed`);
