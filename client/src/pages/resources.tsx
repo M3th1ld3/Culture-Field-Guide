@@ -1,9 +1,10 @@
 import { useState } from "react";
+import { Link } from "wouter";
 import Layout from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { PlayCircle, FileText, Download, Lock, FlaskConical, Eye, BrainCircuit, Zap, Layers, BookOpen, Loader2 } from "lucide-react";
+import { PlayCircle, FileText, Download, Lock, FlaskConical, Eye, BrainCircuit, Zap, Layers, BookOpen, Loader2, ArrowRight } from "lucide-react";
 import { redirectToCheckout, PRICE_IDS } from "@/lib/stripe";
 
 export default function Resources() {
@@ -27,7 +28,8 @@ export default function Resources() {
       category: "Tools",
       icon: Layers,
       description: "The official template for designing Process, Structure, and Technology plays.",
-      locked: false
+      locked: false,
+      link: "/library?category=micro_strategy"
     },
     {
       title: "The 'Meeting After the Meeting'",
@@ -36,7 +38,8 @@ export default function Resources() {
       category: "Pattern Spotting",
       icon: Eye,
       description: "How to identify when psychological safety is missing from formal spaces.",
-      locked: false
+      locked: false,
+      link: "/library?category=pattern"
     },
     {
       title: "Culture Maturity Assessment",
@@ -104,25 +107,31 @@ export default function Resources() {
               </CardDescription>
             </CardContent>
             <CardFooter className="pt-0">
-              <Button 
-                disabled={isLoading}
-                onClick={() => resource.locked ? handleUnlock() : null}
-                className={
-                  resource.locked 
-                  ? "w-full bg-muted text-muted-foreground hover:bg-muted/80 hover:text-primary border border-transparent rounded-none font-mono transition-colors cursor-pointer"
-                  : "w-full bg-white border-2 border-primary hover:bg-primary hover:text-white text-primary rounded-none font-mono font-bold transition-colors"
-                }
-                data-testid={`button-resource-${i}`}
-              >
-                {isLoading && resource.locked ? (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                ) : resource.locked ? (
-                  <Lock className="mr-2 h-4 w-4" />
-                ) : (
-                  <Download className="mr-2 h-4 w-4" />
-                )}
-                {resource.locked ? "Unlock Toolkit ($19/mo)" : `Access ${resource.type}`}
-              </Button>
+              {resource.locked ? (
+                <Button 
+                  disabled={isLoading}
+                  onClick={handleUnlock}
+                  className="w-full bg-muted text-muted-foreground hover:bg-muted/80 hover:text-primary border border-transparent rounded-none font-mono transition-colors cursor-pointer"
+                  data-testid={`button-resource-${i}`}
+                >
+                  {isLoading ? (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  ) : (
+                    <Lock className="mr-2 h-4 w-4" />
+                  )}
+                  Unlock Toolkit ($19/mo)
+                </Button>
+              ) : (
+                <Link href={resource.link || "/library"} className="w-full">
+                  <Button 
+                    className="w-full bg-white border-2 border-primary hover:bg-primary hover:text-white text-primary rounded-none font-mono font-bold transition-colors"
+                    data-testid={`button-resource-${i}`}
+                  >
+                    <ArrowRight className="mr-2 h-4 w-4" />
+                    Access {resource.type}
+                  </Button>
+                </Link>
+              )}
             </CardFooter>
           </Card>
         ))}
