@@ -185,6 +185,9 @@ export function WalkthroughOverlay({
         // Retry finding the target element after a short delay
         attempts++;
         retryTimer = setTimeout(updatePosition, 100);
+      } else {
+        // After max retries, skip to next step or show centered
+        setTargetRect(null);
       }
     };
 
@@ -201,7 +204,8 @@ export function WalkthroughOverlay({
 
   if (!isActive) return null;
 
-  const isCenter = step.position === "center" || !step.target;
+  // Show centered if no target, position is center, or target element wasn't found
+  const isCenter = step.position === "center" || !step.target || (step.target && !targetRect);
 
   return (
     <>
@@ -211,7 +215,7 @@ export function WalkthroughOverlay({
       />
       
       {/* Highlight the target element - make it fully visible above overlay */}
-      {step.target && (
+      {step.target && targetRect && (
         <style>{`
           ${step.target} {
             position: relative;
