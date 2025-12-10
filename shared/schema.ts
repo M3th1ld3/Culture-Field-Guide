@@ -47,11 +47,33 @@ export const insertUserSchema = createInsertSchema(users).omit({
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
 
+// Journal entry types and categories
+export const journalEntryTypeEnum = ["prompted", "open"] as const;
+export type JournalEntryType = typeof journalEntryTypeEnum[number];
+
+export const journalCategoryEnum = [
+  "meeting_dynamics",
+  "communication_patterns",
+  "decision_making",
+  "leadership_behaviors",
+  "team_interactions",
+  "process_friction",
+  "values_alignment",
+  "change_resistance",
+  "innovation_blockers",
+  "other"
+] as const;
+export type JournalCategory = typeof journalCategoryEnum[number];
+
 // Journal entries table
 export const journalEntries = pgTable("journal_entries", {
   id: serial("id").primaryKey(),
   userId: varchar("user_id").notNull().references(() => users.id),
   date: timestamp("date").notNull().defaultNow(),
+  entryType: varchar("entry_type", { length: 20 }).default("prompted"), // prompted or open
+  category: varchar("category", { length: 50 }), // e.g., "meeting_dynamics"
+  tags: text("tags").array(), // Custom user tags
+  promptText: text("prompt_text"), // The prompt that was shown (for prompted entries)
   words: text("words"), // What they SAY
   actions: text("actions"), // What they DO
   thoughts: text("thoughts"), // What they THINK

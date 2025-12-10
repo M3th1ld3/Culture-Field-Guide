@@ -4,18 +4,22 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
 import { format } from "date-fns";
-import { Calendar as CalendarIcon, Save, BrainCircuit, Users, Clock, CircleDot } from "lucide-react";
+import { Calendar as CalendarIcon, Save, BrainCircuit, Users, Clock, CircleDot, PenLine, Sparkles, X, Plus, ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
-import { Slider } from "@/components/ui/slider";
 import { Input } from "@/components/ui/input";
 
 type ImpactLevel = 'red' | 'yellow' | 'green' | null;
+type EntryType = 'prompted' | 'open';
 
 const impactConfig = {
   red: { label: "Low Impact", description: "Minimal change observed", color: "bg-red-500", textColor: "text-red-600", score: 1 },
@@ -23,11 +27,36 @@ const impactConfig = {
   green: { label: "High Impact", description: "Significant change", color: "bg-green-500", textColor: "text-green-600", score: 5 },
 };
 
+const categoryOptions = [
+  { value: "meeting_dynamics", label: "Meeting Dynamics" },
+  { value: "communication_patterns", label: "Communication Patterns" },
+  { value: "decision_making", label: "Decision Making" },
+  { value: "leadership_behaviors", label: "Leadership Behaviors" },
+  { value: "team_interactions", label: "Team Interactions" },
+  { value: "process_friction", label: "Process Friction" },
+  { value: "values_alignment", label: "Values Alignment" },
+  { value: "change_resistance", label: "Change Resistance" },
+  { value: "innovation_blockers", label: "Innovation Blockers" },
+  { value: "other", label: "Other" },
+];
+
+const dailyPrompts = [
+  "Where did you see someone protecting 'how we do things' over 'why we do things' today?",
+  "What unwritten rule did you notice people following without questioning?",
+  "When did someone's actions contradict what they said was important?",
+  "Where did hierarchy override good ideas today?",
+  "What meeting could have been an email? What does that say about your culture?",
+];
+
 export default function Journal() {
   const [date, setDate] = useState<Date | undefined>(new Date());
+  const [entryType, setEntryType] = useState<EntryType>('prompted');
   const [observation, setObservation] = useState("");
   const [hypothesis, setHypothesis] = useState("");
   const [experiment, setExperiment] = useState("");
+  const [category, setCategory] = useState<string>("");
+  const [tagInput, setTagInput] = useState("");
+  const [tags, setTags] = useState<string[]>([]);
   const [impactLevel, setImpactLevel] = useState<ImpactLevel>(null);
   const [peopleAffected, setPeopleAffected] = useState<string>("");
   const [effortMinutes, setEffortMinutes] = useState<string>("");
@@ -36,6 +65,22 @@ export default function Journal() {
   const { toast } = useToast();
   const [, setLocation] = useLocation();
   const queryClient = useQueryClient();
+
+  // Get today's prompt (rotate based on day of year)
+  const dayOfYear = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / 86400000);
+  const todaysPrompt = dailyPrompts[dayOfYear % dailyPrompts.length];
+
+  // Fetch today's entries
+  const { data: journalData } = useQuery({
+    queryKey: ['/api/journal'],
+    retry: 1,
+  });
+
+  const todaysEntries = (journalData as any)?.filter?.((entry: any) => {
+    const entryDate = new Date(entry.date);
+    const today = new Date();
+    return entryDate.toDateString() === today.toDateString();
+  }) || [];
 
   const saveMutation = useMutation({
     mutationFn: async (entry: any) => {
@@ -46,6 +91,18 @@ export default function Journal() {
       queryClient.invalidateQueries({ queryKey: ['/api/journal'] });
     }
   });
+
+  const addTag = () => {
+    const trimmed = tagInput.trim().toLowerCase();
+    if (trimmed && !tags.includes(trimmed)) {
+      setTags([...tags, trimmed]);
+      setTagInput("");
+    }
+  };
+
+  const removeTag = (tag: string) => {
+    setTags(tags.filter(t => t !== tag));
+  };
 
   const handleContinueToImpact = () => {
     if (!observation.trim() && !hypothesis.trim() && !experiment.trim()) {
@@ -74,6 +131,10 @@ export default function Journal() {
     try {
       await saveMutation.mutateAsync({
         date: date?.toISOString(),
+        entryType,
+        category: category || null,
+        tags: tags.length > 0 ? tags : null,
+        promptText: entryType === 'prompted' ? todaysPrompt : null,
         words: observation,
         thoughts: hypothesis,
         stuff: experiment,
@@ -88,13 +149,7 @@ export default function Journal() {
       });
       
       // Clear form
-      setObservation("");
-      setHypothesis("");
-      setExperiment("");
-      setImpactLevel(null);
-      setPeopleAffected("");
-      setEffortMinutes("");
-      setShowImpactStep(false);
+      resetForm();
       
       // Navigate to Impact Tracker after a brief delay
       setTimeout(() => {
@@ -111,14 +166,21 @@ export default function Journal() {
     setIsSaving(false);
   };
 
-  const handleDiscard = () => {
+  const resetForm = () => {
     setObservation("");
     setHypothesis("");
     setExperiment("");
+    setCategory("");
+    setTags([]);
+    setTagInput("");
     setImpactLevel(null);
     setPeopleAffected("");
     setEffortMinutes("");
     setShowImpactStep(false);
+  };
+
+  const handleDiscard = () => {
+    resetForm();
     toast({
       title: "Entry discarded",
       description: "Your draft has been cleared.",
@@ -128,7 +190,7 @@ export default function Journal() {
   return (
     <Layout>
       <div className="max-w-3xl mx-auto">
-        <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8 border-b pb-4 border-dashed">
+        <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 border-b pb-4 border-dashed">
           <div>
             <h1 className="font-mono text-3xl font-bold text-primary tracking-tight">Daily Field Notes</h1>
             <p className="text-muted-foreground font-mono text-sm mt-1">Capture observations. Analyze patterns. Drive change.</p>
@@ -139,12 +201,12 @@ export default function Journal() {
               <Button
                 variant={"outline"}
                 className={cn(
-                  "w-[240px] justify-start text-left font-normal border-2 border-primary rounded-none shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:translate-y-[1px] hover:shadow-none font-mono",
+                  "w-[200px] justify-start text-left font-normal border-2 border-primary rounded-none shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:translate-y-[1px] hover:shadow-none font-mono",
                   !date && "text-muted-foreground"
                 )}
               >
                 <CalendarIcon className="mr-2 h-4 w-4" />
-                {date ? format(date, "PPP") : <span>Select Date</span>}
+                {date ? format(date, "MMM d, yyyy") : <span>Select Date</span>}
               </Button>
             </PopoverTrigger>
             <PopoverContent className="w-auto p-0 rounded-none border-2 border-primary shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]" align="end">
@@ -159,24 +221,136 @@ export default function Journal() {
           </Popover>
         </header>
 
-        <div className="space-y-8">
-          {/* Prompt Section */}
-          <div className="bg-primary text-primary-foreground p-6 shadow-[4px_4px_0px_0px_rgba(200,200,200,1)] relative overflow-hidden">
-            <div className="absolute top-0 right-0 p-2 opacity-20">
-               <BrainCircuit className="h-24 w-24" />
+        {/* Today's Entries Summary */}
+        {todaysEntries.length > 0 && (
+          <div className="mb-6 bg-muted/30 border border-dashed border-primary/30 p-4">
+            <div className="flex items-center justify-between mb-2">
+              <span className="font-mono text-sm font-bold text-primary">Today's Entries ({todaysEntries.length})</span>
+              <Button variant="ghost" size="sm" onClick={() => setLocation("/tracker")} className="text-xs font-mono">
+                View all <ChevronRight className="h-3 w-3 ml-1" />
+              </Button>
             </div>
-            <div className="relative z-10">
-              <div className="flex items-center gap-2 mb-3">
-                <span className="bg-secondary text-primary px-2 py-0.5 text-xs font-mono font-bold uppercase">Reflection Question</span>
-              </div>
-              <p className="text-xl font-mono font-medium leading-relaxed">
-                "Where did you see someone protecting 'how we do things' over 'why we do things' today?"
-              </p>
+            <div className="flex flex-wrap gap-2">
+              {todaysEntries.slice(0, 3).map((entry: any) => (
+                <Badge key={entry.id} variant="outline" className="rounded-none text-xs">
+                  {entry.entryType === 'prompted' ? <Sparkles className="h-3 w-3 mr-1" /> : <PenLine className="h-3 w-3 mr-1" />}
+                  {format(new Date(entry.date), 'h:mm a')}
+                  {entry.impactRating && (
+                    <span className={cn(
+                      "ml-1 w-2 h-2 rounded-full inline-block",
+                      entry.impactRating >= 4 ? "bg-green-500" : entry.impactRating >= 2 ? "bg-yellow-500" : "bg-red-500"
+                    )} />
+                  )}
+                </Badge>
+              ))}
+              {todaysEntries.length > 3 && (
+                <Badge variant="secondary" className="rounded-none text-xs">+{todaysEntries.length - 3} more</Badge>
+              )}
             </div>
           </div>
+        )}
+
+        {/* Entry Type Tabs */}
+        <Tabs value={entryType} onValueChange={(v) => setEntryType(v as EntryType)} className="mb-6">
+          <TabsList className="grid w-full grid-cols-2 rounded-none h-auto p-0 bg-transparent gap-2">
+            <TabsTrigger 
+              value="prompted" 
+              className="rounded-none border-2 border-primary data-[state=active]:bg-primary data-[state=active]:text-secondary py-3"
+              data-testid="tab-prompted"
+            >
+              <Sparkles className="h-4 w-4 mr-2" />
+              Daily Prompt
+            </TabsTrigger>
+            <TabsTrigger 
+              value="open" 
+              className="rounded-none border-2 border-primary data-[state=active]:bg-primary data-[state=active]:text-secondary py-3"
+              data-testid="tab-open"
+            >
+              <PenLine className="h-4 w-4 mr-2" />
+              Open Entry
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
+
+        <div className="space-y-6">
+          {/* Prompt Section (only for prompted entries) */}
+          {entryType === 'prompted' && (
+            <div className="bg-primary text-primary-foreground p-6 shadow-[4px_4px_0px_0px_rgba(200,200,200,1)] relative overflow-hidden">
+              <div className="absolute top-0 right-0 p-2 opacity-20">
+                <BrainCircuit className="h-24 w-24" />
+              </div>
+              <div className="relative z-10">
+                <div className="flex items-center gap-2 mb-3">
+                  <span className="bg-secondary text-primary px-2 py-0.5 text-xs font-mono font-bold uppercase">Today's Prompt</span>
+                </div>
+                <p className="text-xl font-mono font-medium leading-relaxed">
+                  "{todaysPrompt}"
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* Open Entry Header */}
+          {entryType === 'open' && (
+            <div className="bg-muted/50 border-2 border-dashed border-primary/30 p-6">
+              <div className="flex items-center gap-2 mb-2">
+                <PenLine className="h-5 w-5 text-primary" />
+                <span className="font-mono font-bold text-primary">Open Journal Entry</span>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                Record any culture observation, experiment, or insight. Use the category and tags to organize your entries.
+              </p>
+            </div>
+          )}
 
           {!showImpactStep ? (
             <>
+              {/* Category and Tags (for open entries, optional for prompted) */}
+              <div className="grid md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label className="text-sm font-bold text-primary uppercase font-mono bg-muted inline-block px-2 py-1">Category</Label>
+                  <Select value={category} onValueChange={setCategory}>
+                    <SelectTrigger className="rounded-none border-2 border-primary/30 focus:border-primary" data-testid="select-category">
+                      <SelectValue placeholder="Select a category..." />
+                    </SelectTrigger>
+                    <SelectContent className="rounded-none">
+                      {categoryOptions.map((opt) => (
+                        <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-sm font-bold text-primary uppercase font-mono bg-muted inline-block px-2 py-1">Tags</Label>
+                  <div className="flex gap-2">
+                    <Input
+                      value={tagInput}
+                      onChange={(e) => setTagInput(e.target.value)}
+                      onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addTag())}
+                      placeholder="Add a tag..."
+                      className="rounded-none border-2 border-primary/30 focus:border-primary"
+                      data-testid="input-tag"
+                    />
+                    <Button type="button" onClick={addTag} variant="outline" className="rounded-none border-2 border-primary/30" data-testid="button-add-tag">
+                      <Plus className="h-4 w-4" />
+                    </Button>
+                  </div>
+                  {tags.length > 0 && (
+                    <div className="flex flex-wrap gap-1 mt-2">
+                      {tags.map((tag) => (
+                        <Badge key={tag} variant="secondary" className="rounded-none text-xs flex items-center gap-1">
+                          {tag}
+                          <button onClick={() => removeTag(tag)} className="hover:text-destructive" data-testid={`button-remove-tag-${tag}`}>
+                            <X className="h-3 w-3" />
+                          </button>
+                        </Badge>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+
               {/* Writing Area */}
               <div className="bg-white border-2 border-primary p-6 md:p-8 space-y-6 shadow-[8px_8px_0px_0px_rgba(0,0,0,0.1)]">
                 <div className="space-y-2">
@@ -226,7 +400,7 @@ export default function Journal() {
                   className="text-muted-foreground font-mono hover:bg-destructive/10 hover:text-destructive"
                   data-testid="button-discard"
                 >
-                  Discard Log
+                  Discard
                 </Button>
                 <Button 
                   size="lg" 
@@ -244,12 +418,12 @@ export default function Journal() {
               <div className="bg-white border-2 border-primary p-6 md:p-8 space-y-8 shadow-[8px_8px_0px_0px_rgba(0,0,0,0.1)]">
                 <div>
                   <h2 className="font-mono text-xl font-bold text-primary mb-2">Rate Your Impact</h2>
-                  <p className="text-muted-foreground text-sm">How would you rate the impact of today's observation or intervention?</p>
+                  <p className="text-muted-foreground text-sm">How would you rate the impact of this observation or intervention?</p>
                 </div>
 
                 {/* Red-Yellow-Green Selector */}
                 <div className="space-y-4">
-                  <Label className="text-sm font-bold text-primary uppercase font-mono bg-muted inline-block px-2 py-1">Impact Level</Label>
+                  <Label className="text-sm font-bold text-primary uppercase font-mono bg-muted inline-block px-2 py-1">Impact Level (Required)</Label>
                   <div className="grid grid-cols-3 gap-4">
                     {(['red', 'yellow', 'green'] as const).map((level) => {
                       const config = impactConfig[level];
