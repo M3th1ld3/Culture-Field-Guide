@@ -211,9 +211,11 @@ export default function Dashboard() {
                   <p className="text-muted-foreground line-clamp-2 mb-4 font-sans">
                     Declining all meetings without a clear purpose statement for one week to see if efficiency improves.
                   </p>
-                  <Button variant="link" className="p-0 h-auto text-primary font-mono text-xs font-bold uppercase flex items-center gap-1 hover:no-underline hover:bg-secondary hover:px-1 transition-all">
-                    Update Status <ArrowRight className="h-3 w-3" />
-                  </Button>
+                  <Link href="/tracker">
+                    <Button variant="link" className="p-0 h-auto text-primary font-mono text-xs font-bold uppercase flex items-center gap-1 hover:no-underline hover:bg-secondary hover:px-1 transition-all" data-testid="button-update-status">
+                      Update Status <ArrowRight className="h-3 w-3" />
+                    </Button>
+                  </Link>
                 </div>
               </div>
             </Card>
@@ -232,9 +234,11 @@ export default function Dashboard() {
                   <p className="text-muted-foreground line-clamp-2 mb-4 font-sans">
                     Reflected on how we reward people for fixing fires they started, rather than preventing them.
                   </p>
-                  <Button variant="link" className="p-0 h-auto text-primary font-mono text-xs font-bold uppercase flex items-center gap-1 hover:no-underline hover:bg-secondary hover:px-1 transition-all">
-                    Read Log <ArrowRight className="h-3 w-3" />
-                  </Button>
+                  <Link href="/journal">
+                    <Button variant="link" className="p-0 h-auto text-primary font-mono text-xs font-bold uppercase flex items-center gap-1 hover:no-underline hover:bg-secondary hover:px-1 transition-all" data-testid="button-read-log">
+                      Read Log <ArrowRight className="h-3 w-3" />
+                    </Button>
+                  </Link>
                 </div>
               </div>
             </Card>

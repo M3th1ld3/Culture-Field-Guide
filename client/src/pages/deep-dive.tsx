@@ -266,9 +266,11 @@ export default function DeepDive() {
                     <ArrowRight className="h-4 w-4 text-secondary" /> Culture Playbook Design
                   </li>
                 </ul>
-                <Button size="lg" className="bg-secondary text-primary font-bold font-mono rounded-none uppercase w-full md:w-auto hover:bg-white transition-colors">
-                  Contact Jamie Notter <ExternalLink className="ml-2 h-4 w-4" />
-                </Button>
+                <a href="https://jamienotter.com/contact" target="_blank" rel="noopener noreferrer">
+                  <Button size="lg" className="bg-secondary text-primary font-bold font-mono rounded-none uppercase w-full md:w-auto hover:bg-white transition-colors" data-testid="button-contact-jamie">
+                    Contact Jamie Notter <ExternalLink className="ml-2 h-4 w-4" />
+                  </Button>
+                </a>
               </div>
               <div className="w-full md:w-1/3 aspect-square bg-white/10 flex items-center justify-center border-2 border-white/20">
                 <span className="font-mono text-sm text-white/50">[Jamie Notter Portrait]</span>
