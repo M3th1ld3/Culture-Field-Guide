@@ -43,4 +43,4 @@ A daily journal and toolkit app for employees who want to change their workplace
   - Charts include explanatory text
 - December 2024: Reordered navigation: Field Notes → Impact Tracker → Deep Dive → Content Library
 - December 2024: Added "Try These Next" section to Deep Dive pulling from content library
-- December 2024: Content Library shows 100 seeded items with search, bookmarking, and social sharing
+- December 2024: Content Library expanded to 200 items with search, bookmarking, and social sharing
