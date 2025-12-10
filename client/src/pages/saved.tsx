@@ -3,7 +3,7 @@ import Layout from "@/components/layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Bookmark, Eye, Lightbulb, Brain, HelpCircle, Zap, Loader2, Trash2, BookOpen, ArrowRight } from "lucide-react";
+import { Bookmark, Eye, Lightbulb, Brain, HelpCircle, Zap, Loader2, Trash2, BookOpen, ArrowRight, BookmarkPlus, Sparkles } from "lucide-react";
 import { Link } from "wouter";
 import { apiRequest } from "@/lib/queryClient";
 
@@ -42,6 +42,15 @@ export default function Saved() {
     },
   });
 
+  const { data: suggestedData } = useQuery({
+    queryKey: ["/api/content/popular"],
+    queryFn: async () => {
+      const res = await fetch("/api/content/popular", { credentials: "include" });
+      if (!res.ok) return { data: [] };
+      return res.json();
+    },
+  });
+
   const unsaveMutation = useMutation({
     mutationFn: async (contentId: number) => {
       await apiRequest("DELETE", `/api/content/${contentId}/save`);
@@ -52,6 +61,7 @@ export default function Saved() {
   });
 
   const savedItems: ContentItem[] = data?.data || [];
+  const suggestedItems: ContentItem[] = suggestedData?.data?.slice(0, 4) || [];
 
   return (
     <Layout>
@@ -66,19 +76,78 @@ export default function Saved() {
           </p>
         </div>
 
+        {/* How to bookmark instruction */}
+        <div className="bg-muted/30 border border-dashed border-primary/30 p-4 mb-8">
+          <div className="flex items-start gap-3">
+            <BookmarkPlus className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+            <div>
+              <h3 className="font-mono font-bold text-sm text-primary mb-1">How to Save Items</h3>
+              <p className="text-sm text-muted-foreground">
+                Browse the <Link href="/library" className="text-primary underline underline-offset-2">Content Library</Link> and click the bookmark icon on any pattern, experiment, or strategy you want to save for later. Your bookmarks will appear here for easy access.
+              </p>
+            </div>
+          </div>
+        </div>
+
         {isLoading ? (
           <div className="flex items-center justify-center py-12">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
           </div>
         ) : savedItems.length === 0 ? (
-          <div className="text-center py-12 border-2 border-dashed border-muted-foreground/20">
-            <Bookmark className="h-12 w-12 mx-auto mb-4 text-muted-foreground/30" />
-            <p className="text-muted-foreground mb-4">No saved items yet.</p>
-            <Link href="/library">
-              <Button variant="outline" className="rounded-none" data-testid="button-browse-library">
-                Browse the Library
-              </Button>
-            </Link>
+          <div className="space-y-8">
+            {/* Empty state */}
+            <div className="text-center py-8 border-2 border-dashed border-muted-foreground/20">
+              <Bookmark className="h-12 w-12 mx-auto mb-4 text-muted-foreground/30" />
+              <p className="text-muted-foreground mb-4">No saved items yet. Start building your personal toolkit!</p>
+              <Link href="/library">
+                <Button variant="outline" className="rounded-none" data-testid="button-browse-library">
+                  Browse the Library
+                </Button>
+              </Link>
+            </div>
+
+            {/* Suggested content */}
+            {suggestedItems.length > 0 && (
+              <div className="bg-secondary/10 border-2 border-secondary p-6">
+                <div className="flex items-center gap-2 mb-4">
+                  <Sparkles className="h-5 w-5 text-primary" />
+                  <h2 className="font-mono font-bold text-primary uppercase text-sm">Popular with Other Users</h2>
+                </div>
+                <p className="text-sm text-muted-foreground mb-4">
+                  Not sure where to start? These items are frequently saved by culture change practitioners:
+                </p>
+                <div className="grid md:grid-cols-2 gap-4">
+                  {suggestedItems.map((item) => {
+                    const config = categoryConfig[item.category as ContentCategory];
+                    if (!config) return null;
+                    const Icon = config.icon;
+                    
+                    return (
+                      <Link key={item.id} href="/library">
+                        <Card className="border border-primary/30 hover:border-primary transition-all cursor-pointer bg-white h-full">
+                          <CardContent className="p-4">
+                            <div className="flex items-start gap-2 mb-2">
+                              <div className={`p-1.5 rounded-sm ${config.color}`}>
+                                <Icon className="h-3 w-3" />
+                              </div>
+                              <h3 className="font-mono font-bold text-sm text-primary line-clamp-2">{item.title}</h3>
+                            </div>
+                            <p className="text-xs text-muted-foreground line-clamp-2">{item.content}</p>
+                          </CardContent>
+                        </Card>
+                      </Link>
+                    );
+                  })}
+                </div>
+                <div className="mt-4 text-right">
+                  <Link href="/library">
+                    <Button variant="ghost" size="sm" className="font-mono text-xs" data-testid="link-explore-library">
+                      Explore full library <ArrowRight className="ml-1 h-3 w-3" />
+                    </Button>
+                  </Link>
+                </div>
+              </div>
+            )}
           </div>
         ) : (
           <div className="space-y-4">
