@@ -186,6 +186,24 @@ export const insertContentItemSchema = createInsertSchema(contentItems).omit({
 export type InsertContentItem = z.infer<typeof insertContentItemSchema>;
 export type ContentItem = typeof contentItems.$inferSelect;
 
+// Email leads for white paper downloads
+export const emailLeads = pgTable("email_leads", {
+  id: serial("id").primaryKey(),
+  email: varchar("email", { length: 255 }).notNull(),
+  firstName: varchar("first_name", { length: 100 }),
+  resource: varchar("resource", { length: 100 }).notNull(), // e.g., "maturity_model"
+  source: varchar("source", { length: 100 }), // where they came from
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertEmailLeadSchema = createInsertSchema(emailLeads).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertEmailLead = z.infer<typeof insertEmailLeadSchema>;
+export type EmailLead = typeof emailLeads.$inferSelect;
+
 // Track which content user has seen (for daily prompts)
 export const userContentHistory = pgTable("user_content_history", {
   id: serial("id").primaryKey(),

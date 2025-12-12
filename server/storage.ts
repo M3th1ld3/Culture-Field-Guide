@@ -5,6 +5,7 @@ import {
   contentItems,
   userContentHistory,
   userContentSaves,
+  emailLeads,
   type User,
   type UpsertUser,
   type JournalEntry,
@@ -13,6 +14,8 @@ import {
   type InsertExperiment,
   type ContentItem,
   type ContentCategory,
+  type InsertEmailLead,
+  type EmailLead,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, sql, and, notInArray, inArray } from "drizzle-orm";
@@ -72,6 +75,9 @@ export interface IStorage {
   getUserSavedContent(userId: string): Promise<ContentItem[]>;
   isContentSaved(userId: string, contentItemId: number): Promise<boolean>;
   getPopularContent(limit?: number): Promise<ContentItem[]>;
+  
+  // Email leads
+  createEmailLead(lead: InsertEmailLead): Promise<EmailLead>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -574,6 +580,14 @@ export class DatabaseStorage implements IStorage {
       .where(sql`(${contentItems.isActive} = 'true' OR ${contentItems.isActive} IS NULL)`)
       .orderBy(desc(contentItems.viewCount), desc(contentItems.saveCount))
       .limit(limit);
+  }
+
+  async createEmailLead(lead: InsertEmailLead): Promise<EmailLead> {
+    const [emailLead] = await db
+      .insert(emailLeads)
+      .values(lead)
+      .returning();
+    return emailLead;
   }
 }
 
