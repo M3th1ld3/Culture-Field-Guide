@@ -42,7 +42,7 @@ export default function DeepDive() {
       });
       return;
     }
-    window.open(`/downloads/${filename}`, '_blank');
+    window.open(`/api/download/premium/${filename}`, '_blank');
   };
 
   const { data: suggestedContent } = useQuery<{ data: ContentItem[] }>({

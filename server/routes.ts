@@ -245,6 +245,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Secure premium content download route
+  app.get('/api/download/premium/:filename', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      const filename = req.params.filename;
+
+      // Validate filename to prevent directory traversal
+      const allowedFiles = ['MaturityModel.pdf', 'HowCultureReallyWorks.pdf', 'Top5CultureProblems.pdf'];
+      if (!allowedFiles.includes(filename)) {
+        return res.status(404).json({ message: "File not found" });
+      }
+
+      // Check if user has active subscription
+      if (!user?.stripeSubscriptionId) {
+        return res.status(403).json({ message: "Subscription required" });
+      }
+
+      const subscription = await storage.getSubscription(user.stripeSubscriptionId);
+      if (!subscription || subscription.status !== 'active') {
+        return res.status(403).json({ message: "Active subscription required" });
+      }
+
+      // Serve the file
+      const filePath = path.join(__dirname, 'premium-content', filename);
+      res.download(filePath, filename);
+    } catch (error) {
+      console.error("Error downloading premium content:", error);
+      res.status(500).json({ message: "Failed to download file" });
+    }
+  });
+
   app.get('/api/products', async (req, res) => {
     try {
       const products = await storage.listProducts();
@@ -426,40 +458,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error("Error fetching popular content:", error);
       res.status(500).json({ message: "Failed to fetch popular content" });
     }
-  });
-
-  // Email lead collection for white paper downloads
-  app.post('/api/download/maturity-model', async (req, res) => {
-    try {
-      const { email, firstName } = req.body;
-      
-      if (!email || !email.includes('@')) {
-        return res.status(400).json({ message: "Valid email required" });
-      }
-
-      // Save email lead
-      await storage.createEmailLead({
-        email,
-        firstName: firstName || null,
-        resource: 'maturity_model',
-        source: 'deep_dive_page',
-      });
-
-      // Return success with download URL
-      res.json({ 
-        success: true, 
-        downloadUrl: '/downloads/MaturityModel.pdf' 
-      });
-    } catch (error) {
-      console.error("Error saving email lead:", error);
-      res.status(500).json({ message: "Failed to process request" });
-    }
-  });
-
-  // Serve the PDF file
-  app.get('/downloads/MaturityModel.pdf', (req, res) => {
-    const pdfPath = path.join(process.cwd(), 'attached_assets/source_docs/@appfiles/MaturityModel.pdf');
-    res.download(pdfPath, 'Culture-Maturity-Model-Jamie-Notter.pdf');
   });
 
   const httpServer = createServer(app);

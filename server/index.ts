@@ -112,6 +112,11 @@ async function initStripe() {
     }
   );
 
+  // Block access to premium content directories (prevent bypass through Vite)
+  app.use(['/source_docs', '/attached_assets', '/premium-content'], (req, res) => {
+    res.status(403).json({ message: 'Access denied - premium content requires subscription' });
+  });
+
   // Now apply JSON middleware for all other routes
   app.use(
     express.json({
