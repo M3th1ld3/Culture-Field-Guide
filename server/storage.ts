@@ -6,6 +6,7 @@ import {
   userContentHistory,
   userContentSaves,
   emailLeads,
+  toolkitUsage,
   type User,
   type UpsertUser,
   type JournalEntry,
@@ -16,6 +17,7 @@ import {
   type ContentCategory,
   type InsertEmailLead,
   type EmailLead,
+  type ToolkitUsage,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, sql, and, notInArray, inArray } from "drizzle-orm";
@@ -78,6 +80,10 @@ export interface IStorage {
   
   // Email leads
   createEmailLead(lead: InsertEmailLead): Promise<EmailLead>;
+  
+  // Toolkit usage tracking
+  trackToolkitInteraction(itemSlug: string, action: 'view' | 'click' | 'log'): Promise<void>;
+  getToolkitUsage(): Promise<ToolkitUsage[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -588,6 +594,29 @@ export class DatabaseStorage implements IStorage {
       .values(lead)
       .returning();
     return emailLead;
+  }
+
+  // Toolkit usage tracking
+  async trackToolkitInteraction(itemSlug: string, action: 'view' | 'click' | 'log'): Promise<void> {
+    const columnMap = {
+      view: 'view_count',
+      click: 'click_count',
+      log: 'log_count'
+    };
+    const column = columnMap[action];
+    
+    await db.execute(sql`
+      INSERT INTO toolkit_usage (item_slug, ${sql.raw(column)}, last_interacted_at)
+      VALUES (${itemSlug}, 1, NOW())
+      ON CONFLICT (item_slug)
+      DO UPDATE SET 
+        ${sql.raw(column)} = toolkit_usage.${sql.raw(column)} + 1,
+        last_interacted_at = NOW()
+    `);
+  }
+
+  async getToolkitUsage(): Promise<ToolkitUsage[]> {
+    return await db.select().from(toolkitUsage).orderBy(desc(toolkitUsage.clickCount));
   }
 }
 

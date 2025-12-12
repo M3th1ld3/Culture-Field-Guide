@@ -49,7 +49,25 @@ export default function Resources() {
     }
   };
 
+  const trackToolkitAction = async (itemSlug: string, action: 'view' | 'click' | 'log') => {
+    try {
+      await fetch(`/api/toolkit/${itemSlug}/track`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action }),
+      });
+    } catch (error) {
+      // Silent fail - don't interrupt user experience for tracking
+      console.log('Tracking failed:', error);
+    }
+  };
+
+  const handleAccessItem = (item: ToolkitItem) => {
+    trackToolkitAction(item.id, 'click');
+  };
+
   const handleLogToFieldNotes = (item: ToolkitItem) => {
+    trackToolkitAction(item.id, 'log');
     const prompt = `I'm trying the "${item.title}" from the Toolkit.\n\nMy goal: ${item.outcome}\n\nWhat I observed:\n`;
     localStorage.setItem('fieldnotes_prefill', prompt);
     setLocation('/journal');
@@ -244,6 +262,7 @@ export default function Resources() {
           <div className="w-full space-y-2">
             <Button 
               className="w-full bg-primary hover:bg-primary/90 text-secondary rounded-none font-mono"
+              onClick={() => handleAccessItem(item)}
               data-testid={`button-access-${item.id}`}
             >
               <Sparkles className="mr-2 h-4 w-4" />
@@ -263,7 +282,7 @@ export default function Resources() {
           </div>
         ) : (
           <div className="w-full space-y-2">
-            <Link href={item.link || "/library"} className="w-full block">
+            <Link href={item.link || "/library"} className="w-full block" onClick={() => handleAccessItem(item)}>
               <Button 
                 className="w-full bg-white border-2 border-primary hover:bg-primary hover:text-white text-primary rounded-none font-mono font-bold transition-colors"
                 data-testid={`button-access-${item.id}`}

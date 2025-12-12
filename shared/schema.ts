@@ -222,3 +222,15 @@ export const userContentHistoryRelations = relations(userContentHistory, ({ one 
     references: [contentItems.id],
   }),
 }));
+
+// Toolkit usage tracking
+export const toolkitUsage = pgTable("toolkit_usage", {
+  id: serial("id").primaryKey(),
+  itemSlug: varchar("item_slug", { length: 100 }).notNull().unique(),
+  viewCount: integer("view_count").default(0).notNull(),
+  clickCount: integer("click_count").default(0).notNull(),
+  logCount: integer("log_count").default(0).notNull(), // Times logged to Field Notes
+  lastInteractedAt: timestamp("last_interacted_at").defaultNow(),
+});
+
+export type ToolkitUsage = typeof toolkitUsage.$inferSelect;

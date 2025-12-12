@@ -460,6 +460,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Toolkit usage tracking
+  app.post('/api/toolkit/:slug/track', async (req, res) => {
+    try {
+      const { slug } = req.params;
+      const { action } = req.body;
+      
+      if (!action || !['view', 'click', 'log'].includes(action)) {
+        return res.status(400).json({ message: "Invalid action. Must be 'view', 'click', or 'log'" });
+      }
+      
+      await storage.trackToolkitInteraction(slug, action);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error tracking toolkit usage:", error);
+      res.status(500).json({ message: "Failed to track toolkit usage" });
+    }
+  });
+
+  app.get('/api/toolkit/usage', async (req, res) => {
+    try {
+      const usage = await storage.getToolkitUsage();
+      res.json({ data: usage });
+    } catch (error) {
+      console.error("Error fetching toolkit usage:", error);
+      res.status(500).json({ message: "Failed to fetch toolkit usage" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
