@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { format } from "date-fns";
 import { Calendar as CalendarIcon, Save, BrainCircuit, Users, Clock, CircleDot, PenLine, Sparkles, X, Plus, ChevronRight } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
@@ -69,6 +69,20 @@ export default function Journal() {
   // Get today's prompt (rotate based on day of year)
   const dayOfYear = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / 86400000);
   const todaysPrompt = dailyPrompts[dayOfYear % dailyPrompts.length];
+
+  // Check for prefill data from toolkit
+  useEffect(() => {
+    const prefill = localStorage.getItem('fieldnotes_prefill');
+    if (prefill) {
+      setObservation(prefill);
+      setEntryType('open');
+      localStorage.removeItem('fieldnotes_prefill');
+      toast({
+        title: "Ready to log!",
+        description: "We've pre-filled your entry from the Toolkit.",
+      });
+    }
+  }, []);
 
   // Fetch today's entries
   const { data: journalData } = useQuery({
