@@ -3,15 +3,12 @@ import Layout from "@/components/layout";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Lock, BookOpen, Layers, Target, ArrowRight, ExternalLink, Loader2, Lightbulb, Sparkles, Download } from "lucide-react";
+import { Lock, BookOpen, Layers, Target, ArrowRight, ExternalLink, Loader2, Lightbulb, Sparkles, Download, FileText, Crown } from "lucide-react";
 import { redirectToCheckout, PRICE_IDS } from "@/lib/stripe";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest } from "@/lib/queryClient";
+import { useAuth } from "@/hooks/useAuth";
 import jamieHeadshot from "@/assets/jamie-headshot.jpg";
 
 interface ContentItem {
@@ -25,36 +22,27 @@ interface ContentItem {
 export default function DeepDive() {
   const [isLoadingMonthly, setIsLoadingMonthly] = useState(false);
   const [isLoadingAnnual, setIsLoadingAnnual] = useState(false);
-  const [downloadEmail, setDownloadEmail] = useState("");
-  const [downloadFirstName, setDownloadFirstName] = useState("");
-  const [isDownloadOpen, setIsDownloadOpen] = useState(false);
   const { toast } = useToast();
+  const { user, isAuthenticated } = useAuth();
 
-  const downloadMutation = useMutation({
-    mutationFn: async ({ email, firstName }: { email: string; firstName: string }) => {
-      const response = await apiRequest("POST", "/api/download/maturity-model", { email, firstName });
-      return response.json();
-    },
-    onSuccess: (data) => {
-      toast({ title: "Success!", description: "Your download is starting..." });
-      setIsDownloadOpen(false);
-      setDownloadEmail("");
-      setDownloadFirstName("");
-      // Trigger download
-      window.open(data.downloadUrl, '_blank');
-    },
-    onError: () => {
-      toast({ title: "Error", description: "Something went wrong. Please try again.", variant: "destructive" });
-    },
+  // Check if user has active subscription
+  const { data: subscriptionData } = useQuery({
+    queryKey: ['/api/subscription'],
+    enabled: isAuthenticated,
   });
+  
+  const hasSubscription = (subscriptionData as any)?.subscription?.status === 'active';
 
-  const handleDownload = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!downloadEmail.includes('@')) {
-      toast({ title: "Invalid email", description: "Please enter a valid email address.", variant: "destructive" });
+  const handleDownload = (filename: string) => {
+    if (!hasSubscription) {
+      toast({ 
+        title: "Premium Content", 
+        description: "Subscribe to access full white papers and frameworks.",
+        variant: "destructive" 
+      });
       return;
     }
-    downloadMutation.mutate({ email: downloadEmail, firstName: downloadFirstName });
+    window.open(`/downloads/${filename}`, '_blank');
   };
 
   const { data: suggestedContent } = useQuery<{ data: ContentItem[] }>({
@@ -201,59 +189,20 @@ export default function DeepDive() {
                 <Layers className="h-6 w-6 text-primary" />
                 <h2 className="text-2xl font-bold font-mono text-primary">The Maturity Model</h2>
               </div>
-              <Dialog open={isDownloadOpen} onOpenChange={setIsDownloadOpen}>
-                <DialogTrigger asChild>
-                  <Button variant="outline" className="font-mono text-sm rounded-none border-primary" data-testid="button-download-whitepaper">
-                    <Download className="h-4 w-4 mr-2" /> Download White Paper
-                  </Button>
-                </DialogTrigger>
-                <DialogContent className="rounded-none border-2 border-primary">
-                  <DialogHeader>
-                    <DialogTitle className="font-mono text-xl">Download: Culture Maturity Model</DialogTitle>
-                    <DialogDescription>
-                      Get Jamie Notter's complete white paper on professionalizing culture management with the 6-level maturity model.
-                    </DialogDescription>
-                  </DialogHeader>
-                  <form onSubmit={handleDownload} className="space-y-4 mt-4">
-                    <div>
-                      <Label htmlFor="firstName" className="font-mono text-sm">First Name (optional)</Label>
-                      <Input 
-                        id="firstName" 
-                        value={downloadFirstName} 
-                        onChange={(e) => setDownloadFirstName(e.target.value)}
-                        placeholder="Jamie"
-                        className="rounded-none mt-1"
-                        data-testid="input-download-firstname"
-                      />
-                    </div>
-                    <div>
-                      <Label htmlFor="email" className="font-mono text-sm">Email *</Label>
-                      <Input 
-                        id="email" 
-                        type="email"
-                        value={downloadEmail} 
-                        onChange={(e) => setDownloadEmail(e.target.value)}
-                        placeholder="you@company.com"
-                        required
-                        className="rounded-none mt-1"
-                        data-testid="input-download-email"
-                      />
-                    </div>
-                    <Button 
-                      type="submit" 
-                      className="w-full font-mono rounded-none"
-                      disabled={downloadMutation.isPending}
-                      data-testid="button-submit-download"
-                    >
-                      {downloadMutation.isPending ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Download className="h-4 w-4 mr-2" />}
-                      Get Free White Paper
-                    </Button>
-                    <p className="text-xs text-muted-foreground text-center">
-                      We'll send occasional culture insights. Unsubscribe anytime.
-                    </p>
-                  </form>
-                </DialogContent>
-              </Dialog>
+              {hasSubscription ? (
+                <Button 
+                  variant="outline" 
+                  className="font-mono text-sm rounded-none border-primary" 
+                  onClick={() => handleDownload('MaturityModel.pdf')}
+                  data-testid="button-download-whitepaper"
+                >
+                  <Download className="h-4 w-4 mr-2" /> Download Full White Paper
+                </Button>
+              ) : (
+                <Badge variant="outline" className="font-mono text-xs rounded-none border-primary/50 px-3 py-1">
+                  <Crown className="h-3 w-3 mr-1" /> Premium
+                </Badge>
+              )}
             </div>
             <p className="mb-6 text-muted-foreground max-w-2xl">
               Most organizations treat culture as "Unintended" (Level 0) or merely "Idealized" (Level 1). True high-performance cultures move to "Designed" (Level 2) and beyond.
