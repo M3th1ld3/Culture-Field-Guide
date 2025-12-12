@@ -49,3 +49,11 @@ A daily journal and toolkit app for employees who want to change their workplace
   - Secure download API route (/api/download/premium/:filename) with subscription verification
   - Premium PDFs moved to server/premium-content/ directory (protected from public access)
   - Blocking middleware added to prevent bypass through static file serving
+- December 2024: Toolkit page redesigned with strategic tiers
+  - Free "Quick Start" tools: templates, guides, WATS cheat sheet, 7-day challenge
+  - Premium Diagnostics: Maturity Assessment, Hidden Patterns, Network Analysis
+  - Premium Experiments: Safe Space Protocol, Feedback Fast, Decision Audit, Values Reality Check
+  - Outcome-focused messaging on each card with usage stats for social proof
+  - "Log to Field Notes" buttons prefill journal entries from toolkit items
+  - Tabs for filtering: All, Free, Diagnostics, Experiments
+  - Subscribe CTA at bottom for non-subscribers
