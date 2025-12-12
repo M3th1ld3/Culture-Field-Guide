@@ -25,7 +25,6 @@ interface ToolkitItem {
   outcome: string;
   locked: boolean;
   link?: string;
-  usersHelped?: number;
 }
 
 export default function Resources() {
@@ -68,8 +67,7 @@ export default function Resources() {
       description: "A 2-minute meeting opening that invites dissenting opinions safely. Watch psychological safety increase in real-time.",
       outcome: "More honest conversations in your next 5 meetings",
       locked: false,
-      link: "/journal",
-      usersHelped: 312
+      link: "/journal"
     },
     {
       id: "feedback-fast",
@@ -81,8 +79,7 @@ export default function Resources() {
       description: "Stop giving feedback and start asking questions only. A powerful reset that transforms how your team communicates.",
       outcome: "Break the feedback loop that's not working",
       locked: false,
-      link: "/journal",
-      usersHelped: 203
+      link: "/journal"
     },
     {
       id: "decision-audit",
@@ -94,8 +91,7 @@ export default function Resources() {
       description: "Track every decision for a week: who made it, how, and what happened. Reveals the real decision culture.",
       outcome: "Concrete data on how decisions actually get made",
       locked: false,
-      link: "/journal",
-      usersHelped: 178
+      link: "/journal"
     },
     {
       id: "values-reality",
@@ -107,8 +103,7 @@ export default function Resources() {
       description: "Compare stated values to observed behaviors. Document the gaps. Build the case for change.",
       outcome: "Evidence-based insights for leadership conversations",
       locked: false,
-      link: "/journal",
-      usersHelped: 234
+      link: "/journal"
     }
   ];
 
@@ -121,10 +116,9 @@ export default function Resources() {
       duration: "PDF Download",
       category: "Template",
       icon: Layers,
-      description: "The official template for designing Process, Structure, and Technology plays. Used by culture consultants worldwide.",
+      description: "The official template for designing Process, Structure, and Technology plays.",
       outcome: "Create your first culture play in under 30 minutes",
-      locked: true,
-      usersHelped: 421
+      locked: true
     },
     {
       id: "meeting-guide",
@@ -133,10 +127,9 @@ export default function Resources() {
       duration: "5 min read",
       category: "Template",
       icon: Eye,
-      description: "How to identify when psychological safety is missing from formal spaces. Includes intervention scripts.",
+      description: "How to identify when psychological safety is missing from formal spaces.",
       outcome: "Spot hidden culture signals you've been missing",
-      locked: true,
-      usersHelped: 287
+      locked: true
     },
     {
       id: "wats-cheatsheet",
@@ -145,10 +138,9 @@ export default function Resources() {
       duration: "10 pages",
       category: "Template",
       icon: FileText,
-      description: "Complete guide to Words, Actions, Thoughts, and Stuff with 50+ example observations and analysis techniques.",
-      outcome: "Master the observation framework professionals use",
-      locked: true,
-      usersHelped: 356
+      description: "Complete guide to Words, Actions, Thoughts, and Stuff with example observations and analysis techniques.",
+      outcome: "Master the observation framework",
+      locked: true
     },
     {
       id: "culture-playbook",
@@ -157,10 +149,9 @@ export default function Resources() {
       duration: "30 pages",
       category: "Template",
       icon: BookOpen,
-      description: "Jamie Notter's complete workbook for planning and executing culture change initiatives. Step-by-step guidance.",
+      description: "Jamie Notter's complete workbook for planning and executing culture change initiatives.",
       outcome: "A complete roadmap for your culture transformation",
-      locked: true,
-      usersHelped: 189
+      locked: true
     }
   ];
 
@@ -173,10 +164,9 @@ export default function Resources() {
       duration: "10 min",
       category: "Diagnostic",
       icon: BookOpen,
-      description: "Determine where your organization sits on the 6-level maturity scale. Get personalized recommendations for your next move.",
+      description: "Determine where your organization sits on the 6-level maturity scale.",
       outcome: "Know exactly where to focus your culture change efforts",
-      locked: true,
-      usersHelped: 247
+      locked: true
     },
     {
       id: "hidden-patterns",
@@ -185,10 +175,9 @@ export default function Resources() {
       duration: "15 min",
       category: "Diagnostic",
       icon: BrainCircuit,
-      description: "Uncover the 12 common culture patterns that silently undermine organizations. Which ones are affecting yours?",
+      description: "Uncover the 12 common culture patterns that silently undermine organizations.",
       outcome: "Identify the invisible forces blocking change",
-      locked: true,
-      usersHelped: 189
+      locked: true
     },
     {
       id: "network-analysis",
@@ -197,10 +186,9 @@ export default function Resources() {
       duration: "Template + Guide",
       category: "Diagnostic",
       icon: Users,
-      description: "Map who actually influences decisions versus the org chart. Find the hidden power centers.",
+      description: "Map who actually influences decisions versus the org chart.",
       outcome: "Know who to align with for maximum impact",
-      locked: true,
-      usersHelped: 156
+      locked: true
     }
   ];
 
@@ -236,12 +224,6 @@ export default function Resources() {
             <span>{item.outcome}</span>
           </p>
         </div>
-        {item.usersHelped && (
-          <p className="text-[10px] text-muted-foreground font-mono flex items-center gap-1">
-            <Users className="h-3 w-3" />
-            {item.usersHelped} people have used this
-          </p>
-        )}
       </CardContent>
       <CardFooter className="pt-0 flex flex-col gap-2">
         {item.locked && !hasSubscription ? (
