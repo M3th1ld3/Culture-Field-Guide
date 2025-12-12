@@ -172,6 +172,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/subscription', isAuthenticated, async (req: any, res) => {
     try {
+      // When Stripe is disabled, return inactive subscription gracefully
+      if (STRIPE_DISABLED) {
+        return res.json({ subscription: null, disabled: true });
+      }
+      
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
       
