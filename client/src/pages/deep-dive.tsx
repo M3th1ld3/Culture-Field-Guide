@@ -7,6 +7,7 @@ import { Lock, BookOpen, Layers, Target, ArrowRight, ExternalLink, Loader2, Ligh
 import { redirectToCheckout, PRICE_IDS } from "@/lib/stripe";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
+import jamieHeadshot from "@/assets/jamie-headshot.jpg";
 
 interface ContentItem {
   id: number;
@@ -272,8 +273,8 @@ export default function DeepDive() {
                   </Button>
                 </a>
               </div>
-              <div className="w-full md:w-1/3 aspect-square bg-white/10 flex items-center justify-center border-2 border-white/20">
-                <span className="font-mono text-sm text-white/50">[Jamie Notter Portrait]</span>
+              <div className="w-full md:w-1/3 aspect-square bg-white/10 flex items-center justify-center border-2 border-white/20 overflow-hidden">
+                <img src={jamieHeadshot} alt="Jamie Notter" className="w-full h-full object-cover" />
               </div>
             </div>
           </section>
