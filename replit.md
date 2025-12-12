@@ -53,7 +53,12 @@ A daily journal and toolkit app for employees who want to change their workplace
   - Free Experiments: Safe Space Protocol, Feedback Fast, Decision Audit, Values Reality Check
   - Premium Templates: Playbook Template, Meeting Guide, WATS Deep Dive, Culture Playbook
   - Premium Diagnostics: Maturity Assessment, Hidden Patterns, Network Analysis
-  - Outcome-focused messaging on each card with usage stats for social proof
+  - Outcome-focused messaging on each card
   - "Log to Field Notes" buttons prefill journal entries from toolkit items
   - Tabs for filtering: All, Experiments, Templates, Diagnostics, Free Only
   - Subscribe CTA at bottom for non-subscribers
+- December 2024: Toolkit usage tracking infrastructure added
+  - New toolkit_usage table tracks views, clicks, and logs per item (by slug)
+  - API endpoints: POST /api/toolkit/:slug/track, GET /api/toolkit/usage
+  - Frontend tracks clicks on "Access" and "Log to Field Notes" buttons
+  - Data collecting in background; popularity badges can be added later
