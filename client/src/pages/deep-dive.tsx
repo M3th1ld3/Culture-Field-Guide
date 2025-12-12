@@ -273,7 +273,7 @@ export default function DeepDive() {
                   </Button>
                 </a>
               </div>
-              <div className="w-full md:w-1/3 aspect-square bg-white/10 flex items-center justify-center border-2 border-white/20 overflow-hidden">
+              <div className="w-[150px] h-[150px] bg-white/10 flex items-center justify-center border-2 border-white/20 overflow-hidden rounded-full shrink-0">
                 <img src={jamieHeadshot} alt="Jamie Notter" className="w-full h-full object-cover" />
               </div>
             </div>
