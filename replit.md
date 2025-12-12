@@ -44,3 +44,8 @@ A daily journal and toolkit app for employees who want to change their workplace
 - December 2024: Reordered navigation: Field Notes → Impact Tracker → Deep Dive → Content Library
 - December 2024: Added "Try These Next" section to Deep Dive pulling from content library
 - December 2024: Content Library expanded to 200 items with search, bookmarking, and social sharing
+- December 2024: Premium content paywall implemented
+  - Maturity Model white paper changed from email-gate to subscription-only access
+  - Secure download API route (/api/download/premium/:filename) with subscription verification
+  - Premium PDFs moved to server/premium-content/ directory (protected from public access)
+  - Blocking middleware added to prevent bypass through static file serving
