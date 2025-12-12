@@ -50,10 +50,10 @@ A daily journal and toolkit app for employees who want to change their workplace
   - Premium PDFs moved to server/premium-content/ directory (protected from public access)
   - Blocking middleware added to prevent bypass through static file serving
 - December 2024: Toolkit page redesigned with strategic tiers
-  - Free "Quick Start" tools: templates, guides, WATS cheat sheet, 7-day challenge
+  - Free Experiments: Safe Space Protocol, Feedback Fast, Decision Audit, Values Reality Check
+  - Premium Templates: Playbook Template, Meeting Guide, WATS Deep Dive, Culture Playbook
   - Premium Diagnostics: Maturity Assessment, Hidden Patterns, Network Analysis
-  - Premium Experiments: Safe Space Protocol, Feedback Fast, Decision Audit, Values Reality Check
   - Outcome-focused messaging on each card with usage stats for social proof
   - "Log to Field Notes" buttons prefill journal entries from toolkit items
-  - Tabs for filtering: All, Free, Diagnostics, Experiments
+  - Tabs for filtering: All, Experiments, Templates, Diagnostics, Free Only
   - Subscribe CTA at bottom for non-subscribers

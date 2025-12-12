@@ -56,97 +56,8 @@ export default function Resources() {
     setLocation('/journal');
   };
 
-  const freeTools: ToolkitItem[] = [
-    {
-      id: "playbook-template",
-      title: "Playbook Design Template",
-      type: "Template",
-      duration: "PDF Download",
-      category: "Quick Start",
-      icon: Layers,
-      description: "The official template for designing Process, Structure, and Technology plays.",
-      outcome: "Create your first culture play in under 30 minutes",
-      locked: false,
-      link: "/library?category=micro_strategy"
-    },
-    {
-      id: "meeting-guide",
-      title: "The 'Meeting After the Meeting' Guide",
-      type: "Guide",
-      duration: "5 min read",
-      category: "Pattern Spotting",
-      icon: Eye,
-      description: "How to identify when psychological safety is missing from formal spaces.",
-      outcome: "Spot hidden culture signals you've been missing",
-      locked: false,
-      link: "/library?category=pattern"
-    },
-    {
-      id: "wats-cheatsheet",
-      title: "WATS Framework Cheat Sheet",
-      type: "Reference",
-      duration: "1 page",
-      category: "Quick Start",
-      icon: FileText,
-      description: "Quick reference for Words, Actions, Thoughts, and Stuff observations.",
-      outcome: "Never miss a culture moment worth noting",
-      locked: false,
-      link: "/deep-dive"
-    },
-    {
-      id: "first-week",
-      title: "Your First Week Challenge",
-      type: "Challenge",
-      duration: "7 days",
-      category: "Quick Start",
-      icon: Zap,
-      description: "A guided 7-day challenge to build your culture observation habit.",
-      outcome: "Establish a daily practice that sticks",
-      locked: false,
-      link: "/journal"
-    }
-  ];
-
-  const premiumDiagnostics: ToolkitItem[] = [
-    {
-      id: "maturity-assessment",
-      title: "Culture Maturity Assessment",
-      type: "Diagnostic",
-      duration: "10 min",
-      category: "Assessment",
-      icon: BookOpen,
-      description: "Determine where your organization sits on the 6-level maturity scale. Get personalized recommendations for your next move.",
-      outcome: "Know exactly where to focus your culture change efforts",
-      locked: true,
-      usersHelped: 247
-    },
-    {
-      id: "hidden-patterns",
-      title: "Hidden Patterns Diagnostic",
-      type: "Diagnostic",
-      duration: "15 min",
-      category: "Assessment",
-      icon: BrainCircuit,
-      description: "Uncover the 12 common culture patterns that silently undermine organizations. Which ones are affecting yours?",
-      outcome: "Identify the invisible forces blocking change",
-      locked: true,
-      usersHelped: 189
-    },
-    {
-      id: "network-analysis",
-      title: "Organizational Network Analysis",
-      type: "Tool",
-      duration: "Template + Guide",
-      category: "Assessment",
-      icon: Users,
-      description: "Map who actually influences decisions versus the org chart. Find the hidden power centers.",
-      outcome: "Know who to align with for maximum impact",
-      locked: true,
-      usersHelped: 156
-    }
-  ];
-
-  const premiumExperiments: ToolkitItem[] = [
+  // FREE: Experiments - actionable things users can try immediately
+  const freeExperiments: ToolkitItem[] = [
     {
       id: "safe-space",
       title: "The 'Safe Space' Protocol",
@@ -156,7 +67,8 @@ export default function Resources() {
       icon: FlaskConical,
       description: "A 2-minute meeting opening that invites dissenting opinions safely. Watch psychological safety increase in real-time.",
       outcome: "More honest conversations in your next 5 meetings",
-      locked: true,
+      locked: false,
+      link: "/journal",
       usersHelped: 312
     },
     {
@@ -168,7 +80,8 @@ export default function Resources() {
       icon: FlaskConical,
       description: "Stop giving feedback and start asking questions only. A powerful reset that transforms how your team communicates.",
       outcome: "Break the feedback loop that's not working",
-      locked: true,
+      locked: false,
+      link: "/journal",
       usersHelped: 203
     },
     {
@@ -180,7 +93,8 @@ export default function Resources() {
       icon: Target,
       description: "Track every decision for a week: who made it, how, and what happened. Reveals the real decision culture.",
       outcome: "Concrete data on how decisions actually get made",
-      locked: true,
+      locked: false,
+      link: "/journal",
       usersHelped: 178
     },
     {
@@ -192,8 +106,101 @@ export default function Resources() {
       icon: Eye,
       description: "Compare stated values to observed behaviors. Document the gaps. Build the case for change.",
       outcome: "Evidence-based insights for leadership conversations",
-      locked: true,
+      locked: false,
+      link: "/journal",
       usersHelped: 234
+    }
+  ];
+
+  // PREMIUM: Templates - structured tools and frameworks
+  const premiumTemplates: ToolkitItem[] = [
+    {
+      id: "playbook-template",
+      title: "Playbook Design Template",
+      type: "Template",
+      duration: "PDF Download",
+      category: "Template",
+      icon: Layers,
+      description: "The official template for designing Process, Structure, and Technology plays. Used by culture consultants worldwide.",
+      outcome: "Create your first culture play in under 30 minutes",
+      locked: true,
+      usersHelped: 421
+    },
+    {
+      id: "meeting-guide",
+      title: "The 'Meeting After the Meeting' Guide",
+      type: "Guide",
+      duration: "5 min read",
+      category: "Template",
+      icon: Eye,
+      description: "How to identify when psychological safety is missing from formal spaces. Includes intervention scripts.",
+      outcome: "Spot hidden culture signals you've been missing",
+      locked: true,
+      usersHelped: 287
+    },
+    {
+      id: "wats-cheatsheet",
+      title: "WATS Framework Deep Dive",
+      type: "Reference",
+      duration: "10 pages",
+      category: "Template",
+      icon: FileText,
+      description: "Complete guide to Words, Actions, Thoughts, and Stuff with 50+ example observations and analysis techniques.",
+      outcome: "Master the observation framework professionals use",
+      locked: true,
+      usersHelped: 356
+    },
+    {
+      id: "culture-playbook",
+      title: "Culture Change Playbook",
+      type: "Workbook",
+      duration: "30 pages",
+      category: "Template",
+      icon: BookOpen,
+      description: "Jamie Notter's complete workbook for planning and executing culture change initiatives. Step-by-step guidance.",
+      outcome: "A complete roadmap for your culture transformation",
+      locked: true,
+      usersHelped: 189
+    }
+  ];
+
+  // PREMIUM: Diagnostics - assessments that reveal insights
+  const premiumDiagnostics: ToolkitItem[] = [
+    {
+      id: "maturity-assessment",
+      title: "Culture Maturity Assessment",
+      type: "Diagnostic",
+      duration: "10 min",
+      category: "Diagnostic",
+      icon: BookOpen,
+      description: "Determine where your organization sits on the 6-level maturity scale. Get personalized recommendations for your next move.",
+      outcome: "Know exactly where to focus your culture change efforts",
+      locked: true,
+      usersHelped: 247
+    },
+    {
+      id: "hidden-patterns",
+      title: "Hidden Patterns Diagnostic",
+      type: "Diagnostic",
+      duration: "15 min",
+      category: "Diagnostic",
+      icon: BrainCircuit,
+      description: "Uncover the 12 common culture patterns that silently undermine organizations. Which ones are affecting yours?",
+      outcome: "Identify the invisible forces blocking change",
+      locked: true,
+      usersHelped: 189
+    },
+    {
+      id: "network-analysis",
+      title: "Organizational Network Analysis",
+      type: "Diagnostic",
+      duration: "Template + Guide",
+      category: "Diagnostic",
+      icon: Users,
+      description: "Map who actually influences decisions versus the org chart. Find the hidden power centers.",
+      outcome: "Know who to align with for maximum impact",
+      locked: true,
+      usersHelped: 156
     }
   ];
 
@@ -310,20 +317,27 @@ export default function Resources() {
       </div>
 
       <Tabs defaultValue="all" className="w-full">
-        <TabsList className="grid w-full grid-cols-4 rounded-none border-2 border-primary bg-transparent h-auto p-0 mb-8">
+        <TabsList className="grid w-full grid-cols-5 rounded-none border-2 border-primary bg-transparent h-auto p-0 mb-8">
           <TabsTrigger 
             value="all" 
             className="rounded-none font-mono text-xs py-3 data-[state=active]:bg-primary data-[state=active]:text-secondary"
             data-testid="tab-all"
           >
-            All Tools
+            All
           </TabsTrigger>
           <TabsTrigger 
-            value="free" 
+            value="experiments" 
             className="rounded-none font-mono text-xs py-3 data-[state=active]:bg-primary data-[state=active]:text-secondary"
-            data-testid="tab-free"
+            data-testid="tab-experiments"
           >
-            Free
+            Experiments
+          </TabsTrigger>
+          <TabsTrigger 
+            value="templates" 
+            className="rounded-none font-mono text-xs py-3 data-[state=active]:bg-primary data-[state=active]:text-secondary"
+            data-testid="tab-templates"
+          >
+            Templates
           </TabsTrigger>
           <TabsTrigger 
             value="diagnostics" 
@@ -333,28 +347,54 @@ export default function Resources() {
             Diagnostics
           </TabsTrigger>
           <TabsTrigger 
-            value="experiments" 
+            value="free" 
             className="rounded-none font-mono text-xs py-3 data-[state=active]:bg-primary data-[state=active]:text-secondary"
-            data-testid="tab-experiments"
+            data-testid="tab-free"
           >
-            Experiments
+            Free Only
           </TabsTrigger>
         </TabsList>
 
         <TabsContent value="all" className="space-y-10">
-          {/* Free Tools Section */}
+          {/* Free Experiments Section */}
           <section>
             <div className="flex items-center gap-3 mb-4">
               <div className="bg-emerald-100 p-2 rounded-sm">
-                <Zap className="h-5 w-5 text-emerald-600" />
+                <FlaskConical className="h-5 w-5 text-emerald-600" />
               </div>
               <div>
-                <h2 className="font-mono text-xl font-bold text-primary">Quick Start Tools</h2>
-                <p className="text-xs text-muted-foreground">Build your foundation with these free resources</p>
+                <h2 className="font-mono text-xl font-bold text-primary">Experiments</h2>
+                <p className="text-xs text-muted-foreground">Try these proven culture shifts - no subscription required</p>
               </div>
+              <Badge className="bg-emerald-100 text-emerald-800 font-mono rounded-none ml-auto">
+                Free
+              </Badge>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              {freeTools.map(item => renderToolkitCard(item))}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {freeExperiments.map(item => renderToolkitCard(item))}
+            </div>
+          </section>
+
+          {/* Premium Templates Section */}
+          <section>
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-3">
+                <div className="bg-amber-100 p-2 rounded-sm">
+                  <Layers className="h-5 w-5 text-amber-600" />
+                </div>
+                <div>
+                  <h2 className="font-mono text-xl font-bold text-primary">Templates & Guides</h2>
+                  <p className="text-xs text-muted-foreground">Professional frameworks and structured tools</p>
+                </div>
+              </div>
+              {!hasSubscription && (
+                <Badge className="bg-amber-100 text-amber-800 font-mono rounded-none">
+                  <Crown className="h-3 w-3 mr-1" /> Premium
+                </Badge>
+              )}
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {premiumTemplates.map(item => renderToolkitCard(item))}
             </div>
           </section>
 
@@ -362,12 +402,12 @@ export default function Resources() {
           <section>
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
-                <div className="bg-amber-100 p-2 rounded-sm">
-                  <BrainCircuit className="h-5 w-5 text-amber-600" />
+                <div className="bg-purple-100 p-2 rounded-sm">
+                  <BrainCircuit className="h-5 w-5 text-purple-600" />
                 </div>
                 <div>
                   <h2 className="font-mono text-xl font-bold text-primary">Diagnostics</h2>
-                  <p className="text-xs text-muted-foreground">Understand where you are before deciding where to go</p>
+                  <p className="text-xs text-muted-foreground">Assessments that reveal where to focus</p>
                 </div>
               </div>
               {!hasSubscription && (
@@ -380,34 +420,11 @@ export default function Resources() {
               {premiumDiagnostics.map(item => renderToolkitCard(item))}
             </div>
           </section>
-
-          {/* Premium Experiments Section */}
-          <section>
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-3">
-                <div className="bg-purple-100 p-2 rounded-sm">
-                  <FlaskConical className="h-5 w-5 text-purple-600" />
-                </div>
-                <div>
-                  <h2 className="font-mono text-xl font-bold text-primary">Experiments</h2>
-                  <p className="text-xs text-muted-foreground">Proven protocols to test and shift culture</p>
-                </div>
-              </div>
-              {!hasSubscription && (
-                <Badge className="bg-amber-100 text-amber-800 font-mono rounded-none">
-                  <Crown className="h-3 w-3 mr-1" /> Premium
-                </Badge>
-              )}
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {premiumExperiments.map(item => renderToolkitCard(item))}
-            </div>
-          </section>
         </TabsContent>
 
         <TabsContent value="free">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            {freeTools.map(item => renderToolkitCard(item))}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {freeExperiments.map(item => renderToolkitCard(item))}
           </div>
         </TabsContent>
 
@@ -417,9 +434,15 @@ export default function Resources() {
           </div>
         </TabsContent>
 
+        <TabsContent value="templates">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {premiumTemplates.map(item => renderToolkitCard(item))}
+          </div>
+        </TabsContent>
+
         <TabsContent value="experiments">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {premiumExperiments.map(item => renderToolkitCard(item))}
+            {freeExperiments.map(item => renderToolkitCard(item))}
           </div>
         </TabsContent>
       </Tabs>
