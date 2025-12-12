@@ -1,14 +1,16 @@
 import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
-import { LayoutDashboard, Terminal, Crosshair, FileCode, LogOut, BrainCircuit, Zap, Briefcase, BookOpen, Settings, Library, Bookmark } from "lucide-react";
+import { LayoutDashboard, Terminal, Crosshair, FileCode, LogOut, LogIn, BrainCircuit, Zap, Briefcase, BookOpen, Settings, Library, Bookmark, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePersona } from "@/hooks/use-persona";
 import { useWalkthrough, WalkthroughOverlay, WalkthroughTrigger } from "@/components/walkthrough";
 import { useEffect } from "react";
+import { useAuth } from "@/hooks/useAuth";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const [location, setLocation] = useLocation();
   const { persona, setPersona, resetPersona } = usePersona();
+  const { user, isAuthenticated } = useAuth();
   const walkthrough = useWalkthrough(() => {
     setLocation("/journal");
   });
@@ -160,6 +162,25 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         </nav>
 
         <div className="p-4 border-t border-dashed">
+          {isAuthenticated ? (
+            <div className="mb-4 p-3 bg-muted/50 border border-border">
+              <div className="flex items-center gap-2 mb-2">
+                <User className="h-4 w-4 text-primary" />
+                <span className="text-sm font-medium truncate">{(user as any)?.username || 'User'}</span>
+              </div>
+              <a href="/api/logout">
+                <Button variant="outline" size="sm" className="w-full text-xs font-mono" data-testid="button-logout">
+                  <LogOut className="h-3 w-3 mr-2" /> Log Out
+                </Button>
+              </a>
+            </div>
+          ) : (
+            <a href="/api/login" className="block mb-4">
+              <Button className="w-full font-mono" data-testid="button-login">
+                <LogIn className="h-4 w-4 mr-2" /> Log In with Replit
+              </Button>
+            </a>
+          )}
           <div className="mb-4">
             <WalkthroughTrigger onClick={walkthrough.startWalkthrough} />
           </div>
@@ -216,32 +237,20 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             Culture <span className="text-emerald-600">Field Guide</span>
         </h1>
         
-        {/* Mobile Dev Controls */}
-        <div className="flex gap-1">
-            <Button 
-                variant="outline" 
-                size="sm" 
-                onClick={() => setPersona('Hacker')} 
-                className={cn("text-[10px] h-7 px-2 font-mono", persona === 'Hacker' && "bg-primary text-secondary border-primary")}
-            >
-                H
-            </Button>
-            <Button 
-                variant="outline" 
-                size="sm" 
-                onClick={() => setPersona('Catalyst')} 
-                className={cn("text-[10px] h-7 px-2 font-mono", persona === 'Catalyst' && "bg-primary text-orange-500 border-primary")}
-            >
-                C
-            </Button>
-            <Button 
-                variant="outline" 
-                size="sm" 
-                onClick={() => setPersona('Agent')} 
-                className={cn("text-[10px] h-7 px-2 font-mono", persona === 'Agent' && "bg-primary text-blue-500 border-primary")}
-            >
-                A
-            </Button>
+        <div className="flex items-center gap-2">
+          {isAuthenticated ? (
+            <a href="/api/logout">
+              <Button variant="ghost" size="sm" className="text-xs font-mono">
+                <LogOut className="h-4 w-4" />
+              </Button>
+            </a>
+          ) : (
+            <a href="/api/login">
+              <Button size="sm" className="text-xs font-mono">
+                <LogIn className="h-4 w-4 mr-1" /> Login
+              </Button>
+            </a>
+          )}
         </div>
       </div>
 
