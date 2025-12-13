@@ -473,29 +473,44 @@ export default function DeepDive() {
 
 const CULTURE_PATTERNS = [
   {
-    name: "Incomplete Innovation",
-    description: "Organizations with this pattern value the concepts of innovation more than the practices. They embrace creativity and future-focus, but resist experimentation, beta testing, and sharing unfinished work for feedback.",
-    symptom: "Lots of brainstorming sessions, zero shipping."
-  },
-  {
     name: "Heavy Agility",
-    description: "This pattern appears when organizations claim to value speed and adaptability but maintain bureaucratic processes that slow everything down. They talk about being nimble while requiring 6 approvals for small decisions.",
-    symptom: "CEO talks 'move fast' but expense reports need 4 signatures."
+    description: "Valuing forward action more than effective action. Organizations make great efforts to maintain speed, yet don't fix things that are broken or stop activities that no longer add value.",
+    symptom: "Trying to push decisions down, but senior level won't get out of the way."
   },
   {
     name: "Awkward Collaboration",
-    description: "Teams value collaboration in theory but lack the structures, tools, or trust to make it work. Cross-functional work feels forced, silos persist, and 'collaboration' means more meetings rather than better outcomes.",
-    symptom: "Cross-functional teams that never actually talk."
+    description: "Valuing collaborative individuals more than collaborative groups. People help each other person-to-person, but departments and hierarchy levels don't collaborate effectively.",
+    symptom: "Cross-functional involvement happens too late."
   },
   {
-    name: "The Meeting After the Meeting",
-    description: "When the real decisions and honest conversations happen after the official meeting ends, it reveals a culture where psychological safety is lacking and hierarchy overrides honest dialogue.",
-    symptom: "The 'real' meeting was never in the conference room."
+    name: "Intangible Growth",
+    description: "Valuing aspirational growth more than developmental growth. Organizations support people's passions but focus less on the health, welfare, and development of unique employees.",
+    symptom: "Aspirational ideals thwarted when employees can't succeed personally."
   },
   {
-    name: "Values-Behavior Gap",
-    description: "The disconnect between stated core values and actual daily behaviors. Organizations post values on walls but don't hold people accountable to them—especially leaders and high performers.",
-    symptom: "Cynical eye-rolls whenever values are mentioned."
+    name: "Micro Inclusion",
+    description: "Valuing personal inclusion more than structural inclusion. People feel comfortable and authentic around each other, but most are excluded from planning or strategic thinking.",
+    symptom: "Positive personal sentiment but failing to leverage diversity."
+  },
+  {
+    name: "Incomplete Innovation",
+    description: "Valuing innovation concepts more than innovation practices. Organizations ask people to be creative and future-focused, but hold back on taking real risks or running experiments.",
+    symptom: "Lots of brainstorming, zero shipping."
+  },
+  {
+    name: "Shallow Solutions",
+    description: "Valuing solving problems more than meeting needs. Organizations solve customer problems but fall short of designing solutions based on deeper needs of employees and customers.",
+    symptom: "Same problem solved repeatedly until deeper issues handled."
+  },
+  {
+    name: "Incrementally Digital",
+    description: "Valuing digital mindsets more than digital tools. Organizations emphasize quick access and user experience but hold back on technology investment that would unlock true digital transformation.",
+    symptom: "Employees see potential but lack tools to achieve it."
+  },
+  {
+    name: "Lagging Transparency",
+    description: "Valuing reactive transparency more than proactive transparency. If asked, people share information, but there are no systems to get information to people before they need to ask.",
+    symptom: "Decisions made based on incomplete or inaccurate information."
   }
 ];
 
@@ -551,7 +566,7 @@ function DailyPatternCard({
                   )}
                   {hasSubscription && (
                     <Badge variant="outline" className="text-[9px] rounded-none shrink-0">
-                      {index + 1}/5
+                      {index + 1}/8
                     </Badge>
                   )}
                 </div>
