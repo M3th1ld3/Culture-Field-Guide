@@ -474,63 +474,28 @@ export default function DeepDive() {
 const CULTURE_PATTERNS = [
   {
     name: "Incomplete Innovation",
-    description: "Committed to the concept of innovation (creativity, future focus) but lacking commitment to the practices (beta testing, failure tolerance).",
-    symptom: "Lots of brainstorming, zero shipping."
+    description: "Organizations with this pattern value the concepts of innovation more than the practices. They embrace creativity and future-focus, but resist experimentation, beta testing, and sharing unfinished work for feedback.",
+    symptom: "Lots of brainstorming sessions, zero shipping."
   },
   {
-    name: "Collaboration Theater",
-    description: "Teamwork is celebrated in words, but individual heroics are rewarded. Cross-functional projects exist only on paper.",
-    symptom: "Endless meetings about collaboration that produce nothing."
+    name: "Heavy Agility",
+    description: "This pattern appears when organizations claim to value speed and adaptability but maintain bureaucratic processes that slow everything down. They talk about being nimble while requiring 6 approvals for small decisions.",
+    symptom: "CEO talks 'move fast' but expense reports need 4 signatures."
   },
   {
-    name: "False Transparency",
-    description: "Leadership claims open-door policies while information flows only downward. Questions are tolerated but never answered honestly.",
-    symptom: "People learn important news from the grapevine first."
+    name: "Awkward Collaboration",
+    description: "Teams value collaboration in theory but lack the structures, tools, or trust to make it work. Cross-functional work feels forced, silos persist, and 'collaboration' means more meetings rather than better outcomes.",
+    symptom: "Cross-functional teams that never actually talk."
   },
   {
-    name: "Performative Urgency",
-    description: "Everything is marked urgent, but nothing actually ships faster. The culture confuses busyness with productivity.",
-    symptom: "Fire drills every week, but the same problems persist for years."
+    name: "The Meeting After the Meeting",
+    description: "When the real decisions and honest conversations happen after the official meeting ends, it reveals a culture where psychological safety is lacking and hierarchy overrides honest dialogue.",
+    symptom: "The 'real' meeting was never in the conference room."
   },
   {
-    name: "Hierarchy Worship",
-    description: "Decisions require approval from layers above, even when front-line employees have better information.",
-    symptom: "Smart people waiting weeks for permission to do obvious things."
-  },
-  {
-    name: "Risk Aversion Masquerading as Quality",
-    description: "Excessive review processes branded as 'quality assurance' that actually protect decision-makers from accountability.",
-    symptom: "Perfect proposals that never get approved."
-  },
-  {
-    name: "Values-Reality Gap",
-    description: "Core values are prominently displayed but regularly violated by leadership behavior without consequence.",
+    name: "Values-Behavior Gap",
+    description: "The disconnect between stated core values and actual daily behaviors. Organizations post values on walls but don't hold people accountable to them—especially leaders and high performers.",
     symptom: "Cynical eye-rolls whenever values are mentioned."
-  },
-  {
-    name: "Meeting Culture",
-    description: "Work happens in meetings rather than between them. Calendar density is a status symbol.",
-    symptom: "No time blocks available for actual work."
-  },
-  {
-    name: "Feedback Void",
-    description: "Annual reviews exist but real-time feedback is rare. People discover problems only during formal evaluations.",
-    symptom: "Surprise negative reviews despite months of silence."
-  },
-  {
-    name: "Silo Mentality",
-    description: "Departments optimize for their own metrics at the expense of organizational outcomes. Information is hoarded.",
-    symptom: "Duplicate projects discovered after months of parallel work."
-  },
-  {
-    name: "Change Fatigue",
-    description: "So many initiatives have failed that employees automatically assume new ones will too. Passive resistance is the norm.",
-    symptom: "Enthusiastic launches followed by quiet abandonment."
-  },
-  {
-    name: "Expertise Deference",
-    description: "Tenure or credentials matter more than ideas. Junior employees with fresh perspectives are routinely dismissed.",
-    symptom: "Good ideas dying because the wrong person suggested them."
   }
 ];
 
@@ -586,7 +551,7 @@ function DailyPatternCard({
                   )}
                   {hasSubscription && (
                     <Badge variant="outline" className="text-[9px] rounded-none shrink-0">
-                      {index + 1}/12
+                      {index + 1}/5
                     </Badge>
                   )}
                 </div>
