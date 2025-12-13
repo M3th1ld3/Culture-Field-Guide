@@ -112,7 +112,7 @@ export default function DeepDive() {
             </p>
             <div className="grid md:grid-cols-3 gap-4">
               {suggestions.map((item) => (
-                <Link key={item.id} href="/library">
+                <Link key={item.id} href={`/library?item=${item.id}`}>
                   <Card className="border border-primary/30 hover:border-primary transition-all cursor-pointer bg-white h-full">
                     <CardContent className="p-4">
                       <div className="flex items-start gap-2 mb-2">

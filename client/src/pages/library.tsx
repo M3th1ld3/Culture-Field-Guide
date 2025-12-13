@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Search, Eye, Lightbulb, Brain, HelpCircle, Zap, Loader2, Bookmark, BookmarkCheck, ArrowRight, BookOpen, Flame, Share2, Copy, Twitter, Linkedin, Mail } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Link } from "wouter";
+import { Link, useSearch } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 
 type ContentCategory = "pattern_spotting" | "experimentation_prompt" | "mindset_shift" | "reflection_question" | "micro_strategy";
@@ -44,6 +44,26 @@ export default function Library() {
   const [savedIds, setSavedIds] = useState<Set<number>>(new Set());
   const queryClient = useQueryClient();
   const { toast } = useToast();
+  const searchParams = useSearch();
+
+  // Check for item ID in URL and auto-expand
+  useEffect(() => {
+    const params = new URLSearchParams(searchParams);
+    const itemId = params.get('item');
+    if (itemId) {
+      const id = parseInt(itemId);
+      if (!isNaN(id)) {
+        setExpandedId(id);
+        // Scroll to the item after a short delay
+        setTimeout(() => {
+          const element = document.getElementById(`content-item-${id}`);
+          if (element) {
+            element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        }, 300);
+      }
+    }
+  }, [searchParams]);
 
   // Fetch saved content IDs
   const { data: savedData } = useQuery({
@@ -265,7 +285,7 @@ function ContentCard({ item, expanded, onToggle, isSaved, onToggleSave }: {
   const Icon = config.icon;
 
   const shareText = `${item.title}: ${item.content.slice(0, 100)}...`;
-  const shareUrl = typeof window !== 'undefined' ? `${window.location.origin}/library?highlight=${item.id}` : '';
+  const shareUrl = typeof window !== 'undefined' ? `${window.location.origin}/library?item=${item.id}` : '';
 
   const copyToClipboard = () => {
     navigator.clipboard.writeText(`${item.title}\n\n${item.content}\n\n${shareUrl}`);
@@ -286,6 +306,7 @@ function ContentCard({ item, expanded, onToggle, isSaved, onToggleSave }: {
 
   return (
     <Card 
+      id={`content-item-${item.id}`}
       className={`border-l-4 rounded-none shadow-sm transition-all cursor-pointer hover:shadow-md ${expanded ? 'border-l-primary' : 'border-l-primary/30'}`}
       onClick={onToggle}
       data-testid={`content-card-${item.id}`}
