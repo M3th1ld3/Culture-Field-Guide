@@ -9,7 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { format } from "date-fns";
-import { Calendar as CalendarIcon, Save, BrainCircuit, Users, Clock, CircleDot, PenLine, Sparkles, X, Plus, ChevronRight } from "lucide-react";
+import { Calendar as CalendarIcon, Save, BrainCircuit, Users, Clock, CircleDot, PenLine, Sparkles, X, Plus, ChevronRight, Lightbulb } from "lucide-react";
 import { useState, useEffect } from "react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
@@ -19,7 +19,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { Input } from "@/components/ui/input";
 
 type ImpactLevel = 'red' | 'yellow' | 'green' | null;
-type EntryType = 'prompted' | 'open';
+type EntryType = 'prompted' | 'open' | 'suggested';
 
 const impactConfig = {
   red: { label: "Low Impact", description: "Minimal change observed", color: "bg-slate-400", textColor: "text-slate-600", score: 1 },
@@ -63,6 +63,7 @@ export default function Journal() {
   const [effortMinutes, setEffortMinutes] = useState<string>("");
   const [showImpactStep, setShowImpactStep] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [suggestedExperiment, setSuggestedExperiment] = useState<{title: string; content: string} | null>(null);
   const { toast } = useToast();
   const [, setLocation] = useLocation();
   const queryClient = useQueryClient();
@@ -102,14 +103,21 @@ export default function Journal() {
       localStorage.removeItem('fieldnotes_prefill');
       try {
         const prefill = JSON.parse(prefillRaw);
-        if (prefill.title && prefill.content) {
-          setObservation(`Strategy: ${prefill.title}\n\n${prefill.content}`);
+        if (prefill.title && prefill.content && prefill.source === 'deep-dive') {
+          // Set as suggested experiment - shows at top like a prompt, fields stay blank
+          setSuggestedExperiment({ title: prefill.title, content: prefill.content });
+          setEntryType('suggested');
+          toast({
+            title: "Suggested Experiment",
+            description: "Try this strategy and record your observations below.",
+          });
+        } else if (prefill.title && prefill.content) {
+          // Toolkit prefill - goes into observation field
+          setObservation(`${prefill.title}\n\n${prefill.content}`);
           setEntryType('open');
           toast({
             title: "Ready to log!",
-            description: prefill.source === 'deep-dive' 
-              ? "We've pre-filled your entry with a suggested strategy."
-              : "We've pre-filled your entry from the Toolkit.",
+            description: "We've pre-filled your entry from the Toolkit.",
           });
         }
       } catch (e) {
@@ -322,9 +330,28 @@ export default function Journal() {
           </div>
         )}
 
-        {/* Entry Type Tabs */}
-        <Tabs value={entryType} onValueChange={(v) => setEntryType(v as EntryType)} className="mb-6">
-          <TabsList className="grid w-full grid-cols-2 rounded-none h-auto p-0 bg-transparent gap-2">
+        {/* Entry Type Tabs - show 3 tabs if suggested experiment, otherwise 2 */}
+        <Tabs value={entryType} onValueChange={(v) => {
+          setEntryType(v as EntryType);
+          // Clear suggested experiment if switching away from it
+          if (v !== 'suggested') {
+            setSuggestedExperiment(null);
+          }
+        }} className="mb-6">
+          <TabsList className={cn(
+            "grid w-full rounded-none h-auto p-0 bg-transparent gap-2",
+            suggestedExperiment ? "grid-cols-3" : "grid-cols-2"
+          )}>
+            {suggestedExperiment && (
+              <TabsTrigger 
+                value="suggested" 
+                className="rounded-none border-2 border-secondary bg-secondary/20 data-[state=active]:bg-secondary data-[state=active]:text-primary py-3"
+                data-testid="tab-suggested"
+              >
+                <Lightbulb className="h-4 w-4 mr-2" />
+                Suggested
+              </TabsTrigger>
+            )}
             <TabsTrigger 
               value="prompted" 
               className="rounded-none border-2 border-primary data-[state=active]:bg-primary data-[state=active]:text-secondary py-3"
