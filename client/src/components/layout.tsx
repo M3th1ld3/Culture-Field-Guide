@@ -4,11 +4,19 @@ import { LayoutDashboard, Terminal, Crosshair, FileCode, LogOut, LogIn, BrainCir
 import { Button } from "@/components/ui/button";
 import { usePersona } from "@/hooks/use-persona";
 import { useWalkthrough, WalkthroughOverlay, WalkthroughTrigger } from "@/components/walkthrough";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { SignInButton, SignOutButton, UserButton } from "@clerk/clerk-react";
 import { useQuery } from "@tanstack/react-query";
 import { redirectToCheckout, PRICE_IDS } from "@/lib/stripe";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const [location, setLocation] = useLocation();
@@ -28,6 +36,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const hasSubscription = (subscriptionData as any)?.subscription?.status === 'active' || 
                           (subscriptionData as any)?.subscription?.status === 'trialing';
   const trialInfo = (subscriptionData as any)?.trialInfo;
+  
+  const [showTrialDialog, setShowTrialDialog] = useState(false);
 
   useEffect(() => {
     if (walkthrough.shouldShowWalkthrough() && !isQuizPage && persona) {
@@ -37,6 +47,19 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       return () => clearTimeout(timer);
     }
   }, [persona, isQuizPage]);
+  
+  useEffect(() => {
+    if (isAuthenticated && !hasSubscription && subscriptionData !== undefined) {
+      const hasSeenTrialDialog = sessionStorage.getItem('trialDialogShown');
+      if (!hasSeenTrialDialog) {
+        const timer = setTimeout(() => {
+          setShowTrialDialog(true);
+          sessionStorage.setItem('trialDialogShown', 'true');
+        }, 500);
+        return () => clearTimeout(timer);
+      }
+    }
+  }, [isAuthenticated, hasSubscription, subscriptionData]);
 
   // Dynamic content based on persona
   const appConfig = {
@@ -270,56 +293,49 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         </div>
       </div>
 
+      {/* Trial Dialog Popup */}
+      <Dialog open={showTrialDialog} onOpenChange={setShowTrialDialog}>
+        <DialogContent className="sm:max-w-md border-2 border-primary rounded-none shadow-[4px_4px_0px_0px_rgba(0,0,0,0.8)]">
+          <DialogHeader>
+            <DialogTitle className="font-mono text-xl text-primary flex items-center gap-2">
+              <Sparkles className="h-5 w-5" />
+              Welcome to Culture Field Guide
+            </DialogTitle>
+            <DialogDescription className="text-sm pt-2">
+              Start your <span className="font-bold text-primary">14-day free trial</span> to unlock all features — experiments, templates, diagnostics, and more.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="bg-emerald-50 border border-emerald-200 p-3 my-2">
+            <ul className="text-sm text-emerald-800 space-y-1">
+              <li className="flex items-center gap-2"><Clock className="h-4 w-4" /> Full access for 14 days</li>
+              <li className="flex items-center gap-2"><Sparkles className="h-4 w-4" /> Cancel anytime, no commitment</li>
+            </ul>
+          </div>
+          <DialogFooter className="flex-col sm:flex-row gap-2">
+            <Button 
+              variant="outline" 
+              onClick={() => setShowTrialDialog(false)}
+              className="rounded-none font-mono"
+            >
+              Maybe Later
+            </Button>
+            <Button 
+              onClick={() => {
+                setShowTrialDialog(false);
+                redirectToCheckout(PRICE_IDS.monthly);
+              }}
+              className="bg-primary text-secondary hover:bg-primary/90 font-mono font-bold rounded-none"
+              data-testid="button-start-trial-dialog"
+            >
+              Start Free Trial
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       {/* Main Content */}
       <main className="flex-1 md:ml-64 p-6 md:p-12 pt-20 md:pt-12 overflow-y-auto bg-slate-50 flex flex-col min-h-screen">
         <div className="max-w-5xl mx-auto animate-in fade-in slide-in-from-bottom-4 duration-500 flex-1">
-          {/* Trial Status Banner */}
-          {isAuthenticated && trialInfo?.isTrialing && (
-            <div className="mb-6 bg-gradient-to-r from-primary to-primary/80 text-secondary p-4 flex items-center justify-between rounded-none border-2 border-primary shadow-[4px_4px_0px_0px_rgba(0,0,0,0.2)]">
-              <div className="flex items-center gap-3">
-                <Clock className="h-5 w-5" />
-                <div>
-                  <span className="font-mono font-bold">
-                    {trialInfo.daysRemaining} days left in your free trial
-                  </span>
-                  <span className="hidden md:inline ml-2 text-sm opacity-80">
-                    — Full access to all features
-                  </span>
-                </div>
-              </div>
-              <Button 
-                size="sm"
-                className="bg-secondary text-primary hover:bg-white font-mono font-bold rounded-none shrink-0"
-                onClick={() => redirectToCheckout(PRICE_IDS.monthly)}
-                data-testid="button-upgrade-trial"
-              >
-                Upgrade Now
-              </Button>
-            </div>
-          )}
-
-          {/* Non-subscriber CTA Banner */}
-          {isAuthenticated && !hasSubscription && !trialInfo && (
-            <div className="mb-6 bg-primary/5 border-2 border-primary p-4 flex flex-col md:flex-row items-center justify-between gap-4 rounded-none">
-              <div className="flex items-center gap-3">
-                <Sparkles className="h-5 w-5 text-primary" />
-                <div>
-                  <span className="font-mono font-bold text-primary">Start your 14-day free trial</span>
-                  <span className="hidden md:inline ml-2 text-sm text-muted-foreground">
-                    — Unlock all features, cancel anytime
-                  </span>
-                </div>
-              </div>
-              <Button 
-                className="bg-primary text-secondary hover:bg-primary/90 font-mono font-bold rounded-none shrink-0"
-                onClick={() => redirectToCheckout(PRICE_IDS.monthly)}
-                data-testid="button-start-trial"
-              >
-                Start Free Trial
-              </Button>
-            </div>
-          )}
-
           {children}
         </div>
         

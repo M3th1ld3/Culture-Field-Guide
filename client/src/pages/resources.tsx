@@ -281,26 +281,6 @@ export default function Resources() {
         </p>
       </div>
 
-      {!hasSubscription && (
-        <div className="mb-8 bg-primary/5 border-2 border-primary p-6">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-            <div>
-              <h2 className="font-mono font-bold text-lg text-primary mb-1">Try Everything Free for 14 Days</h2>
-              <p className="text-sm text-muted-foreground">Full access to all tools, templates, and diagnostics. Cancel anytime.</p>
-            </div>
-            <Button 
-              onClick={handleStartTrial}
-              disabled={isLoading}
-              className="bg-primary text-secondary hover:bg-primary/90 font-mono font-bold rounded-none shrink-0"
-              data-testid="button-start-trial-banner"
-            >
-              {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
-              Start Free Trial
-            </Button>
-          </div>
-        </div>
-      )}
-
       <Tabs defaultValue="all" className="w-full">
         <TabsList className="grid w-full grid-cols-4 rounded-none border-2 border-primary bg-transparent h-auto p-0 mb-8">
           <TabsTrigger 
