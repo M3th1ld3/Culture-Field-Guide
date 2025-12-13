@@ -603,7 +603,7 @@ function DailyPatternCard({
                   </>
                 ) : (
                   <p className="text-xs text-muted-foreground/50 italic">
-                    Subscribe to see all
+                    Subscribe to see details of all
                   </p>
                 )}
               </CardContent>
