@@ -9,7 +9,7 @@ A daily journal and toolkit app for employees who want to change their workplace
 
 ## Current State
 - Full-stack React + Express app with PostgreSQL database
-- Replit Auth integration for user accounts
+- Clerk authentication for user accounts (supports social login - Google, GitHub, etc.)
 - Persona-based UI customization (Hacker, Catalyst, Agent archetypes)
 - Core pages: Dashboard, Field Notes (journal), Deep Dive (frameworks), Tracker, Resources
 
@@ -22,9 +22,10 @@ A daily journal and toolkit app for employees who want to change their workplace
 
 ## Architecture
 - **Frontend:** React + Vite, TailwindCSS, shadcn/ui components, Wouter routing
-- **Backend:** Express.js with Replit Auth (OpenID Connect)
+- **Backend:** Express.js with Clerk authentication (@clerk/express)
 - **Database:** PostgreSQL with Drizzle ORM
 - **Key Tables:** users, sessions, journal_entries, experiments
+- **Auth:** Clerk (@clerk/clerk-react on frontend, @clerk/express on backend)
 
 ## User Preferences
 - "Corporate Brutalist" aesthetic with softer, approachable language
@@ -62,3 +63,8 @@ A daily journal and toolkit app for employees who want to change their workplace
   - API endpoints: POST /api/toolkit/:slug/track, GET /api/toolkit/usage
   - Frontend tracks clicks on "Access" and "Log to Field Notes" buttons
   - Data collecting in background; popularity badges can be added later
+- December 2024: Migrated from Replit Auth to Clerk authentication
+  - Supports social login (Google, GitHub, etc.) via Clerk
+  - Frontend uses ClerkProvider, SignInButton, SignOutButton, UserButton
+  - Backend uses @clerk/express middleware for route protection
+  - Configure social providers in Clerk Dashboard
