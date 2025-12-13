@@ -239,53 +239,16 @@ export default function DeepDive() {
               <Target className="h-6 w-6 text-primary" />
               <h2 className="text-2xl font-bold font-mono text-primary">Hidden Culture Patterns</h2>
             </div>
+            <p className="mb-6 text-muted-foreground max-w-2xl">
+              These patterns reveal the hidden dysfunctions that hold organizations back. A new pattern is featured each day.
+            </p>
             
-            <div className="grid md:grid-cols-2 gap-6">
-              <Card className="border border-primary shadow-sm rounded-none">
-                <CardHeader>
-                  <CardTitle className="font-mono text-lg">Incomplete Innovation</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-sm text-muted-foreground mb-4">
-                    Committed to the <em>concept</em> of innovation (creativity, future focus) but lacking commitment to the <em>practices</em> (beta testing, failure tolerance).
-                  </p>
-                  <div className="bg-muted p-2 text-xs font-mono">
-                    <strong>Symptom:</strong> Lots of brainstorming, zero shipping.
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card className="border border-dashed border-primary/40 bg-muted/20 rounded-none flex flex-col items-center justify-center p-8 text-center">
-                <Lock className="h-8 w-8 text-muted-foreground mb-4" />
-                <h3 className="font-bold font-mono text-lg mb-2">Unlock All 12 Patterns</h3>
-                <p className="text-sm text-muted-foreground mb-6">
-                  Get the full <strong>Culture Change Toolkit</strong> including the "Hidden Patterns" report and diagnostic tool.
-                </p>
-                <div className="flex flex-col gap-3 w-full max-w-xs">
-                  <Button 
-                    className="w-full bg-primary text-secondary font-bold font-mono rounded-none uppercase shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-y-[1px]"
-                    onClick={() => handleCheckout('monthly')}
-                    disabled={isLoadingMonthly}
-                    data-testid="button-checkout-monthly"
-                  >
-                    {isLoadingMonthly ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                    Start 14-Day Trial - $19/mo
-                  </Button>
-                  
-                  <div className="text-center space-y-1">
-                     <p className="text-[10px] text-muted-foreground font-mono uppercase">Cancel anytime</p>
-                     <button 
-                        onClick={() => handleCheckout('annual')}
-                        disabled={isLoadingAnnual}
-                        className="text-[10px] text-primary/60 hover:text-primary font-mono uppercase underline decoration-dashed underline-offset-2"
-                        data-testid="button-checkout-annual"
-                     >
-                        {isLoadingAnnual ? "Processing..." : "Or pay annually ($199/yr) - Get 2 months free"}
-                     </button>
-                  </div>
-                </div>
-              </Card>
-            </div>
+            <DailyPatternCard 
+              hasSubscription={hasSubscription}
+              isLoadingMonthly={isLoadingMonthly}
+              isLoadingAnnual={isLoadingAnnual}
+              onCheckout={handleCheckout}
+            />
           </section>
 
           {/* Upsell / Coaching */}
@@ -321,5 +284,181 @@ export default function DeepDive() {
         </div>
       </div>
     </Layout>
+  );
+}
+
+const CULTURE_PATTERNS = [
+  {
+    name: "Incomplete Innovation",
+    description: "Committed to the concept of innovation (creativity, future focus) but lacking commitment to the practices (beta testing, failure tolerance).",
+    symptom: "Lots of brainstorming, zero shipping."
+  },
+  {
+    name: "Collaboration Theater",
+    description: "Teamwork is celebrated in words, but individual heroics are rewarded. Cross-functional projects exist only on paper.",
+    symptom: "Endless meetings about collaboration that produce nothing."
+  },
+  {
+    name: "False Transparency",
+    description: "Leadership claims open-door policies while information flows only downward. Questions are tolerated but never answered honestly.",
+    symptom: "People learn important news from the grapevine first."
+  },
+  {
+    name: "Performative Urgency",
+    description: "Everything is marked urgent, but nothing actually ships faster. The culture confuses busyness with productivity.",
+    symptom: "Fire drills every week, but the same problems persist for years."
+  },
+  {
+    name: "Hierarchy Worship",
+    description: "Decisions require approval from layers above, even when front-line employees have better information.",
+    symptom: "Smart people waiting weeks for permission to do obvious things."
+  },
+  {
+    name: "Risk Aversion Masquerading as Quality",
+    description: "Excessive review processes branded as 'quality assurance' that actually protect decision-makers from accountability.",
+    symptom: "Perfect proposals that never get approved."
+  },
+  {
+    name: "Values-Reality Gap",
+    description: "Core values are prominently displayed but regularly violated by leadership behavior without consequence.",
+    symptom: "Cynical eye-rolls whenever values are mentioned."
+  },
+  {
+    name: "Meeting Culture",
+    description: "Work happens in meetings rather than between them. Calendar density is a status symbol.",
+    symptom: "No time blocks available for actual work."
+  },
+  {
+    name: "Feedback Void",
+    description: "Annual reviews exist but real-time feedback is rare. People discover problems only during formal evaluations.",
+    symptom: "Surprise negative reviews despite months of silence."
+  },
+  {
+    name: "Silo Mentality",
+    description: "Departments optimize for their own metrics at the expense of organizational outcomes. Information is hoarded.",
+    symptom: "Duplicate projects discovered after months of parallel work."
+  },
+  {
+    name: "Change Fatigue",
+    description: "So many initiatives have failed that employees automatically assume new ones will too. Passive resistance is the norm.",
+    symptom: "Enthusiastic launches followed by quiet abandonment."
+  },
+  {
+    name: "Expertise Deference",
+    description: "Tenure or credentials matter more than ideas. Junior employees with fresh perspectives are routinely dismissed.",
+    symptom: "Good ideas dying because the wrong person suggested them."
+  }
+];
+
+function DailyPatternCard({ 
+  hasSubscription, 
+  isLoadingMonthly, 
+  isLoadingAnnual, 
+  onCheckout 
+}: { 
+  hasSubscription: boolean;
+  isLoadingMonthly: boolean;
+  isLoadingAnnual: boolean;
+  onCheckout: (plan: 'monthly' | 'annual') => void;
+}) {
+  const getDayOfYear = () => {
+    const now = new Date();
+    const start = new Date(now.getFullYear(), 0, 1);
+    const diff = now.getTime() - start.getTime();
+    const oneDay = 1000 * 60 * 60 * 24;
+    return Math.floor(diff / oneDay);
+  };
+  
+  const todayIndex = getDayOfYear() % CULTURE_PATTERNS.length;
+
+  return (
+    <div className="space-y-6">
+      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {CULTURE_PATTERNS.map((pattern, index) => {
+          const isUnlocked = hasSubscription || index === todayIndex;
+          const isTodaysFree = index === todayIndex && !hasSubscription;
+          
+          return (
+            <Card 
+              key={pattern.name}
+              className={`rounded-none transition-all ${
+                isUnlocked 
+                  ? 'border-2 border-primary shadow-sm' 
+                  : 'border border-dashed border-primary/30 bg-muted/10'
+              }`}
+            >
+              <CardHeader className="pb-2">
+                <div className="flex items-center justify-between gap-2">
+                  <CardTitle className={`font-mono text-sm leading-tight ${!isUnlocked ? 'text-muted-foreground' : ''}`}>
+                    {isUnlocked ? pattern.name : `Pattern ${index + 1}`}
+                  </CardTitle>
+                  {isTodaysFree && (
+                    <Badge className="bg-secondary text-primary text-[9px] rounded-none shrink-0">
+                      Today
+                    </Badge>
+                  )}
+                  {!isUnlocked && (
+                    <Lock className="h-4 w-4 text-muted-foreground shrink-0" />
+                  )}
+                  {hasSubscription && (
+                    <Badge variant="outline" className="text-[9px] rounded-none shrink-0">
+                      {index + 1}/12
+                    </Badge>
+                  )}
+                </div>
+              </CardHeader>
+              <CardContent>
+                {isUnlocked ? (
+                  <>
+                    <p className="text-xs text-muted-foreground mb-3 line-clamp-3">
+                      {pattern.description}
+                    </p>
+                    <div className="bg-muted p-2 text-[10px] font-mono">
+                      <strong>Symptom:</strong> {pattern.symptom}
+                    </div>
+                  </>
+                ) : (
+                  <p className="text-xs text-muted-foreground italic">
+                    Subscribe to unlock this pattern, or check back when it's the daily free pattern.
+                  </p>
+                )}
+              </CardContent>
+            </Card>
+          );
+        })}
+      </div>
+
+      {!hasSubscription && (
+        <Card className="border-2 border-primary bg-primary/5 rounded-none p-6">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+            <div className="text-center md:text-left">
+              <h3 className="font-bold font-mono text-lg mb-2">Unlock All 12 Patterns Instantly</h3>
+              <p className="text-sm text-muted-foreground">
+                Get the full <strong>Culture Change Toolkit</strong> including the "Hidden Patterns" report and diagnostic tool.
+              </p>
+            </div>
+            <div className="flex flex-col gap-2 shrink-0">
+              <Button 
+                className="bg-primary text-secondary font-bold font-mono rounded-none uppercase shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-y-[1px]"
+                onClick={() => onCheckout('monthly')}
+                disabled={isLoadingMonthly}
+                data-testid="button-checkout-monthly"
+              >
+                {isLoadingMonthly ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                Start 14-Day Trial - $19/mo
+              </Button>
+              <button 
+                onClick={() => onCheckout('annual')}
+                disabled={isLoadingAnnual}
+                className="text-[10px] text-primary/60 hover:text-primary font-mono uppercase underline decoration-dashed underline-offset-2 text-center"
+                data-testid="button-checkout-annual"
+              >
+                {isLoadingAnnual ? "Processing..." : "Or $199/yr (2 months free)"}
+              </button>
+            </div>
+          </div>
+        </Card>
+      )}
+    </div>
   );
 }
