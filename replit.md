@@ -32,6 +32,12 @@ A daily journal and toolkit app for employees who want to change their workplace
 - Default persona: Catalyst (not Hacker) for new users
 - Field notes concept central to branding
 
+## Primary Content Source
+- **"Culture Change Made Easy" by Jamie Notter & Maddie Grant** - Most recent book and best source for app content
+- PDF located at: attached_assets/source_docs/@appfiles/CCMEPrintReview copy.pdf
+- Contains the 8 Culture Patterns (Appendix A), Maturity Model, Playbook Model, and core frameworks
+- The 8 Culture Patterns: Heavy Agility, Awkward Collaboration, Intangible Growth, Micro Inclusion, Incomplete Innovation, Shallow Solutions, Incrementally Digital, Lagging Transparency
+
 ## Recent Changes
 - December 2024: Renamed from "Culture Hacker" to "Culture Field Guide"
 - December 2024: Added Replit Auth and PostgreSQL backend
