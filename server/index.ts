@@ -1,4 +1,5 @@
 import express, { type Request, Response, NextFunction } from "express";
+import cookieParser from "cookie-parser";
 import { registerRoutes } from "./routes";
 import { serveStatic } from "./static";
 import { runMigrations } from "stripe-replit-sync";
@@ -116,6 +117,9 @@ async function initStripe() {
   app.use(['/source_docs', '/attached_assets', '/premium-content'], (req, res) => {
     res.status(403).json({ message: 'Access denied - premium content requires subscription' });
   });
+
+  // Cookie parser for Clerk session cookies
+  app.use(cookieParser());
 
   // Now apply JSON middleware for all other routes
   app.use(

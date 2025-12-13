@@ -3,13 +3,16 @@ import type { Express, RequestHandler } from "express";
 import { storage } from "./storage";
 
 export function setupClerkAuth(app: Express) {
-  app.use(clerkMiddleware());
+  app.use(clerkMiddleware({
+    debug: process.env.NODE_ENV === 'development',
+  }));
 }
 
 export const isAuthenticated: RequestHandler = async (req, res, next) => {
   const auth = getAuth(req);
   
   if (!auth.userId) {
+    console.log('Clerk auth failed - no userId. Session token present:', !!req.headers.authorization || !!req.cookies?.__session);
     return res.status(401).json({ message: "Unauthorized" });
   }
 
