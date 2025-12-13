@@ -146,12 +146,17 @@ export default function Journal() {
 
   const saveMutation = useMutation({
     mutationFn: async (entry: any) => {
+      console.log("Attempting to save journal entry:", entry);
       // Retry up to 3 times with delay for intermittent auth issues
       let lastError: any;
       for (let attempt = 0; attempt < 3; attempt++) {
         try {
-          return await apiRequest("POST", "/api/journal", entry);
+          console.log(`Save attempt ${attempt + 1}`);
+          const result = await apiRequest("POST", "/api/journal", entry);
+          console.log("Save successful:", result);
+          return result;
         } catch (error: any) {
+          console.error(`Save attempt ${attempt + 1} failed:`, error);
           lastError = error;
           // Only retry on auth errors
           if (error?.message?.includes('401') && attempt < 2) {
