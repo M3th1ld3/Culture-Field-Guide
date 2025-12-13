@@ -475,7 +475,7 @@ export default function Journal() {
                     id="observation"
                     value={observation}
                     onChange={(e) => setObservation(e.target.value)}
-                    placeholder="" 
+                    placeholder={entryType === 'prompted' ? "e.g., In the project review, Sarah said 'we value speed,' but then the team spent 45 minutes debating the font choice..." : ""} 
                     className="min-h-[100px] bg-white border-2 border-muted focus-visible:ring-0 focus-visible:border-primary text-lg resize-none rounded-none font-sans p-4"
                     data-testid="input-observation"
                   />
@@ -488,7 +488,7 @@ export default function Journal() {
                     id="hypothesis"
                     value={hypothesis}
                     onChange={(e) => setHypothesis(e.target.value)}
-                    placeholder="" 
+                    placeholder={entryType === 'prompted' ? "e.g., The team assumes that making a mistake is more dangerous than missing a deadline..." : ""} 
                     className="min-h-[100px] bg-white border-2 border-muted focus-visible:ring-0 focus-visible:border-primary text-lg resize-none rounded-none font-sans p-4"
                     data-testid="input-hypothesis"
                   />
@@ -501,7 +501,7 @@ export default function Journal() {
                     id="stuff"
                     value={stuff}
                     onChange={(e) => setStuff(e.target.value)}
-                    placeholder="" 
+                    placeholder={entryType === 'prompted' ? "e.g., The seating chart puts executives on a separate floor, the decision template requires 5 signatures..." : ""} 
                     className="min-h-[80px] bg-white border-2 border-muted focus-visible:ring-0 focus-visible:border-primary text-lg resize-none rounded-none font-sans p-4"
                     data-testid="input-stuff"
                   />
@@ -514,7 +514,7 @@ export default function Journal() {
                     id="playbook"
                     value={playbook}
                     onChange={(e) => setPlaybook(e.target.value)}
-                    placeholder="" 
+                    placeholder={entryType === 'prompted' ? "e.g., I will introduce a 'Good Enough for Now' checklist at the start of the next review meeting..." : ""} 
                     className="min-h-[80px] bg-white border-2 border-muted focus-visible:ring-0 focus-visible:border-primary text-lg resize-none rounded-none font-sans p-4"
                     data-testid="input-playbook"
                   />
