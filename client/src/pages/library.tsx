@@ -244,6 +244,7 @@ export default function Library() {
                           onToggle={() => setExpandedId(expandedId === item.id ? null : item.id)}
                           isSaved={savedIds.has(item.id)}
                           onToggleSave={() => toggleSave(item.id)}
+                          onCategoryClick={setActiveCategory}
                         />
                       ))}
                     </div>
@@ -261,6 +262,7 @@ export default function Library() {
                     onToggle={() => setExpandedId(expandedId === item.id ? null : item.id)}
                     isSaved={savedIds.has(item.id)}
                     onToggleSave={() => toggleSave(item.id)}
+                    onCategoryClick={setActiveCategory}
                   />
                 ))}
               </div>
@@ -272,12 +274,13 @@ export default function Library() {
   );
 }
 
-function ContentCard({ item, expanded, onToggle, isSaved, onToggleSave }: { 
+function ContentCard({ item, expanded, onToggle, isSaved, onToggleSave, onCategoryClick }: { 
   item: ContentItem; 
   expanded: boolean; 
   onToggle: () => void;
   isSaved: boolean;
   onToggleSave: () => void;
+  onCategoryClick: (category: string) => void;
 }) {
   const config = categoryConfig[item.category as ContentCategory];
   const { toast } = useToast();
@@ -327,7 +330,14 @@ function ContentCard({ item, expanded, onToggle, isSaved, onToggleSave }: {
                 )}
               </div>
               <div className="flex items-center gap-2 mt-1">
-                <Badge variant="outline" className="rounded-none text-[10px] font-mono">
+                <Badge 
+                  variant="outline" 
+                  className="rounded-none text-[10px] font-mono cursor-pointer hover:bg-primary hover:text-secondary transition-colors"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onCategoryClick(item.category);
+                  }}
+                >
                   {config.label}
                 </Badge>
                 {item.source && (
@@ -401,7 +411,7 @@ function ContentCard({ item, expanded, onToggle, isSaved, onToggleSave }: {
           </div>
         )}
 
-        {expanded && item.upsellLink && (
+        {expanded && item.upsellLink && item.upsellLink !== "/deep-dive" && (
           <Link href={item.upsellLink}>
             <div 
               className="mt-4 p-3 bg-secondary/20 border border-secondary flex items-center justify-between group hover:bg-secondary/30 transition-colors"
