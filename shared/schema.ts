@@ -34,6 +34,7 @@ export const users = pgTable("users", {
   persona: varchar("persona", { length: 20 }), // Hacker, Catalyst, or Agent
   stripeCustomerId: varchar("stripe_customer_id"),
   stripeSubscriptionId: varchar("stripe_subscription_id"),
+  trialStartDate: timestamp("trial_start_date"), // Local trial start (no Stripe needed)
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

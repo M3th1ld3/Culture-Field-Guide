@@ -10,9 +10,8 @@ import {
   Zap, Layers, BookOpen, Loader2, ArrowRight, PenLine, Target, 
   CheckCircle2, Users, Clock, Crown, Sparkles, ChevronRight
 } from "lucide-react";
-import { redirectToCheckout, PRICE_IDS } from "@/lib/stripe";
 import { useAuth } from "@/hooks/useAuth";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 interface ToolkitItem {
   id: string;
@@ -30,6 +29,7 @@ export default function Resources() {
   const [isLoading, setIsLoading] = useState(false);
   const [, setLocation] = useLocation();
   const { isAuthenticated } = useAuth();
+  const queryClient = useQueryClient();
 
   const { data: subscriptionData } = useQuery({
     queryKey: ['/api/subscription'],
@@ -42,9 +42,16 @@ export default function Resources() {
   const handleStartTrial = async () => {
     setIsLoading(true);
     try {
-      await redirectToCheckout(PRICE_IDS.monthly);
+      const response = await fetch('/api/start-trial', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+      });
+      if (response.ok) {
+        queryClient.invalidateQueries({ queryKey: ['/api/subscription'] });
+      }
     } catch (error) {
-      console.error("Checkout error:", error);
+      console.error("Trial start error:", error);
+    } finally {
       setIsLoading(false);
     }
   };

@@ -38,6 +38,7 @@ export interface IStorage {
   upsertUser(user: UpsertUser): Promise<User>;
   updateUserPersona(userId: string, persona: string): Promise<User>;
   updateUserStripeInfo(userId: string, stripeInfo: { stripeCustomerId?: string; stripeSubscriptionId?: string }): Promise<User>;
+  startLocalTrial(userId: string): Promise<User>;
 
   // Journal operations
   getJournalEntries(userId: string): Promise<JournalEntry[]>;
@@ -121,6 +122,15 @@ export class DatabaseStorage implements IStorage {
     const [user] = await db
       .update(users)
       .set({ ...stripeInfo, updatedAt: new Date() })
+      .where(eq(users.id, userId))
+      .returning();
+    return user;
+  }
+
+  async startLocalTrial(userId: string): Promise<User> {
+    const [user] = await db
+      .update(users)
+      .set({ trialStartDate: new Date(), updatedAt: new Date() })
       .where(eq(users.id, userId))
       .returning();
     return user;

@@ -1,14 +1,13 @@
 import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
-import { LayoutDashboard, Terminal, Crosshair, FileCode, LogOut, LogIn, BrainCircuit, Zap, Briefcase, BookOpen, Settings, Library, Bookmark, User, Sparkles, Clock } from "lucide-react";
+import { LayoutDashboard, Terminal, Crosshair, FileCode, LogOut, LogIn, BrainCircuit, Zap, Briefcase, BookOpen, Settings, Library, Bookmark, User, Sparkles, Clock, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePersona } from "@/hooks/use-persona";
 import { useWalkthrough, WalkthroughOverlay, WalkthroughTrigger } from "@/components/walkthrough";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { SignInButton, SignOutButton, UserButton } from "@clerk/clerk-react";
-import { useQuery } from "@tanstack/react-query";
-import { redirectToCheckout, PRICE_IDS } from "@/lib/stripe";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Dialog,
   DialogContent,
@@ -22,6 +21,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const [location, setLocation] = useLocation();
   const { persona, setPersona, resetPersona } = usePersona();
   const { user, isAuthenticated } = useAuth();
+  const queryClient = useQueryClient();
   const walkthrough = useWalkthrough(() => {
     setLocation("/journal");
   });
@@ -38,6 +38,25 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const trialInfo = (subscriptionData as any)?.trialInfo;
   
   const [showTrialDialog, setShowTrialDialog] = useState(false);
+  const [isStartingTrial, setIsStartingTrial] = useState(false);
+  
+  const handleStartTrial = async () => {
+    setIsStartingTrial(true);
+    try {
+      const response = await fetch('/api/start-trial', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+      });
+      if (response.ok) {
+        setShowTrialDialog(false);
+        queryClient.invalidateQueries({ queryKey: ['/api/subscription'] });
+      }
+    } catch (error) {
+      console.error('Failed to start trial:', error);
+    } finally {
+      setIsStartingTrial(false);
+    }
+  };
 
   useEffect(() => {
     if (walkthrough.shouldShowWalkthrough() && !isQuizPage && persona) {
@@ -308,7 +327,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <div className="bg-emerald-50 border border-emerald-200 p-3 my-2">
             <ul className="text-sm text-emerald-800 space-y-1">
               <li className="flex items-center gap-2"><Clock className="h-4 w-4" /> Full access for 14 days</li>
-              <li className="flex items-center gap-2"><Sparkles className="h-4 w-4" /> Cancel anytime, no commitment</li>
+              <li className="flex items-center gap-2"><Sparkles className="h-4 w-4" /> No credit card required</li>
             </ul>
           </div>
           <DialogFooter className="flex-col sm:flex-row gap-2">
@@ -320,14 +339,16 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               Maybe Later
             </Button>
             <Button 
-              onClick={() => {
-                setShowTrialDialog(false);
-                redirectToCheckout(PRICE_IDS.monthly);
-              }}
+              onClick={handleStartTrial}
+              disabled={isStartingTrial}
               className="bg-primary text-secondary hover:bg-primary/90 font-mono font-bold rounded-none"
               data-testid="button-start-trial-dialog"
             >
-              Start Free Trial
+              {isStartingTrial ? (
+                <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Starting...</>
+              ) : (
+                "Start Free Trial"
+              )}
             </Button>
           </DialogFooter>
         </DialogContent>

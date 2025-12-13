@@ -77,6 +77,9 @@ A daily journal and toolkit app for employees who want to change their workplace
 - December 2024: Changed from freemium to 14-day free trial model
   - All content now requires subscription (active or trialing status)
   - Removed "free" tier from Toolkit and "free pattern of the day" from Deep Dive
-  - Trial status banner in layout shows days remaining
-  - Non-subscribers see "Start Free Trial" CTA across the app
   - Subscription API returns trialInfo with daysRemaining for trial users
+  - Local trial system: no credit card required for first 14 days
+    - Users table has trialStartDate field for local trials
+    - POST /api/start-trial endpoint starts a no-card trial
+    - Stripe checkout only needed when trial ends or user wants to subscribe early
+  - Single trial popup on login (no banners cluttering the UI)

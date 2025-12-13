@@ -186,13 +186,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = req.auth.userId;
       const user = await storage.getUser(userId);
       
+      // Check for local trial first (no Stripe needed for first 14 days)
+      if (user?.trialStartDate && !user?.stripeSubscriptionId) {
+        const trialStart = new Date(user.trialStartDate);
+        const trialEnd = new Date(trialStart);
+        trialEnd.setDate(trialEnd.getDate() + 14);
+        const now = new Date();
+        const daysRemaining = Math.ceil((trialEnd.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+        
+        if (daysRemaining > 0) {
+          // Trial is still active
+          return res.json({ 
+            subscription: { status: 'trialing' },
+            trialInfo: {
+              isTrialing: true,
+              isLocalTrial: true,
+              trialEndDate: trialEnd.toISOString(),
+              daysRemaining: daysRemaining
+            }
+          });
+        }
+        // Trial expired - user needs to subscribe
+      }
+      
       if (!user?.stripeSubscriptionId) {
         return res.json({ subscription: null });
       }
 
       const subscription = await storage.getSubscription(user.stripeSubscriptionId);
       
-      // Calculate trial info if on trial
+      // Calculate trial info if on Stripe trial
       let trialInfo = null;
       if (subscription?.status === 'trialing' && subscription?.current_period_end) {
         const endTimestamp = Number(subscription.current_period_end);
@@ -210,6 +233,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching subscription:", error);
       res.status(500).json({ message: "Failed to fetch subscription" });
+    }
+  });
+  
+  // Start a local trial (no Stripe required)
+  app.post('/api/start-trial', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.auth.userId;
+      const user = await storage.getUser(userId);
+      
+      // Check if user already has a trial or subscription
+      if (user?.trialStartDate) {
+        return res.status(400).json({ message: "Trial already started" });
+      }
+      if (user?.stripeSubscriptionId) {
+        return res.status(400).json({ message: "Already subscribed" });
+      }
+      
+      const updatedUser = await storage.startLocalTrial(userId);
+      res.json({ 
+        success: true, 
+        trialStartDate: updatedUser.trialStartDate,
+        message: "Your 14-day free trial has started!"
+      });
+    } catch (error) {
+      console.error("Error starting trial:", error);
+      res.status(500).json({ message: "Failed to start trial" });
     }
   });
 
