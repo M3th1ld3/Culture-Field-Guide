@@ -155,7 +155,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Stripe routes - temporarily disabled flag (matches server/index.ts)
-  const STRIPE_DISABLED = true;
+  const STRIPE_DISABLED = false;
   
   app.get('/api/stripe/publishable-key', async (req, res) => {
     if (STRIPE_DISABLED) {

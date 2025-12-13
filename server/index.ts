@@ -26,7 +26,7 @@ export function log(message: string, source = "express") {
 }
 
 // Set to true to temporarily disable Stripe (for testing without payment integration)
-const STRIPE_DISABLED = true;
+const STRIPE_DISABLED = false;
 
 async function initStripe() {
   if (STRIPE_DISABLED) {
