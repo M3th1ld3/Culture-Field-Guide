@@ -596,7 +596,7 @@ function DailyPatternCard({
         <Card className="border-2 border-primary bg-primary/5 rounded-none p-6">
           <div className="flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="text-center md:text-left">
-              <h3 className="font-bold font-mono text-lg mb-2">Unlock All 12 Patterns Instantly</h3>
+              <h3 className="font-bold font-mono text-lg mb-2">Unlock All 8 Patterns Instantly</h3>
               <p className="text-sm text-muted-foreground">
                 Get the full <strong>Culture Change Toolkit</strong> including the "Hidden Patterns" report and diagnostic tool.
               </p>
