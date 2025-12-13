@@ -376,9 +376,16 @@ export default function DeepDive() {
                   <Download className="h-4 w-4 mr-2" /> Download Full White Paper
                 </Button>
               ) : (
-                <Badge variant="outline" className="font-mono text-xs rounded-none border-primary/50 px-3 py-1">
-                  <Crown className="h-3 w-3 mr-1" /> Premium
-                </Badge>
+                <Button 
+                  variant="outline" 
+                  className="font-mono text-sm rounded-none border-primary/50 hover:border-primary hover:bg-primary/5"
+                  onClick={() => handleCheckout('monthly')}
+                  disabled={isLoadingMonthly || isLoadingAnnual}
+                  data-testid="button-download-whitepaper-locked"
+                >
+                  <Lock className="h-4 w-4 mr-2" /> 
+                  {isLoadingMonthly ? 'Loading...' : 'Subscribe to Download White Paper'}
+                </Button>
               )}
             </div>
             <p className="mb-6 text-muted-foreground max-w-2xl">
