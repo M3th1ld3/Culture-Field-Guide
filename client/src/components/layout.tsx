@@ -33,9 +33,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       accent: "text-secondary",
       icon: Terminal,
       items: [
+        { icon: BookOpen, label: "Deep Dive", href: "/deep-dive" },
         { icon: Terminal, label: "Field Notes", href: "/journal", primary: true },
         { icon: Crosshair, label: "Impact Tracker", href: "/tracker" },
-        { icon: BookOpen, label: "Deep Dive", href: "/deep-dive" },
         { icon: Library, label: "Content Library", href: "/library" },
         { icon: Bookmark, label: "Saved Items", href: "/saved" },
         { icon: FileCode, label: "Change Toolkit", href: "/resources" },
@@ -50,9 +50,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       icon: Zap,
       font: "font-sans",
       items: [
+        { icon: BookOpen, label: "The Science", href: "/deep-dive" },
         { icon: Zap, label: "Field Notes", href: "/journal", primary: true },
         { icon: Crosshair, label: "Impact Tracker", href: "/tracker" },
-        { icon: BookOpen, label: "The Science", href: "/deep-dive" },
         { icon: Library, label: "Content Library", href: "/library" },
         { icon: Bookmark, label: "Saved Items", href: "/saved" },
         { icon: FileCode, label: "Change Toolkit", href: "/resources" },
@@ -67,9 +67,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       icon: Briefcase,
       font: "font-sans",
       items: [
+        { icon: BookOpen, label: "Frameworks", href: "/deep-dive" },
         { icon: Briefcase, label: "Field Notes", href: "/journal", primary: true },
         { icon: Crosshair, label: "Impact Tracker", href: "/tracker" },
-        { icon: BookOpen, label: "Frameworks", href: "/deep-dive" },
         { icon: Library, label: "Content Library", href: "/library" },
         { icon: Bookmark, label: "Saved Items", href: "/saved" },
         { icon: FileCode, label: "Change Toolkit", href: "/resources" },
@@ -177,7 +177,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           ) : (
             <a href="/api/login" className="block mb-4">
               <Button className="w-full font-mono" data-testid="button-login">
-                <LogIn className="h-4 w-4 mr-2" /> Log In with Replit
+                <LogIn className="h-4 w-4 mr-2" /> Log In / Sign Up
               </Button>
             </a>
           )}

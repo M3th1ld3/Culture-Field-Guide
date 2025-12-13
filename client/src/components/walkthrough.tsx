@@ -209,12 +209,19 @@ export function WalkthroughOverlay({
 
   return (
     <>
+      {/* Semi-transparent overlay that doesn't cover the sidebar */}
       <div 
-        className="fixed inset-0 bg-black/50 z-50 backdrop-blur-sm"
+        className="fixed inset-0 z-50 pointer-events-none"
+        style={{ background: 'linear-gradient(to right, transparent 256px, rgba(0,0,0,0.4) 256px)' }}
+      />
+      {/* Clickable area to close (only on the darkened part) */}
+      <div 
+        className="fixed top-0 right-0 bottom-0 z-50"
+        style={{ left: '256px' }}
         onClick={onClose}
       />
       
-      {/* Highlight the target element - make it fully visible above overlay */}
+      {/* Highlight the target element - make it pop with glow effect */}
       {step.target && targetRect && (
         <style>{`
           ${step.target} {

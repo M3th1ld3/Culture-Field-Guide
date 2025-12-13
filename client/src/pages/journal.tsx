@@ -22,9 +22,9 @@ type ImpactLevel = 'red' | 'yellow' | 'green' | null;
 type EntryType = 'prompted' | 'open';
 
 const impactConfig = {
-  red: { label: "Low Impact", description: "Minimal change observed", color: "bg-amber-400", textColor: "text-amber-600", score: 1 },
-  yellow: { label: "Medium Impact", description: "Some positive shift", color: "bg-yellow-500", textColor: "text-yellow-600", score: 3 },
-  green: { label: "High Impact", description: "Significant change", color: "bg-green-500", textColor: "text-green-600", score: 5 },
+  red: { label: "Low Impact", description: "Minimal change observed", color: "bg-slate-400", textColor: "text-slate-600", score: 1 },
+  yellow: { label: "Medium Impact", description: "Some positive shift", color: "bg-blue-500", textColor: "text-blue-600", score: 3 },
+  green: { label: "High Impact", description: "Significant change", color: "bg-emerald-500", textColor: "text-emerald-600", score: 5 },
 };
 
 const categoryOptions = [
@@ -53,7 +53,8 @@ export default function Journal() {
   const [entryType, setEntryType] = useState<EntryType>('prompted');
   const [observation, setObservation] = useState("");
   const [hypothesis, setHypothesis] = useState("");
-  const [experiment, setExperiment] = useState("");
+  const [stuff, setStuff] = useState("");
+  const [playbook, setPlaybook] = useState("");
   const [category, setCategory] = useState<string>("");
   const [tagInput, setTagInput] = useState("");
   const [tags, setTags] = useState<string[]>([]);
@@ -70,8 +71,32 @@ export default function Journal() {
   const dayOfYear = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / 86400000);
   const todaysPrompt = dailyPrompts[dayOfYear % dailyPrompts.length];
 
-  // Check for prefill data from toolkit
+  // Check for prefill data from toolkit or restored draft after login
   useEffect(() => {
+    // First check for restored draft after login
+    const savedDraft = localStorage.getItem('journal_draft');
+    if (savedDraft) {
+      try {
+        const draft = JSON.parse(savedDraft);
+        if (draft.observation) setObservation(draft.observation);
+        if (draft.hypothesis) setHypothesis(draft.hypothesis);
+        if (draft.stuff) setStuff(draft.stuff);
+        if (draft.playbook) setPlaybook(draft.playbook);
+        if (draft.category) setCategory(draft.category);
+        if (draft.tags) setTags(draft.tags);
+        if (draft.entryType) setEntryType(draft.entryType);
+        localStorage.removeItem('journal_draft');
+        toast({
+          title: "Draft restored!",
+          description: "Your notes have been restored. You can now save them.",
+        });
+        return;
+      } catch (e) {
+        localStorage.removeItem('journal_draft');
+      }
+    }
+    
+    // Then check for prefill from toolkit
     const prefill = localStorage.getItem('fieldnotes_prefill');
     if (prefill) {
       setObservation(prefill);
@@ -119,7 +144,7 @@ export default function Journal() {
   };
 
   const handleContinueToImpact = () => {
-    if (!observation.trim() && !hypothesis.trim() && !experiment.trim()) {
+    if (!observation.trim() && !hypothesis.trim() && !stuff.trim() && !playbook.trim()) {
       toast({
         title: "Nothing to save",
         description: "Please add some observations before continuing.",
@@ -151,7 +176,8 @@ export default function Journal() {
         promptText: entryType === 'prompted' ? todaysPrompt : null,
         words: observation,
         thoughts: hypothesis,
-        stuff: experiment,
+        stuff: stuff,
+        notes: playbook,
         impactRating: impactLevel ? impactConfig[impactLevel].score : null,
         peopleAffected: peopleAffected ? parseInt(peopleAffected) : null,
         effortMinutes: effortMinutes ? parseInt(effortMinutes) : null,
@@ -171,11 +197,26 @@ export default function Journal() {
       }, 1000);
     } catch (error: any) {
       const isAuthError = error?.message?.includes('401') || error?.message?.includes('Unauthorized');
-      toast({
-        title: isAuthError ? "Login required" : "Error saving",
-        description: isAuthError ? "Please log in to save your field notes." : "Something went wrong. Please try again.",
-        variant: "destructive",
-      });
+      if (isAuthError) {
+        // Preserve notes before redirecting to login
+        localStorage.setItem('journal_draft', JSON.stringify({
+          observation, hypothesis, stuff, playbook, category, tags, entryType
+        }));
+        toast({
+          title: "Login required",
+          description: "Please log in to save your field notes. Your draft will be preserved.",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 1500);
+      } else {
+        toast({
+          title: "Error saving",
+          description: "Something went wrong. Please try again.",
+          variant: "destructive",
+        });
+      }
     }
     
     setIsSaving(false);
@@ -184,7 +225,8 @@ export default function Journal() {
   const resetForm = () => {
     setObservation("");
     setHypothesis("");
-    setExperiment("");
+    setStuff("");
+    setPlaybook("");
     setCategory("");
     setTags([]);
     setTagInput("");
@@ -395,15 +437,28 @@ export default function Journal() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="experiment" className="text-sm font-bold text-primary uppercase font-mono bg-muted inline-block px-2 py-1">Stuff & Playbook (Intervention)</Label>
-                  <p className="text-xs text-muted-foreground font-mono mb-2">What process or tool (Stuff) can you change to shift this?</p>
+                  <Label htmlFor="stuff" className="text-sm font-bold text-primary uppercase font-mono bg-muted inline-block px-2 py-1">Stuff (Physical Evidence)</Label>
+                  <p className="text-xs text-muted-foreground font-mono mb-2">What physical artifacts, tools, spaces, or processes reveal this culture pattern?</p>
                   <Textarea 
-                    id="experiment"
-                    value={experiment}
-                    onChange={(e) => setExperiment(e.target.value)}
+                    id="stuff"
+                    value={stuff}
+                    onChange={(e) => setStuff(e.target.value)}
+                    placeholder="e.g., The seating chart puts executives on a separate floor, the decision template requires 5 signatures..." 
+                    className="min-h-[80px] bg-white border-2 border-muted focus-visible:ring-0 focus-visible:border-primary text-lg resize-none rounded-none font-sans p-4"
+                    data-testid="input-stuff"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="playbook" className="text-sm font-bold text-primary uppercase font-mono bg-muted inline-block px-2 py-1">Playbook (Your Intervention)</Label>
+                  <p className="text-xs text-muted-foreground font-mono mb-2">What small experiment or action will you try to shift this pattern?</p>
+                  <Textarea 
+                    id="playbook"
+                    value={playbook}
+                    onChange={(e) => setPlaybook(e.target.value)}
                     placeholder="e.g., I will introduce a 'Good Enough for Now' checklist at the start of the next review meeting..." 
-                    className="min-h-[100px] bg-white border-2 border-muted focus-visible:ring-0 focus-visible:border-primary text-lg resize-none rounded-none font-sans p-4"
-                    data-testid="input-experiment"
+                    className="min-h-[80px] bg-white border-2 border-muted focus-visible:ring-0 focus-visible:border-primary text-lg resize-none rounded-none font-sans p-4"
+                    data-testid="input-playbook"
                   />
                 </div>
               </div>
