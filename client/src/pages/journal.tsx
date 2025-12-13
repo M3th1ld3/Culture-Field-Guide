@@ -146,7 +146,22 @@ export default function Journal() {
 
   const saveMutation = useMutation({
     mutationFn: async (entry: any) => {
-      return await apiRequest("POST", "/api/journal", entry);
+      // Retry up to 3 times with delay for intermittent auth issues
+      let lastError: any;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          return await apiRequest("POST", "/api/journal", entry);
+        } catch (error: any) {
+          lastError = error;
+          // Only retry on auth errors
+          if (error?.message?.includes('401') && attempt < 2) {
+            await new Promise(resolve => setTimeout(resolve, 500 * (attempt + 1)));
+            continue;
+          }
+          throw error;
+        }
+      }
+      throw lastError;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/tracker-summary'] });
