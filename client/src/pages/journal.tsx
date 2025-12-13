@@ -372,6 +372,26 @@ export default function Journal() {
         </Tabs>
 
         <div className="space-y-6">
+          {/* Suggested Experiment Section */}
+          {entryType === 'suggested' && suggestedExperiment && (
+            <div className="bg-secondary text-primary p-6 shadow-[4px_4px_0px_0px_rgba(200,200,200,1)] relative overflow-hidden">
+              <div className="absolute top-0 right-0 p-2 opacity-20">
+                <Lightbulb className="h-24 w-24" />
+              </div>
+              <div className="relative z-10">
+                <div className="flex items-center gap-2 mb-3">
+                  <span className="bg-primary text-secondary px-2 py-0.5 text-xs font-mono font-bold uppercase">Suggested Experiment</span>
+                </div>
+                <p className="text-xl font-mono font-bold leading-relaxed mb-2">
+                  {suggestedExperiment.title}
+                </p>
+                <p className="text-sm opacity-80 leading-relaxed">
+                  {suggestedExperiment.content}
+                </p>
+              </div>
+            </div>
+          )}
+
           {/* Prompt Section (only for prompted entries) */}
           {entryType === 'prompted' && (
             <div className="bg-primary text-primary-foreground p-6 shadow-[4px_4px_0px_0px_rgba(200,200,200,1)] relative overflow-hidden">
