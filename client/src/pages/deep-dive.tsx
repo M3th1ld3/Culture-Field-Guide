@@ -112,17 +112,27 @@ export default function DeepDive() {
             </p>
             <div className="grid md:grid-cols-3 gap-4">
               {suggestions.map((item) => (
-                <Link key={item.id} href={`/library?item=${item.id}`}>
-                  <Card className="border border-primary/30 hover:border-primary transition-all cursor-pointer bg-white h-full">
-                    <CardContent className="p-4">
-                      <div className="flex items-start gap-2 mb-2">
-                        <Lightbulb className="h-4 w-4 text-primary shrink-0 mt-0.5" />
-                        <h3 className="font-mono font-bold text-sm text-primary line-clamp-2">{item.title}</h3>
-                      </div>
-                      <p className="text-xs text-muted-foreground line-clamp-3">{item.content}</p>
-                    </CardContent>
-                  </Card>
-                </Link>
+                <Card 
+                  key={item.id} 
+                  className="border border-primary/30 hover:border-primary transition-all cursor-pointer bg-white h-full"
+                  onClick={() => {
+                    localStorage.setItem('fieldnotes_prefill', JSON.stringify({
+                      title: item.title,
+                      content: item.content,
+                      source: 'deep-dive'
+                    }));
+                    window.location.href = '/journal';
+                  }}
+                  data-testid={`card-suggestion-${item.id}`}
+                >
+                  <CardContent className="p-4">
+                    <div className="flex items-start gap-2 mb-2">
+                      <Lightbulb className="h-4 w-4 text-primary shrink-0 mt-0.5" />
+                      <h3 className="font-mono font-bold text-sm text-primary line-clamp-2">{item.title}</h3>
+                    </div>
+                    <p className="text-xs text-muted-foreground line-clamp-3">{item.content}</p>
+                  </CardContent>
+                </Card>
               ))}
             </div>
             <div className="mt-4 text-right">

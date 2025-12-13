@@ -96,16 +96,31 @@ export default function Journal() {
       }
     }
     
-    // Then check for prefill from toolkit
-    const prefill = localStorage.getItem('fieldnotes_prefill');
-    if (prefill) {
-      setObservation(prefill);
-      setEntryType('open');
+    // Then check for prefill from toolkit or deep dive
+    const prefillRaw = localStorage.getItem('fieldnotes_prefill');
+    if (prefillRaw) {
       localStorage.removeItem('fieldnotes_prefill');
-      toast({
-        title: "Ready to log!",
-        description: "We've pre-filled your entry from the Toolkit.",
-      });
+      try {
+        const prefill = JSON.parse(prefillRaw);
+        if (prefill.title && prefill.content) {
+          setObservation(`Strategy: ${prefill.title}\n\n${prefill.content}`);
+          setEntryType('open');
+          toast({
+            title: "Ready to log!",
+            description: prefill.source === 'deep-dive' 
+              ? "We've pre-filled your entry with a suggested strategy."
+              : "We've pre-filled your entry from the Toolkit.",
+          });
+        }
+      } catch (e) {
+        // Handle legacy format (plain string)
+        setObservation(prefillRaw);
+        setEntryType('open');
+        toast({
+          title: "Ready to log!",
+          description: "We've pre-filled your entry from the Toolkit.",
+        });
+      }
     }
   }, []);
 
