@@ -573,8 +573,8 @@ function DailyPatternCard({
             >
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between gap-2">
-                  <CardTitle className={`font-mono text-sm leading-tight ${!isUnlocked ? 'text-muted-foreground' : ''}`}>
-                    {isUnlocked ? pattern.name : `Pattern ${index + 1}`}
+                  <CardTitle className={`font-mono text-sm leading-tight ${!isUnlocked ? 'text-muted-foreground/60' : ''}`}>
+                    {pattern.name}
                   </CardTitle>
                   {isTodaysFree && (
                     <Badge className="bg-secondary text-primary text-[9px] rounded-none shrink-0">
@@ -582,7 +582,7 @@ function DailyPatternCard({
                     </Badge>
                   )}
                   {!isUnlocked && (
-                    <Lock className="h-4 w-4 text-muted-foreground shrink-0" />
+                    <Lock className="h-4 w-4 text-muted-foreground/40 shrink-0" />
                   )}
                   {hasSubscription && (
                     <Badge variant="outline" className="text-[9px] rounded-none shrink-0">
@@ -602,8 +602,8 @@ function DailyPatternCard({
                     </div>
                   </>
                 ) : (
-                  <p className="text-xs text-muted-foreground italic">
-                    Subscribe to unlock this pattern, or check back when it's the daily free pattern.
+                  <p className="text-xs text-muted-foreground/50 italic">
+                    Subscribe to see all
                   </p>
                 )}
               </CardContent>
