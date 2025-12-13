@@ -31,7 +31,8 @@ export default function DeepDive() {
     enabled: isAuthenticated,
   });
   
-  const hasSubscription = (subscriptionData as any)?.subscription?.status === 'active';
+  const subscriptionStatus = (subscriptionData as any)?.subscription?.status;
+  const hasSubscription = subscriptionStatus === 'active' || subscriptionStatus === 'trialing';
 
   const handleDownload = (filename: string) => {
     if (!hasSubscription) {
@@ -424,7 +425,7 @@ export default function DeepDive() {
               <h2 className="text-2xl font-bold font-mono text-primary">Hidden Culture Patterns</h2>
             </div>
             <p className="mb-6 text-muted-foreground max-w-2xl">
-              These patterns reveal the hidden dysfunctions that hold organizations back. A new pattern is featured each day.
+              These 8 patterns reveal the hidden dysfunctions that hold organizations back. Start your free trial to explore all of them.
             </p>
             
             <DailyPatternCard 
@@ -525,43 +526,25 @@ function DailyPatternCard({
   isLoadingAnnual: boolean;
   onCheckout: (plan: 'monthly' | 'annual') => void;
 }) {
-  const getDayOfYear = () => {
-    const now = new Date();
-    const start = new Date(now.getFullYear(), 0, 1);
-    const diff = now.getTime() - start.getTime();
-    const oneDay = 1000 * 60 * 60 * 24;
-    return Math.floor(diff / oneDay);
-  };
-  
-  const todayIndex = getDayOfYear() % CULTURE_PATTERNS.length;
-
   return (
     <div className="space-y-6">
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
         {CULTURE_PATTERNS.map((pattern, index) => {
-          const isUnlocked = hasSubscription || index === todayIndex;
-          const isTodaysFree = index === todayIndex && !hasSubscription;
-          
           return (
             <Card 
               key={pattern.name}
               className={`rounded-none transition-all ${
-                isUnlocked 
+                hasSubscription 
                   ? 'border-2 border-primary shadow-sm' 
                   : 'border border-dashed border-primary/30 bg-muted/10'
               }`}
             >
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between gap-2">
-                  <CardTitle className={`font-mono text-sm leading-tight ${!isUnlocked ? 'text-muted-foreground/60' : ''}`}>
+                  <CardTitle className={`font-mono text-sm leading-tight ${!hasSubscription ? 'text-muted-foreground/60' : ''}`}>
                     {pattern.name}
                   </CardTitle>
-                  {isTodaysFree && (
-                    <Badge className="bg-secondary text-primary text-[9px] rounded-none shrink-0">
-                      Today
-                    </Badge>
-                  )}
-                  {!isUnlocked && (
+                  {!hasSubscription && (
                     <Lock className="h-4 w-4 text-muted-foreground/40 shrink-0" />
                   )}
                   {hasSubscription && (
@@ -572,7 +555,7 @@ function DailyPatternCard({
                 </div>
               </CardHeader>
               <CardContent>
-                {isUnlocked ? (
+                {hasSubscription ? (
                   <>
                     <p className="text-xs text-muted-foreground mb-3 line-clamp-3">
                       {pattern.description}
@@ -583,7 +566,7 @@ function DailyPatternCard({
                   </>
                 ) : (
                   <p className="text-xs text-muted-foreground/50 italic">
-                    Subscribe to see details of all
+                    Start free trial to explore
                   </p>
                 )}
               </CardContent>
@@ -596,9 +579,9 @@ function DailyPatternCard({
         <Card className="border-2 border-primary bg-primary/5 rounded-none p-6">
           <div className="flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="text-center md:text-left">
-              <h3 className="font-bold font-mono text-lg mb-2">Unlock All 8 Patterns Instantly</h3>
+              <h3 className="font-bold font-mono text-lg mb-2">Explore All 8 Patterns</h3>
               <p className="text-sm text-muted-foreground">
-                Get the full <strong>Culture Change Toolkit</strong> including the "Hidden Patterns" report and diagnostic tool.
+                Start your 14-day free trial to access all patterns, diagnostics, and the complete Culture Change Toolkit.
               </p>
             </div>
             <div className="flex flex-col gap-2 shrink-0">
@@ -609,7 +592,7 @@ function DailyPatternCard({
                 data-testid="button-checkout-monthly"
               >
                 {isLoadingMonthly ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                Start 14-Day Trial - $19/mo
+                Start Free Trial
               </Button>
               <button 
                 onClick={() => onCheckout('annual')}
@@ -617,7 +600,7 @@ function DailyPatternCard({
                 className="text-[10px] text-primary/60 hover:text-primary font-mono uppercase underline decoration-dashed underline-offset-2 text-center"
                 data-testid="button-checkout-annual"
               >
-                {isLoadingAnnual ? "Processing..." : "Or $199/yr (2 months free)"}
+                {isLoadingAnnual ? "Processing..." : "$19/mo or $199/yr"}
               </button>
             </div>
           </div>

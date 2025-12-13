@@ -1,12 +1,14 @@
 import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
-import { LayoutDashboard, Terminal, Crosshair, FileCode, LogOut, LogIn, BrainCircuit, Zap, Briefcase, BookOpen, Settings, Library, Bookmark, User } from "lucide-react";
+import { LayoutDashboard, Terminal, Crosshair, FileCode, LogOut, LogIn, BrainCircuit, Zap, Briefcase, BookOpen, Settings, Library, Bookmark, User, Sparkles, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePersona } from "@/hooks/use-persona";
 import { useWalkthrough, WalkthroughOverlay, WalkthroughTrigger } from "@/components/walkthrough";
 import { useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { SignInButton, SignOutButton, UserButton } from "@clerk/clerk-react";
+import { useQuery } from "@tanstack/react-query";
+import { redirectToCheckout, PRICE_IDS } from "@/lib/stripe";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const [location, setLocation] = useLocation();
@@ -16,6 +18,16 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     setLocation("/journal");
   });
   const isQuizPage = location === "/quiz";
+
+  // Subscription query
+  const { data: subscriptionData } = useQuery({
+    queryKey: ['/api/subscription'],
+    enabled: isAuthenticated,
+  });
+  
+  const hasSubscription = (subscriptionData as any)?.subscription?.status === 'active' || 
+                          (subscriptionData as any)?.subscription?.status === 'trialing';
+  const trialInfo = (subscriptionData as any)?.trialInfo;
 
   useEffect(() => {
     if (walkthrough.shouldShowWalkthrough() && !isQuizPage && persona) {
@@ -261,6 +273,53 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       {/* Main Content */}
       <main className="flex-1 md:ml-64 p-6 md:p-12 pt-20 md:pt-12 overflow-y-auto bg-slate-50 flex flex-col min-h-screen">
         <div className="max-w-5xl mx-auto animate-in fade-in slide-in-from-bottom-4 duration-500 flex-1">
+          {/* Trial Status Banner */}
+          {isAuthenticated && trialInfo?.isTrialing && (
+            <div className="mb-6 bg-gradient-to-r from-primary to-primary/80 text-secondary p-4 flex items-center justify-between rounded-none border-2 border-primary shadow-[4px_4px_0px_0px_rgba(0,0,0,0.2)]">
+              <div className="flex items-center gap-3">
+                <Clock className="h-5 w-5" />
+                <div>
+                  <span className="font-mono font-bold">
+                    {trialInfo.daysRemaining} days left in your free trial
+                  </span>
+                  <span className="hidden md:inline ml-2 text-sm opacity-80">
+                    — Full access to all features
+                  </span>
+                </div>
+              </div>
+              <Button 
+                size="sm"
+                className="bg-secondary text-primary hover:bg-white font-mono font-bold rounded-none shrink-0"
+                onClick={() => redirectToCheckout(PRICE_IDS.monthly)}
+                data-testid="button-upgrade-trial"
+              >
+                Upgrade Now
+              </Button>
+            </div>
+          )}
+
+          {/* Non-subscriber CTA Banner */}
+          {isAuthenticated && !hasSubscription && !trialInfo && (
+            <div className="mb-6 bg-primary/5 border-2 border-primary p-4 flex flex-col md:flex-row items-center justify-between gap-4 rounded-none">
+              <div className="flex items-center gap-3">
+                <Sparkles className="h-5 w-5 text-primary" />
+                <div>
+                  <span className="font-mono font-bold text-primary">Start your 14-day free trial</span>
+                  <span className="hidden md:inline ml-2 text-sm text-muted-foreground">
+                    — Unlock all features, cancel anytime
+                  </span>
+                </div>
+              </div>
+              <Button 
+                className="bg-primary text-secondary hover:bg-primary/90 font-mono font-bold rounded-none shrink-0"
+                onClick={() => redirectToCheckout(PRICE_IDS.monthly)}
+                data-testid="button-start-trial"
+              >
+                Start Free Trial
+              </Button>
+            </div>
+          )}
+
           {children}
         </div>
         

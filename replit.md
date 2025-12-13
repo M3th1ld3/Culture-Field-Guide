@@ -74,3 +74,9 @@ A daily journal and toolkit app for employees who want to change their workplace
   - Frontend uses ClerkProvider, SignInButton, SignOutButton, UserButton
   - Backend uses @clerk/express middleware for route protection
   - Configure social providers in Clerk Dashboard
+- December 2024: Changed from freemium to 14-day free trial model
+  - All content now requires subscription (active or trialing status)
+  - Removed "free" tier from Toolkit and "free pattern of the day" from Deep Dive
+  - Trial status banner in layout shows days remaining
+  - Non-subscribers see "Start Free Trial" CTA across the app
+  - Subscription API returns trialInfo with daysRemaining for trial users

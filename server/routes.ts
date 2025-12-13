@@ -191,7 +191,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const subscription = await storage.getSubscription(user.stripeSubscriptionId);
-      res.json({ subscription });
+      
+      // Calculate trial info if on trial
+      let trialInfo = null;
+      if (subscription?.status === 'trialing' && subscription?.current_period_end) {
+        const endTimestamp = Number(subscription.current_period_end);
+        const trialEndDate = new Date(endTimestamp * 1000);
+        const now = new Date();
+        const daysRemaining = Math.ceil((trialEndDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+        trialInfo = {
+          isTrialing: true,
+          trialEndDate: trialEndDate.toISOString(),
+          daysRemaining: Math.max(0, daysRemaining)
+        };
+      }
+      
+      res.json({ subscription, trialInfo });
     } catch (error) {
       console.error("Error fetching subscription:", error);
       res.status(500).json({ message: "Failed to fetch subscription" });

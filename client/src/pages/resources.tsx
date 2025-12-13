@@ -23,7 +23,6 @@ interface ToolkitItem {
   icon: any;
   description: string;
   outcome: string;
-  locked: boolean;
   link?: string;
 }
 
@@ -37,9 +36,10 @@ export default function Resources() {
     enabled: isAuthenticated,
   });
   
-  const hasSubscription = (subscriptionData as any)?.subscription?.status === 'active';
+  const subscriptionStatus = (subscriptionData as any)?.subscription?.status;
+  const hasSubscription = subscriptionStatus === 'active' || subscriptionStatus === 'trialing';
 
-  const handleUnlock = async () => {
+  const handleStartTrial = async () => {
     setIsLoading(true);
     try {
       await redirectToCheckout(PRICE_IDS.monthly);
@@ -57,7 +57,6 @@ export default function Resources() {
         body: JSON.stringify({ action }),
       });
     } catch (error) {
-      // Silent fail - don't interrupt user experience for tracking
       console.log('Tracking failed:', error);
     }
   };
@@ -73,8 +72,7 @@ export default function Resources() {
     setLocation('/journal');
   };
 
-  // FREE: Experiments - actionable things users can try immediately
-  const freeExperiments: ToolkitItem[] = [
+  const experiments: ToolkitItem[] = [
     {
       id: "safe-space",
       title: "The 'Safe Space' Protocol",
@@ -84,7 +82,6 @@ export default function Resources() {
       icon: FlaskConical,
       description: "A 2-minute meeting opening that invites dissenting opinions safely. Watch psychological safety increase in real-time.",
       outcome: "More honest conversations in your next 5 meetings",
-      locked: false,
       link: "/journal"
     },
     {
@@ -96,7 +93,6 @@ export default function Resources() {
       icon: FlaskConical,
       description: "Stop giving feedback and start asking questions only. A powerful reset that transforms how your team communicates.",
       outcome: "Break the feedback loop that's not working",
-      locked: false,
       link: "/journal"
     },
     {
@@ -108,7 +104,6 @@ export default function Resources() {
       icon: Target,
       description: "Track every decision for a week: who made it, how, and what happened. Reveals the real decision culture.",
       outcome: "Concrete data on how decisions actually get made",
-      locked: false,
       link: "/journal"
     },
     {
@@ -120,13 +115,11 @@ export default function Resources() {
       icon: Eye,
       description: "Compare stated values to observed behaviors. Document the gaps. Build the case for change.",
       outcome: "Evidence-based insights for leadership conversations",
-      locked: false,
       link: "/journal"
     }
   ];
 
-  // PREMIUM: Templates - structured tools and frameworks
-  const premiumTemplates: ToolkitItem[] = [
+  const templates: ToolkitItem[] = [
     {
       id: "playbook-template",
       title: "Playbook Design Template",
@@ -135,8 +128,7 @@ export default function Resources() {
       category: "Template",
       icon: Layers,
       description: "The official template for designing Process, Structure, and Technology plays.",
-      outcome: "Create your first culture play in under 30 minutes",
-      locked: true
+      outcome: "Create your first culture play in under 30 minutes"
     },
     {
       id: "meeting-guide",
@@ -146,8 +138,7 @@ export default function Resources() {
       category: "Template",
       icon: Eye,
       description: "How to identify when psychological safety is missing from formal spaces.",
-      outcome: "Spot hidden culture signals you've been missing",
-      locked: true
+      outcome: "Spot hidden culture signals you've been missing"
     },
     {
       id: "wats-cheatsheet",
@@ -157,8 +148,7 @@ export default function Resources() {
       category: "Template",
       icon: FileText,
       description: "Complete guide to Words, Actions, Thoughts, and Stuff with example observations and analysis techniques.",
-      outcome: "Master the observation framework",
-      locked: true
+      outcome: "Master the observation framework"
     },
     {
       id: "culture-playbook",
@@ -168,13 +158,11 @@ export default function Resources() {
       category: "Template",
       icon: BookOpen,
       description: "Jamie Notter's complete workbook for planning and executing culture change initiatives.",
-      outcome: "A complete roadmap for your culture transformation",
-      locked: true
+      outcome: "A complete roadmap for your culture transformation"
     }
   ];
 
-  // PREMIUM: Diagnostics - assessments that reveal insights
-  const premiumDiagnostics: ToolkitItem[] = [
+  const diagnostics: ToolkitItem[] = [
     {
       id: "maturity-assessment",
       title: "Culture Maturity Assessment",
@@ -183,8 +171,7 @@ export default function Resources() {
       category: "Diagnostic",
       icon: BookOpen,
       description: "Determine where your organization sits on the 6-level maturity scale.",
-      outcome: "Know exactly where to focus your culture change efforts",
-      locked: true
+      outcome: "Know exactly where to focus your culture change efforts"
     },
     {
       id: "hidden-patterns",
@@ -193,9 +180,8 @@ export default function Resources() {
       duration: "15 min",
       category: "Diagnostic",
       icon: BrainCircuit,
-      description: "Uncover the 12 common culture patterns that silently undermine organizations.",
-      outcome: "Identify the invisible forces blocking change",
-      locked: true
+      description: "Uncover the 8 common culture patterns that silently undermine organizations.",
+      outcome: "Identify the invisible forces blocking change"
     },
     {
       id: "network-analysis",
@@ -205,12 +191,13 @@ export default function Resources() {
       category: "Diagnostic",
       icon: Users,
       description: "Map who actually influences decisions versus the org chart.",
-      outcome: "Know who to align with for maximum impact",
-      locked: true
+      outcome: "Know who to align with for maximum impact"
     }
   ];
 
-  const renderToolkitCard = (item: ToolkitItem, showLogButton = true) => (
+  const allItems = [...experiments, ...templates, ...diagnostics];
+
+  const renderToolkitCard = (item: ToolkitItem) => (
     <Card 
       key={item.id} 
       className="flex flex-col border-2 border-primary/20 hover:border-primary shadow-none hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,0.8)] transition-all duration-200 group rounded-none bg-white"
@@ -220,7 +207,7 @@ export default function Resources() {
         <div className="flex justify-between items-start mb-2">
           <Badge 
             variant="secondary" 
-            className={`${item.locked ? 'bg-amber-100 text-amber-800' : 'bg-primary text-secondary'} hover:bg-primary font-mono rounded-none uppercase text-[10px] tracking-wider flex items-center gap-1`}
+            className="bg-primary text-secondary hover:bg-primary font-mono rounded-none uppercase text-[10px] tracking-wider flex items-center gap-1"
           >
             <item.icon className="h-3 w-3" />
             {item.type}
@@ -228,7 +215,7 @@ export default function Resources() {
           <span className="text-xs text-muted-foreground font-mono">{item.duration}</span>
         </div>
         <CardTitle className="font-mono text-lg leading-tight group-hover:text-primary transition-colors">
-          {item.locked && <Lock className="inline h-4 w-4 mr-2 text-amber-600" />}
+          {!hasSubscription && <Lock className="inline h-4 w-4 mr-2 text-muted-foreground" />}
           {item.title}
         </CardTitle>
       </CardHeader>
@@ -244,21 +231,7 @@ export default function Resources() {
         </div>
       </CardContent>
       <CardFooter className="pt-0 flex flex-col gap-2">
-        {item.locked && !hasSubscription ? (
-          <Button 
-            disabled={isLoading}
-            onClick={handleUnlock}
-            className="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white border-none rounded-none font-mono transition-colors"
-            data-testid={`button-unlock-${item.id}`}
-          >
-            {isLoading ? (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            ) : (
-              <Crown className="mr-2 h-4 w-4" />
-            )}
-            Unlock with Premium
-          </Button>
-        ) : item.locked && hasSubscription ? (
+        {hasSubscription ? (
           <div className="w-full space-y-2">
             <Button 
               className="w-full bg-primary hover:bg-primary/90 text-secondary rounded-none font-mono"
@@ -268,41 +241,30 @@ export default function Resources() {
               <Sparkles className="mr-2 h-4 w-4" />
               Start {item.type}
             </Button>
-            {showLogButton && (
-              <Button 
-                variant="outline"
-                onClick={() => handleLogToFieldNotes(item)}
-                className="w-full border-primary/30 text-primary hover:bg-primary/5 rounded-none font-mono text-xs"
-                data-testid={`button-log-${item.id}`}
-              >
-                <PenLine className="mr-2 h-3 w-3" />
-                Log to Field Notes
-              </Button>
-            )}
+            <Button 
+              variant="outline"
+              onClick={() => handleLogToFieldNotes(item)}
+              className="w-full border-primary/30 text-primary hover:bg-primary/5 rounded-none font-mono text-xs"
+              data-testid={`button-log-${item.id}`}
+            >
+              <PenLine className="mr-2 h-3 w-3" />
+              Log to Field Notes
+            </Button>
           </div>
         ) : (
-          <div className="w-full space-y-2">
-            <Link href={item.link || "/library"} className="w-full block" onClick={() => handleAccessItem(item)}>
-              <Button 
-                className="w-full bg-white border-2 border-primary hover:bg-primary hover:text-white text-primary rounded-none font-mono font-bold transition-colors"
-                data-testid={`button-access-${item.id}`}
-              >
-                <ArrowRight className="mr-2 h-4 w-4" />
-                Access {item.type}
-              </Button>
-            </Link>
-            {showLogButton && (
-              <Button 
-                variant="ghost"
-                onClick={() => handleLogToFieldNotes(item)}
-                className="w-full text-muted-foreground hover:text-primary hover:bg-primary/5 rounded-none font-mono text-xs"
-                data-testid={`button-log-${item.id}`}
-              >
-                <PenLine className="mr-2 h-3 w-3" />
-                Log to Field Notes
-              </Button>
+          <Button 
+            disabled={isLoading}
+            onClick={handleStartTrial}
+            className="w-full bg-primary hover:bg-primary/90 text-secondary rounded-none font-mono"
+            data-testid={`button-start-trial-${item.id}`}
+          >
+            {isLoading ? (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            ) : (
+              <Sparkles className="mr-2 h-4 w-4" />
             )}
-          </div>
+            Start Free Trial
+          </Button>
         )}
       </CardFooter>
     </Card>
@@ -313,12 +275,34 @@ export default function Resources() {
       <div className="mb-8 border-b border-dashed pb-6">
         <h1 className="font-mono text-3xl font-bold text-primary mb-2">Change Toolkit</h1>
         <p className="text-muted-foreground text-sm max-w-2xl">
-          Practical tools to turn your observations into action. Start with free quick-wins, then unlock premium diagnostics and experiments when you're ready to go deeper.
+          {hasSubscription 
+            ? "Your complete toolkit for driving culture change. Experiments, templates, and diagnostics to turn observations into action."
+            : "Start your 14-day free trial to access all experiments, templates, and diagnostics."}
         </p>
       </div>
 
+      {!hasSubscription && (
+        <div className="mb-8 bg-primary/5 border-2 border-primary p-6">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+            <div>
+              <h2 className="font-mono font-bold text-lg text-primary mb-1">Try Everything Free for 14 Days</h2>
+              <p className="text-sm text-muted-foreground">Full access to all tools, templates, and diagnostics. Cancel anytime.</p>
+            </div>
+            <Button 
+              onClick={handleStartTrial}
+              disabled={isLoading}
+              className="bg-primary text-secondary hover:bg-primary/90 font-mono font-bold rounded-none shrink-0"
+              data-testid="button-start-trial-banner"
+            >
+              {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
+              Start Free Trial
+            </Button>
+          </div>
+        </div>
+      )}
+
       <Tabs defaultValue="all" className="w-full">
-        <TabsList className="grid w-full grid-cols-5 rounded-none border-2 border-primary bg-transparent h-auto p-0 mb-8">
+        <TabsList className="grid w-full grid-cols-4 rounded-none border-2 border-primary bg-transparent h-auto p-0 mb-8">
           <TabsTrigger 
             value="all" 
             className="rounded-none font-mono text-xs py-3 data-[state=active]:bg-primary data-[state=active]:text-secondary"
@@ -347,17 +331,9 @@ export default function Resources() {
           >
             Diagnostics
           </TabsTrigger>
-          <TabsTrigger 
-            value="free" 
-            className="rounded-none font-mono text-xs py-3 data-[state=active]:bg-primary data-[state=active]:text-secondary"
-            data-testid="tab-free"
-          >
-            Free Only
-          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="all" className="space-y-10">
-          {/* Free Experiments Section */}
           <section>
             <div className="flex items-center gap-3 mb-4">
               <div className="bg-emerald-100 p-2 rounded-sm">
@@ -365,127 +341,63 @@ export default function Resources() {
               </div>
               <div>
                 <h2 className="font-mono text-xl font-bold text-primary">Experiments</h2>
-                <p className="text-xs text-muted-foreground">Try these proven culture shifts - no subscription required</p>
+                <p className="text-xs text-muted-foreground">Proven culture shifts you can try this week</p>
               </div>
-              <Badge className="bg-emerald-100 text-emerald-800 font-mono rounded-none ml-auto">
-                Free
-              </Badge>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {freeExperiments.map(item => renderToolkitCard(item))}
+              {experiments.map(item => renderToolkitCard(item))}
             </div>
           </section>
 
-          {/* Premium Templates Section */}
           <section>
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-3">
-                <div className="bg-amber-100 p-2 rounded-sm">
-                  <Layers className="h-5 w-5 text-amber-600" />
-                </div>
-                <div>
-                  <h2 className="font-mono text-xl font-bold text-primary">Templates & Guides</h2>
-                  <p className="text-xs text-muted-foreground">Professional frameworks and structured tools</p>
-                </div>
+            <div className="flex items-center gap-3 mb-4">
+              <div className="bg-amber-100 p-2 rounded-sm">
+                <Layers className="h-5 w-5 text-amber-600" />
               </div>
-              {!hasSubscription && (
-                <Badge className="bg-amber-100 text-amber-800 font-mono rounded-none">
-                  <Crown className="h-3 w-3 mr-1" /> Premium
-                </Badge>
-              )}
+              <div>
+                <h2 className="font-mono text-xl font-bold text-primary">Templates & Guides</h2>
+                <p className="text-xs text-muted-foreground">Professional frameworks and structured tools</p>
+              </div>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {premiumTemplates.map(item => renderToolkitCard(item))}
+              {templates.map(item => renderToolkitCard(item))}
             </div>
           </section>
 
-          {/* Premium Diagnostics Section */}
           <section>
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-3">
-                <div className="bg-purple-100 p-2 rounded-sm">
-                  <BrainCircuit className="h-5 w-5 text-purple-600" />
-                </div>
-                <div>
-                  <h2 className="font-mono text-xl font-bold text-primary">Diagnostics</h2>
-                  <p className="text-xs text-muted-foreground">Assessments that reveal where to focus</p>
-                </div>
+            <div className="flex items-center gap-3 mb-4">
+              <div className="bg-purple-100 p-2 rounded-sm">
+                <BrainCircuit className="h-5 w-5 text-purple-600" />
               </div>
-              {!hasSubscription && (
-                <Badge className="bg-amber-100 text-amber-800 font-mono rounded-none">
-                  <Crown className="h-3 w-3 mr-1" /> Premium
-                </Badge>
-              )}
+              <div>
+                <h2 className="font-mono text-xl font-bold text-primary">Diagnostics</h2>
+                <p className="text-xs text-muted-foreground">Assessments that reveal where to focus</p>
+              </div>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {premiumDiagnostics.map(item => renderToolkitCard(item))}
+              {diagnostics.map(item => renderToolkitCard(item))}
             </div>
           </section>
         </TabsContent>
 
-        <TabsContent value="free">
+        <TabsContent value="experiments">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {freeExperiments.map(item => renderToolkitCard(item))}
-          </div>
-        </TabsContent>
-
-        <TabsContent value="diagnostics">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {premiumDiagnostics.map(item => renderToolkitCard(item))}
+            {experiments.map(item => renderToolkitCard(item))}
           </div>
         </TabsContent>
 
         <TabsContent value="templates">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {premiumTemplates.map(item => renderToolkitCard(item))}
+            {templates.map(item => renderToolkitCard(item))}
           </div>
         </TabsContent>
 
-        <TabsContent value="experiments">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {freeExperiments.map(item => renderToolkitCard(item))}
+        <TabsContent value="diagnostics">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {diagnostics.map(item => renderToolkitCard(item))}
           </div>
         </TabsContent>
       </Tabs>
-
-      {/* Subscribe CTA for non-subscribers */}
-      {!hasSubscription && (
-        <section className="mt-12 bg-gradient-to-r from-primary to-primary/80 text-primary-foreground p-8 border-2 border-primary">
-          <div className="max-w-2xl mx-auto text-center">
-            <Crown className="h-10 w-10 mx-auto mb-4 text-secondary" />
-            <h2 className="text-2xl font-mono font-bold mb-3 text-secondary">
-              Unlock the Full Toolkit
-            </h2>
-            <p className="text-sm opacity-90 mb-6">
-              Get access to all diagnostics, experiments, and premium content. Join hundreds of culture change agents who are making real impact.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-3 justify-center">
-              <Button 
-                onClick={handleUnlock}
-                disabled={isLoading}
-                size="lg"
-                className="bg-secondary text-primary hover:bg-white font-mono font-bold rounded-none"
-                data-testid="button-subscribe-cta"
-              >
-                {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
-                Start Free Trial - $19/mo
-              </Button>
-              <Button 
-                variant="outline"
-                size="lg"
-                className="border-secondary text-secondary hover:bg-secondary/10 font-mono rounded-none"
-                onClick={() => setLocation('/deep-dive')}
-                data-testid="button-learn-more"
-              >
-                Learn More <ChevronRight className="ml-2 h-4 w-4" />
-              </Button>
-            </div>
-            <p className="text-[10px] mt-4 opacity-70 font-mono">
-              Cancel anytime. 14-day free trial included.
-            </p>
-          </div>
-        </section>
-      )}
     </Layout>
   );
 }
