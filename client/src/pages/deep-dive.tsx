@@ -3,7 +3,7 @@ import Layout from "@/components/layout";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Lock, BookOpen, Layers, Target, ArrowRight, ExternalLink, Loader2, Lightbulb, Sparkles, Download, FileText, Crown } from "lucide-react";
+import { Lock, BookOpen, Layers, Target, ArrowRight, ExternalLink, Loader2, Lightbulb, Sparkles, Download, FileText, Crown, Zap } from "lucide-react";
 import { redirectToCheckout, PRICE_IDS } from "@/lib/stripe";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
@@ -178,8 +178,175 @@ export default function DeepDive() {
                     <p className="text-sm text-muted-foreground">Tangible aspects: office design, software, dress code. Your "stuff" makes a statement about what is valued.</p>
                   </div>
                 </div>
+
+                <div className="mt-8 p-4 bg-primary/5 border-l-4 border-primary">
+                  <p className="text-sm font-medium text-primary mb-2">Key Insight</p>
+                  <p className="text-sm text-muted-foreground">
+                    Culture is not what's on your posters or in your handbook. It's what actually happens. When your stated values say "respect" but your top performer berates support staff without consequence, you've revealed what's truly valued: revenue over respect.
+                  </p>
+                </div>
               </CardContent>
             </Card>
+          </section>
+
+          {/* Section: Culture + Strategy */}
+          <section>
+            <div className="flex items-center gap-2 mb-4">
+              <Target className="h-6 w-6 text-primary" />
+              <h2 className="text-2xl font-bold font-mono text-primary">Culture + Strategy</h2>
+            </div>
+            <Card className="border-2 border-primary shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] rounded-none bg-white">
+              <CardContent className="p-8">
+                <div className="mb-6">
+                  <p className="text-lg text-muted-foreground leading-relaxed">
+                    You've heard "culture eats strategy for breakfast." That's only half right. Culture <em>can</em> derail strategy, but a great culture can't fix a bad strategy either. <strong className="text-primary">Culture and strategy must be aligned.</strong>
+                  </p>
+                </div>
+
+                <div className="bg-muted/30 p-6 border border-dashed border-primary/30 mb-6">
+                  <h3 className="font-mono font-bold text-primary mb-3">The Zappos Example</h3>
+                  <p className="text-sm text-muted-foreground mb-3">
+                    Zappos' legendary customer service culture wasn't an accident. In 2001, they made a <em>strategic</em> decision: go from $1M to $1B in sales in ten years by delivering WOW customer service. 
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    That's why every employee—regardless of job function—goes through customer service training and spends time on the phones. The culture directly serves the strategy.
+                  </p>
+                </div>
+
+                <div className="bg-muted/30 p-6 border border-dashed border-primary/30">
+                  <h3 className="font-mono font-bold text-primary mb-3">The Menlo Innovations Example</h3>
+                  <p className="text-sm text-muted-foreground mb-3">
+                    This software company uses pair programming and brings customers into their office regularly. These aren't feel-good policies—they're strategic moves that consistently bring success.
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    Their entire project management system is posted on the wall. Everyone can see everyone else's progress. Transparency isn't a value on a poster—it's how they make better software decisions "seven or eight moves out into the future."
+                  </p>
+                </div>
+
+                <div className="mt-6 p-4 bg-secondary/20 border border-secondary">
+                  <p className="text-sm font-medium text-primary">
+                    Bottom line: If you make a major change to strategy, you'll also need to change culture to match. They're two sides of the same coin.
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+          </section>
+
+          {/* Section: Changing Culture From Any Level */}
+          <section>
+            <div className="flex items-center gap-2 mb-4">
+              <Zap className="h-6 w-6 text-primary" />
+              <h2 className="text-2xl font-bold font-mono text-primary">Changing Culture From Any Level</h2>
+            </div>
+            <p className="mb-6 text-muted-foreground max-w-2xl">
+              You don't need "Chief" or "VP" in your title to shape culture. Culture is brought to life by <em>everyone's</em> words, behaviors, and assumptions—not just leadership's.
+            </p>
+            
+            <div className="grid md:grid-cols-2 gap-6">
+              <Card className="border border-primary shadow-sm rounded-none">
+                <CardHeader>
+                  <CardTitle className="font-mono text-lg flex items-center gap-2">
+                    <span className="bg-primary text-secondary w-6 h-6 flex items-center justify-center rounded-full text-xs">1</span>
+                    Run Experiments
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-muted-foreground mb-4">
+                    Florence Nightingale said: <strong>"Proceed until apprehended."</strong> Don't wait for permission. Craft small experiments that produce measurable results quickly.
+                  </p>
+                  <div className="bg-muted p-3 text-xs">
+                    <strong>Example:</strong> Start a weekly cross-functional troubleshooting meeting. When someone notices, show them the list of problems you've prevented. Leaders love results.
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="border border-primary shadow-sm rounded-none">
+                <CardHeader>
+                  <CardTitle className="font-mono text-lg flex items-center gap-2">
+                    <span className="bg-primary text-secondary w-6 h-6 flex items-center justify-center rounded-full text-xs">2</span>
+                    Make Culture Visible
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-muted-foreground mb-4">
+                    Many culture problems persist not because leaders don't "get it"—they simply <strong>don't see it</strong>. Your job: illuminate the bottlenecks.
+                  </p>
+                  <div className="bg-muted p-3 text-xs">
+                    <strong>Example:</strong> Point out in team meetings that one department requires approval for cross-functional work while others don't. Make the pattern visible.
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            <div className="mt-6 p-4 bg-primary/5 border-l-4 border-primary">
+              <p className="text-sm text-muted-foreground">
+                <strong className="text-primary">Remember:</strong> The only thing you control is your own behavior. Concentrate on making culture visible and demonstrating the value of new approaches. That's how you change culture from any level.
+              </p>
+            </div>
+          </section>
+
+          {/* Section: The Playbook Method */}
+          <section>
+            <div className="flex items-center gap-2 mb-4">
+              <FileText className="h-6 w-6 text-primary" />
+              <h2 className="text-2xl font-bold font-mono text-primary">The Playbook Method</h2>
+            </div>
+            <p className="mb-6 text-muted-foreground max-w-2xl">
+              Culture change isn't hard because people resist change. It's hard because we don't connect the dots clearly enough. Here's the three-step method:
+            </p>
+            
+            <div className="space-y-4">
+              <div className="flex items-start gap-4 p-6 border-2 border-primary bg-white">
+                <div className="shrink-0 w-12 h-12 flex items-center justify-center font-mono font-bold text-xl bg-primary text-secondary">
+                  1
+                </div>
+                <div>
+                  <h3 className="font-bold text-lg font-mono text-primary">Define the Current State</h3>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    Don't skip this. You need credibility. When you accurately describe patterns people recognize as true, they're more willing to listen to what you say next.
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-2 italic">
+                    "We value innovation in concept, but we don't tolerate failure in practice."
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-4 p-6 border-2 border-primary/50 bg-white">
+                <div className="shrink-0 w-12 h-12 flex items-center justify-center font-mono font-bold text-xl bg-primary/80 text-secondary">
+                  2
+                </div>
+                <div>
+                  <h3 className="font-bold text-lg font-mono text-primary">Show How It's Messing With Success</h3>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    Your current culture worked at some point—that's why it exists. Show what's different now. "What got you here won't get you there."
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-2 italic">
+                    "Our expert-based culture made sense when we were small. Now it creates bottlenecks and missed opportunities."
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-4 p-6 border-2 border-primary/30 bg-white">
+                <div className="shrink-0 w-12 h-12 flex items-center justify-center font-mono font-bold text-xl bg-primary/60 text-secondary">
+                  3
+                </div>
+                <div>
+                  <h3 className="font-bold text-lg font-mono text-primary">Write and Run Your Plays</h3>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    Identify specific processes, structures, and behaviors to change. Each play should clearly address the pattern you identified and generate measurable results.
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-2 italic">
+                    "Add a 'heads up' Slack channel where people proactively raise issues that might impact other teams."
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-6 p-4 bg-secondary/20 border border-secondary">
+              <p className="text-sm text-muted-foreground">
+                <strong className="text-primary">The COVID lesson:</strong> Organizations went 100% remote overnight after saying for years it was impossible. Why? Because the "why" was crystal clear—if we didn't, thousands would die. Your culture change needs that same clarity of purpose.
+              </p>
+            </div>
           </section>
 
           {/* Section 2: Maturity Model */}
