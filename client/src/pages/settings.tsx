@@ -6,7 +6,9 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Bell, Mail, Clock, CreditCard, User } from "lucide-react";
 import { usePersona } from "@/hooks/use-persona";
-import { redirectToCustomerPortal } from "@/lib/stripe";
+import { redirectToCustomerPortal, redirectToCheckout, PRICE_IDS } from "@/lib/stripe";
+import { useToast } from "@/hooks/use-toast";
+import { useQuery } from "@tanstack/react-query";
 
 export default function Settings() {
   const { persona } = usePersona();
@@ -14,13 +16,49 @@ export default function Settings() {
   const [weeklyDigest, setWeeklyDigest] = useState(true);
   const [promptTime, setPromptTime] = useState("09:00");
   const [isManagingSubscription, setIsManagingSubscription] = useState(false);
+  const { toast } = useToast();
+
+  const { data: subscriptionData } = useQuery({
+    queryKey: ["/api/subscription"],
+    queryFn: async () => {
+      const res = await fetch("/api/subscription", { credentials: "include" });
+      if (!res.ok) return null;
+      return res.json();
+    },
+  });
+
+  const isTrialing = subscriptionData?.trialInfo?.isTrialing;
+  const hasActiveSubscription = subscriptionData?.isSubscribed && !isTrialing;
 
   const handleManageSubscription = async () => {
     setIsManagingSubscription(true);
     try {
       await redirectToCustomerPortal();
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error opening customer portal:", error);
+      if (error?.message?.includes("400") || error?.message?.includes("No subscription")) {
+        toast({
+          title: "No active subscription",
+          description: "Subscribe to a plan first to manage your billing.",
+          variant: "destructive",
+        });
+      } else {
+        toast({
+          title: "Error",
+          description: "Unable to open billing portal. Please try again.",
+          variant: "destructive",
+        });
+      }
+      setIsManagingSubscription(false);
+    }
+  };
+
+  const handleSubscribe = async () => {
+    setIsManagingSubscription(true);
+    try {
+      await redirectToCheckout(PRICE_IDS.monthly);
+    } catch (error) {
+      console.error("Error starting checkout:", error);
       setIsManagingSubscription(false);
     }
   };
@@ -118,17 +156,43 @@ export default function Settings() {
               <CardDescription>Manage your billing and subscription</CardDescription>
             </CardHeader>
             <CardContent>
-              <Button 
-                onClick={handleManageSubscription}
-                disabled={isManagingSubscription}
-                className="w-full font-mono bg-primary text-secondary rounded-none hover:bg-primary/90"
-                data-testid="button-manage-subscription"
-              >
-                {isManagingSubscription ? "Opening..." : "Manage Subscription"}
-              </Button>
-              <p className="text-xs text-muted-foreground text-center mt-3">
-                Update payment method, view invoices, or cancel subscription
-              </p>
+              {isTrialing && (
+                <div className="mb-4 p-3 bg-amber-50 border border-amber-200 rounded-sm">
+                  <p className="text-sm text-amber-800">
+                    You're on a free trial with {subscriptionData?.trialInfo?.daysRemaining || 0} days remaining.
+                  </p>
+                </div>
+              )}
+              
+              {hasActiveSubscription ? (
+                <>
+                  <Button 
+                    onClick={handleManageSubscription}
+                    disabled={isManagingSubscription}
+                    className="w-full font-mono bg-primary text-secondary rounded-none hover:bg-primary/90"
+                    data-testid="button-manage-subscription"
+                  >
+                    {isManagingSubscription ? "Opening..." : "Manage Subscription"}
+                  </Button>
+                  <p className="text-xs text-muted-foreground text-center mt-3">
+                    Update payment method, view invoices, or cancel subscription
+                  </p>
+                </>
+              ) : (
+                <>
+                  <Button 
+                    onClick={handleSubscribe}
+                    disabled={isManagingSubscription}
+                    className="w-full font-mono bg-primary text-secondary rounded-none hover:bg-primary/90"
+                    data-testid="button-subscribe"
+                  >
+                    {isManagingSubscription ? "Opening..." : "Subscribe Now"}
+                  </Button>
+                  <p className="text-xs text-muted-foreground text-center mt-3">
+                    $19/month or $199/year for full access
+                  </p>
+                </>
+              )}
             </CardContent>
           </Card>
         </div>
