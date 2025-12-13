@@ -221,7 +221,6 @@ export default function Journal() {
     } catch (error: any) {
       const isAuthError = error?.message?.includes('401') || error?.message?.includes('Unauthorized');
       if (isAuthError) {
-        // Preserve notes before redirecting to login
         localStorage.setItem('journal_draft', JSON.stringify({
           observation, hypothesis, stuff, playbook, category, tags, entryType
         }));
@@ -230,9 +229,6 @@ export default function Journal() {
           description: "Please log in to save your field notes. Your draft will be preserved.",
           variant: "destructive",
         });
-        setTimeout(() => {
-          window.location.href = "/api/login";
-        }, 1500);
       } else {
         toast({
           title: "Error saving",

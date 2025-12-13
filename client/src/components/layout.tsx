@@ -6,6 +6,7 @@ import { usePersona } from "@/hooks/use-persona";
 import { useWalkthrough, WalkthroughOverlay, WalkthroughTrigger } from "@/components/walkthrough";
 import { useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
+import { SignInButton, SignOutButton, UserButton } from "@clerk/clerk-react";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const [location, setLocation] = useLocation();
@@ -165,21 +166,21 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           {isAuthenticated ? (
             <div className="mb-4 p-3 bg-muted/50 border border-border">
               <div className="flex items-center gap-2 mb-2">
-                <User className="h-4 w-4 text-primary" />
-                <span className="text-sm font-medium truncate">{(user as any)?.username || 'User'}</span>
+                <UserButton afterSignOutUrl="/" />
+                <span className="text-sm font-medium truncate">{(user as any)?.firstName || (user as any)?.email || 'User'}</span>
               </div>
-              <a href="/api/logout">
+              <SignOutButton>
                 <Button variant="outline" size="sm" className="w-full text-xs font-mono" data-testid="button-logout">
                   <LogOut className="h-3 w-3 mr-2" /> Log Out
                 </Button>
-              </a>
+              </SignOutButton>
             </div>
           ) : (
-            <a href="/api/login" className="block mb-4">
-              <Button className="w-full font-mono" data-testid="button-login">
+            <SignInButton mode="modal">
+              <Button className="w-full font-mono mb-4" data-testid="button-login">
                 <LogIn className="h-4 w-4 mr-2" /> Log In / Sign Up
               </Button>
-            </a>
+            </SignInButton>
           )}
           <div className="mb-4">
             <WalkthroughTrigger onClick={walkthrough.startWalkthrough} />
@@ -239,17 +240,20 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         
         <div className="flex items-center gap-2">
           {isAuthenticated ? (
-            <a href="/api/logout">
-              <Button variant="ghost" size="sm" className="text-xs font-mono">
-                <LogOut className="h-4 w-4" />
-              </Button>
-            </a>
+            <div className="flex items-center gap-2">
+              <UserButton afterSignOutUrl="/" />
+              <SignOutButton>
+                <Button variant="ghost" size="sm" className="text-xs font-mono">
+                  <LogOut className="h-4 w-4" />
+                </Button>
+              </SignOutButton>
+            </div>
           ) : (
-            <a href="/api/login">
+            <SignInButton mode="modal">
               <Button size="sm" className="text-xs font-mono">
                 <LogIn className="h-4 w-4 mr-1" /> Login
               </Button>
-            </a>
+            </SignInButton>
           )}
         </div>
       </div>

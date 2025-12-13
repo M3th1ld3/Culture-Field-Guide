@@ -19,7 +19,7 @@ export async function redirectToCheckout(priceId: string): Promise<void> {
     }
   } catch (error: any) {
     if (error.message?.includes("401")) {
-      window.location.href = "/api/login";
+      throw new Error("Please sign in to continue with checkout");
     } else {
       throw error;
     }
@@ -35,7 +35,7 @@ export async function redirectToCustomerPortal(): Promise<void> {
     }
   } catch (error: any) {
     if (error.message?.includes("401")) {
-      window.location.href = "/api/login";
+      throw new Error("Please sign in to access the billing portal");
     } else {
       throw error;
     }
