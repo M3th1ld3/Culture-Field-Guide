@@ -245,6 +245,7 @@ export default function Library() {
                           isSaved={savedIds.has(item.id)}
                           onToggleSave={() => toggleSave(item.id)}
                           onCategoryClick={setActiveCategory}
+                          onTagClick={(tag) => setSearchQuery(tag)}
                         />
                       ))}
                     </div>
@@ -263,6 +264,7 @@ export default function Library() {
                     isSaved={savedIds.has(item.id)}
                     onToggleSave={() => toggleSave(item.id)}
                     onCategoryClick={setActiveCategory}
+                    onTagClick={(tag) => setSearchQuery(tag)}
                   />
                 ))}
               </div>
@@ -274,13 +276,14 @@ export default function Library() {
   );
 }
 
-function ContentCard({ item, expanded, onToggle, isSaved, onToggleSave, onCategoryClick }: { 
+function ContentCard({ item, expanded, onToggle, isSaved, onToggleSave, onCategoryClick, onTagClick }: { 
   item: ContentItem; 
   expanded: boolean; 
   onToggle: () => void;
   isSaved: boolean;
   onToggleSave: () => void;
   onCategoryClick: (category: string) => void;
+  onTagClick: (tag: string) => void;
 }) {
   const config = categoryConfig[item.category as ContentCategory];
   const { toast } = useToast();
@@ -404,7 +407,16 @@ function ContentCard({ item, expanded, onToggle, isSaved, onToggleSave, onCatego
         {expanded && item.tags && item.tags.length > 0 && (
           <div className="mt-4 flex flex-wrap gap-1">
             {item.tags.map((tag) => (
-              <Badge key={tag} variant="secondary" className="rounded-none text-[10px]">
+              <Badge 
+                key={tag} 
+                variant="secondary" 
+                className="rounded-none text-[10px] cursor-pointer hover:bg-primary hover:text-secondary transition-colors"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onTagClick(tag);
+                }}
+                data-testid={`tag-${tag}`}
+              >
                 {tag}
               </Badge>
             ))}
