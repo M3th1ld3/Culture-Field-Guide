@@ -33,13 +33,13 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       accent: "text-secondary",
       icon: Terminal,
       items: [
+        { icon: LayoutDashboard, label: "Overview", href: "/" },
         { icon: BookOpen, label: "Deep Dive", href: "/deep-dive" },
         { icon: Terminal, label: "Field Notes", href: "/journal", primary: true },
         { icon: Crosshair, label: "Impact Tracker", href: "/tracker" },
         { icon: Library, label: "Content Library", href: "/library" },
         { icon: Bookmark, label: "Saved Items", href: "/saved" },
         { icon: FileCode, label: "Change Toolkit", href: "/resources" },
-        { icon: LayoutDashboard, label: "Overview", href: "/" },
         { icon: Settings, label: "Settings", href: "/settings" },
       ]
     },
@@ -50,13 +50,13 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       icon: Zap,
       font: "font-sans",
       items: [
+        { icon: LayoutDashboard, label: "Overview", href: "/" },
         { icon: BookOpen, label: "The Science", href: "/deep-dive" },
         { icon: Zap, label: "Field Notes", href: "/journal", primary: true },
         { icon: Crosshair, label: "Impact Tracker", href: "/tracker" },
         { icon: Library, label: "Content Library", href: "/library" },
         { icon: Bookmark, label: "Saved Items", href: "/saved" },
         { icon: FileCode, label: "Change Toolkit", href: "/resources" },
-        { icon: LayoutDashboard, label: "Overview", href: "/" },
         { icon: Settings, label: "Settings", href: "/settings" },
       ]
     },
@@ -67,13 +67,13 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       icon: Briefcase,
       font: "font-sans",
       items: [
+        { icon: LayoutDashboard, label: "Overview", href: "/" },
         { icon: BookOpen, label: "Frameworks", href: "/deep-dive" },
         { icon: Briefcase, label: "Field Notes", href: "/journal", primary: true },
         { icon: Crosshair, label: "Impact Tracker", href: "/tracker" },
         { icon: Library, label: "Content Library", href: "/library" },
         { icon: Bookmark, label: "Saved Items", href: "/saved" },
         { icon: FileCode, label: "Change Toolkit", href: "/resources" },
-        { icon: LayoutDashboard, label: "Overview", href: "/" },
         { icon: Settings, label: "Settings", href: "/settings" },
       ]
     }
@@ -116,10 +116,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                     const Icon = item.icon;
                     const isActive = location === item.href;
                     const isPrimary = (item as any).primary;
-                    const isSecondary = item.label === "Overview" || item.label === "Settings";
+                    const isSecondary = item.label === "Settings";
                     return (
                     <div key={item.href}>
-                      {index === config.items.length - 2 && (
+                      {index === config.items.length - 1 && (
                         <div className="border-t border-dashed border-muted-foreground/20 my-3" />
                       )}
                       <Link href={item.href}>
