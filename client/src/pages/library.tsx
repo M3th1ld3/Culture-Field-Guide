@@ -411,7 +411,7 @@ function ContentCard({ item, expanded, onToggle, isSaved, onToggleSave, onCatego
           </div>
         )}
 
-        {expanded && item.upsellLink && item.upsellLink !== "/deep-dive" && (
+        {expanded && item.upsellLink && !item.upsellLink.startsWith("/deep-dive") && (
           <Link href={item.upsellLink}>
             <div 
               className="mt-4 p-3 bg-secondary/20 border border-secondary flex items-center justify-between group hover:bg-secondary/30 transition-colors"
