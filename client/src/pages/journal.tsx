@@ -636,36 +636,38 @@ export default function Journal() {
                 </div>
               </div>
 
-              <div className="flex justify-end gap-4">
+              <div className="flex flex-col sm:flex-row justify-between gap-4">
                 <Button 
-                  variant="ghost" 
+                  variant="outline" 
                   onClick={() => setShowImpactStep(false)}
-                  className="text-muted-foreground font-mono"
+                  className="font-mono border-2 border-primary/50 hover:border-primary"
                   data-testid="button-back"
                 >
-                  Back to Notes
+                  ← Back to Notes
                 </Button>
-                <Button 
-                  variant="ghost" 
-                  onClick={handleDiscard}
-                  className="text-muted-foreground font-mono hover:bg-destructive/10 hover:text-destructive"
-                  data-testid="button-discard-impact"
-                >
-                  Discard
-                </Button>
-                <Button 
-                  size="lg" 
-                  onClick={handleSave}
-                  disabled={isSaving}
-                  className="bg-primary hover:bg-primary/90 text-white min-w-[150px] shadow-[4px_4px_0px_0px_rgba(0,0,0,0.2)] rounded-none font-mono font-bold border-2 border-transparent hover:border-secondary"
-                  data-testid="button-save"
-                >
-                  {isSaving ? (
-                    <>Saving...</>
-                  ) : (
-                    <><Save className="mr-2 h-4 w-4" /> Commit to Database</>
-                  )}
-                </Button>
+                <div className="flex gap-4 justify-end">
+                  <Button 
+                    variant="ghost" 
+                    onClick={handleDiscard}
+                    className="text-muted-foreground font-mono hover:bg-destructive/10 hover:text-destructive"
+                    data-testid="button-discard-impact"
+                  >
+                    Discard
+                  </Button>
+                  <Button 
+                    size="lg" 
+                    onClick={handleSave}
+                    disabled={isSaving}
+                    className="bg-primary hover:bg-primary/90 text-white min-w-[150px] shadow-[4px_4px_0px_0px_rgba(0,0,0,0.2)] rounded-none font-mono font-bold border-2 border-transparent hover:border-secondary"
+                    data-testid="button-save"
+                  >
+                    {isSaving ? (
+                      <>Saving...</>
+                    ) : (
+                      <><Save className="mr-2 h-4 w-4" /> Commit to Database</>
+                    )}
+                  </Button>
+                </div>
               </div>
             </>
           )}
