@@ -393,10 +393,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/daily-prompt', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.auth.userId;
+      
+      // Ensure user exists in database before tracking views
+      let user = await storage.getUser(userId);
+      if (!user) {
+        await syncUserToDatabase(userId);
+      }
+      
       const prompt = await storage.getDailyPrompt(userId);
       
       if (prompt) {
-        await storage.markContentViewed(userId, prompt.id);
+        try {
+          await storage.markContentViewed(userId, prompt.id);
+        } catch (viewError) {
+          // Non-critical: don't fail if tracking view fails
+          console.warn("Failed to track content view:", viewError);
+        }
       }
       
       res.json(prompt || null);
