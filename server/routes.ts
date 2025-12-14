@@ -1,27 +1,21 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { setupClerkAuth, isAuthenticated, syncUserToDatabase } from "./clerkAuth";
+import { setupAuth, isAuthenticated } from "./replitAuth";
 import { insertJournalEntrySchema, insertExperimentSchema, insertEmailLeadSchema } from "@shared/schema";
 import { stripeService } from "./stripeService";
 import { getStripePublishableKey } from "./stripeClient";
 import path from "path";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Setup Clerk authentication
-  setupClerkAuth(app);
+  // Setup Replit authentication
+  await setupAuth(app);
 
   // Auth routes
   app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.auth.userId;
-      let user = await storage.getUser(userId);
-      
-      if (!user) {
-        await syncUserToDatabase(userId);
-        user = await storage.getUser(userId);
-      }
-      
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
       res.json(user);
     } catch (error) {
       console.error("Error fetching user:", error);
@@ -32,7 +26,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Persona routes
   app.post('/api/persona', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.auth.userId;
+      const userId = req.user.claims.sub;
       const { persona } = req.body;
       
       if (!persona || !['Hacker', 'Catalyst', 'Agent'].includes(persona)) {
@@ -50,7 +44,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Journal routes
   app.get('/api/journal', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.auth.userId;
+      const userId = req.user.claims.sub;
       const entries = await storage.getJournalEntries(userId);
       res.json(entries);
     } catch (error) {
@@ -61,7 +55,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/journal', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.auth.userId;
+      const userId = req.user.claims.sub;
       console.log("Creating journal entry for user:", userId);
       console.log("Request body:", JSON.stringify(req.body, null, 2));
       
@@ -89,7 +83,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Ensure user owns this entry
-      const userId = req.auth.userId;
+      const userId = req.user.claims.sub;
       if (entry.userId !== userId) {
         return res.status(403).json({ message: "Forbidden" });
       }
@@ -104,7 +98,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Tracker routes
   app.get('/api/tracker-summary', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.auth.userId;
+      const userId = req.user.claims.sub;
       const summary = await storage.getTrackerSummary(userId);
       res.json(summary);
     } catch (error) {
@@ -116,7 +110,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Experiment routes
   app.get('/api/experiments', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.auth.userId;
+      const userId = req.user.claims.sub;
       const experiments = await storage.getExperiments(userId);
       res.json(experiments);
     } catch (error) {
@@ -127,7 +121,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/experiments', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.auth.userId;
+      const userId = req.user.claims.sub;
       const validatedExperiment = insertExperimentSchema.parse({
         ...req.body,
         userId,
@@ -151,7 +145,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Ensure user owns this experiment
-      const userId = req.auth.userId;
+      const userId = req.user.claims.sub;
       if (experiment.userId !== userId) {
         return res.status(403).json({ message: "Forbidden" });
       }
@@ -187,7 +181,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.json({ subscription: null, disabled: true });
       }
       
-      const userId = req.auth.userId;
+      const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
       
       // Check for local trial first (no Stripe needed for first 14 days)
@@ -243,7 +237,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Start a local trial (no Stripe required)
   app.post('/api/start-trial', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.auth.userId;
+      const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
       
       // Check if user already has a trial or subscription
@@ -271,7 +265,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       return res.status(503).json({ message: "Payments temporarily unavailable", disabled: true });
     }
     try {
-      const userId = req.auth.userId;
+      const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
       const { priceId } = req.body;
 
@@ -305,7 +299,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       return res.status(503).json({ message: "Billing portal temporarily unavailable", disabled: true });
     }
     try {
-      const userId = req.auth.userId;
+      const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
 
       if (!user?.stripeCustomerId) {
@@ -327,7 +321,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Secure premium content download route
   app.get('/api/download/premium/:filename', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.auth.userId;
+      const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
       const filename = req.params.filename;
 
@@ -460,13 +454,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/daily-prompt', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.auth.userId;
-      
-      // Ensure user exists in database before tracking views
-      let user = await storage.getUser(userId);
-      if (!user) {
-        await syncUserToDatabase(userId);
-      }
+      const userId = req.user.claims.sub;
       
       const prompt = await storage.getDailyPrompt(userId);
       
@@ -500,7 +488,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/content/:id/save', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.auth.userId;
+      const userId = req.user.claims.sub;
       const contentId = parseInt(req.params.id);
       
       const alreadySaved = await storage.isContentSaved(userId, contentId);
@@ -518,7 +506,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.delete('/api/content/:id/save', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.auth.userId;
+      const userId = req.user.claims.sub;
       const contentId = parseInt(req.params.id);
       
       await storage.unsaveContent(userId, contentId);
@@ -531,7 +519,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/saved-content', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.auth.userId;
+      const userId = req.user.claims.sub;
       const saved = await storage.getUserSavedContent(userId);
       res.json({ data: saved });
     } catch (error) {

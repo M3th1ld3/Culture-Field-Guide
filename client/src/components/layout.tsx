@@ -6,8 +6,8 @@ import { usePersona } from "@/hooks/use-persona";
 import { useWalkthrough, WalkthroughOverlay, WalkthroughTrigger } from "@/components/walkthrough";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
-import { SignInButton, SignOutButton, UserButton } from "@clerk/clerk-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   Dialog,
   DialogContent,
@@ -46,6 +46,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       const response = await fetch('/api/start-trial', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
       });
       if (response.ok) {
         setShowTrialDialog(false);
@@ -220,21 +221,30 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           {isAuthenticated ? (
             <div className="mb-4 p-3 bg-muted/50 border border-border">
               <div className="flex items-center gap-2 mb-2">
-                <UserButton afterSignOutUrl="/" />
+                <Avatar className="h-8 w-8">
+                  <AvatarImage src={(user as any)?.profileImageUrl} />
+                  <AvatarFallback><User className="h-4 w-4" /></AvatarFallback>
+                </Avatar>
                 <span className="text-sm font-medium truncate">{(user as any)?.firstName || (user as any)?.email || 'User'}</span>
               </div>
-              <SignOutButton>
-                <Button variant="outline" size="sm" className="w-full text-xs font-mono" data-testid="button-logout">
-                  <LogOut className="h-3 w-3 mr-2" /> Log Out
-                </Button>
-              </SignOutButton>
+              <Button 
+                variant="outline" 
+                size="sm" 
+                className="w-full text-xs font-mono" 
+                data-testid="button-logout"
+                onClick={() => window.location.href = '/api/logout'}
+              >
+                <LogOut className="h-3 w-3 mr-2" /> Log Out
+              </Button>
             </div>
           ) : (
-            <SignInButton mode="modal">
-              <Button className="w-full font-mono mb-4" data-testid="button-login">
-                <LogIn className="h-4 w-4 mr-2" /> Log In / Sign Up
-              </Button>
-            </SignInButton>
+            <Button 
+              className="w-full font-mono mb-4" 
+              data-testid="button-login"
+              onClick={() => window.location.href = '/api/login'}
+            >
+              <LogIn className="h-4 w-4 mr-2" /> Log In / Sign Up
+            </Button>
           )}
           <div className="mb-4">
             <WalkthroughTrigger onClick={walkthrough.startWalkthrough} />
@@ -295,19 +305,27 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <div className="flex items-center gap-2">
           {isAuthenticated ? (
             <div className="flex items-center gap-2">
-              <UserButton afterSignOutUrl="/" />
-              <SignOutButton>
-                <Button variant="ghost" size="sm" className="text-xs font-mono">
-                  <LogOut className="h-4 w-4" />
-                </Button>
-              </SignOutButton>
+              <Avatar className="h-8 w-8">
+                <AvatarImage src={(user as any)?.profileImageUrl} />
+                <AvatarFallback><User className="h-4 w-4" /></AvatarFallback>
+              </Avatar>
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                className="text-xs font-mono"
+                onClick={() => window.location.href = '/api/logout'}
+              >
+                <LogOut className="h-4 w-4" />
+              </Button>
             </div>
           ) : (
-            <SignInButton mode="modal">
-              <Button size="sm" className="text-xs font-mono">
-                <LogIn className="h-4 w-4 mr-1" /> Login
-              </Button>
-            </SignInButton>
+            <Button 
+              size="sm" 
+              className="text-xs font-mono"
+              onClick={() => window.location.href = '/api/login'}
+            >
+              <LogIn className="h-4 w-4 mr-1" /> Login
+            </Button>
           )}
         </div>
       </div>

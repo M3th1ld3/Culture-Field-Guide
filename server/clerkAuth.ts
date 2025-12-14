@@ -12,7 +12,12 @@ export const isAuthenticated: RequestHandler = async (req, res, next) => {
   const auth = getAuth(req);
   
   if (!auth.userId) {
-    console.log('Clerk auth failed - no userId. Session token present:', !!req.headers.authorization || !!req.cookies?.__session);
+    const hasAuthHeader = !!req.headers.authorization;
+    const hasSessionCookie = !!req.cookies?.__session;
+    console.log('Clerk auth failed - no userId. Auth header:', hasAuthHeader, ', Session cookie:', hasSessionCookie);
+    if (hasAuthHeader) {
+      console.log('Auth header value (first 50 chars):', req.headers.authorization?.substring(0, 50));
+    }
     return res.status(401).json({ message: "Unauthorized" });
   }
 

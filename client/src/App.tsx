@@ -24,8 +24,6 @@ function Router() {
   const { persona } = usePersona();
   const [location, setLocation] = useLocation();
 
-  // Simple redirect logic for prototype
-  // Allow access to privacy/terms without persona
   const publicPaths = ["/quiz", "/privacy", "/terms"];
   useEffect(() => {
     if (!persona && !publicPaths.includes(location)) {
