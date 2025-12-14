@@ -5,6 +5,7 @@ import { setupAuth, isAuthenticated } from "./replitAuth";
 import { insertJournalEntrySchema, insertExperimentSchema, insertEmailLeadSchema } from "@shared/schema";
 import { stripeService } from "./stripeService";
 import { getStripePublishableKey } from "./stripeClient";
+import { sendToolkitRequestNotification } from "./resendClient";
 import path from "path";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -564,6 +565,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching toolkit usage:", error);
       res.status(500).json({ message: "Failed to fetch toolkit usage" });
+    }
+  });
+
+  // Toolkit access request - notify Jamie when user requests templates/diagnostics
+  app.post('/api/toolkit/request-access', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      const { itemId, itemTitle, itemType } = req.body;
+      
+      if (!itemId || !itemTitle || !itemType) {
+        return res.status(400).json({ message: "Missing required fields" });
+      }
+      
+      const userEmail = user?.email || 'unknown';
+      
+      // Send email notification to Jamie
+      await sendToolkitRequestNotification(userEmail, itemId, itemTitle, itemType);
+      
+      // Also track this interaction
+      await storage.trackToolkitInteraction(itemId, 'click');
+      
+      res.json({ success: true, message: "Request sent successfully" });
+    } catch (error) {
+      console.error("Error processing toolkit request:", error);
+      res.status(500).json({ message: "Failed to process request" });
     }
   });
 

@@ -268,7 +268,7 @@ export default function Resources() {
         </div>
       </CardContent>
       <CardFooter className="pt-0 flex flex-col gap-2">
-        {hasSubscription && (
+        {hasSubscription ? (
           <div className="w-full space-y-2">
             <Button 
               className="w-full bg-primary hover:bg-primary/90 text-secondary rounded-none font-mono"
@@ -288,6 +288,20 @@ export default function Resources() {
               Log to Field Notes
             </Button>
           </div>
+        ) : item.category === 'Experiment' ? (
+          <p className="text-xs text-muted-foreground text-center italic">
+            Subscribe to start experiments
+          </p>
+        ) : (
+          <Button 
+            variant="outline"
+            onClick={() => handleAccessItem(item)}
+            className="w-full border-primary/30 text-primary hover:bg-primary/5 rounded-none font-mono text-xs"
+            data-testid={`button-request-${item.id}`}
+          >
+            <ArrowRight className="mr-2 h-3 w-3" />
+            Request Access
+          </Button>
         )}
       </CardFooter>
     </Card>
