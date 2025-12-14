@@ -73,8 +73,33 @@ export default function Resources() {
     }
   };
 
-  const handleAccessItem = (item: ToolkitItem) => {
+  const handleAccessItem = async (item: ToolkitItem) => {
     trackToolkitAction(item.id, 'click');
+    
+    if (item.category === 'Experiment') {
+      // Experiments go to Field Notes with a structured prompt
+      const prompt = `## Experiment: ${item.title}\n\n**Duration:** ${item.duration}\n**Goal:** ${item.outcome}\n\n### Instructions:\n${item.description}\n\n---\n\n### My Observations:\n\n**Day 1:**\n`;
+      localStorage.setItem('fieldnotes_prefill', prompt);
+      setLocation('/journal');
+    } else {
+      // Templates and Diagnostics - request access (notify Jamie)
+      try {
+        await fetch('/api/toolkit/request-access', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ 
+            itemId: item.id, 
+            itemTitle: item.title,
+            itemType: item.type 
+          }),
+        });
+        alert(`Thanks! Jamie will send you the ${item.title} directly. Check your email soon.`);
+      } catch (error) {
+        console.error("Request failed:", error);
+        alert("Something went wrong. Please try again.");
+      }
+    }
   };
 
   const handleLogToFieldNotes = (item: ToolkitItem) => {
