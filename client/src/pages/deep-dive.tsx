@@ -83,8 +83,13 @@ export default function DeepDive() {
     setLoading(true);
     try {
       await redirectToCheckout(plan === 'monthly' ? PRICE_IDS.monthly : PRICE_IDS.annual);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Checkout error:", error);
+      toast({
+        title: "Error",
+        description: error?.message || "Unable to start checkout. Please try again.",
+        variant: "destructive",
+      });
       setLoading(false);
     }
   };

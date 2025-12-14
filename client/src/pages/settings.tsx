@@ -57,8 +57,13 @@ export default function Settings() {
     setIsManagingSubscription(true);
     try {
       await redirectToCheckout(PRICE_IDS.monthly);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error starting checkout:", error);
+      toast({
+        title: "Error",
+        description: error?.message || "Unable to start checkout. Please try again.",
+        variant: "destructive",
+      });
       setIsManagingSubscription(false);
     }
   };
