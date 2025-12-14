@@ -56,7 +56,7 @@ export async function sendToolkitRequestNotification(
     
     await client.emails.send({
       from: fromEmail,
-      to: 'jamie@propelfwd.com',
+      to: 'jamie@jamienotter.com',
       subject: `[Culture Field Guide] ${itemType} Request: ${itemTitle}`,
       html: `
         <h2>New Toolkit Item Request</h2>
