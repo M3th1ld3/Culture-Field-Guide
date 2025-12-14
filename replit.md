@@ -9,7 +9,7 @@ A daily journal and toolkit app for employees who want to change their workplace
 
 ## Current State
 - Full-stack React + Express app with PostgreSQL database
-- Clerk authentication for user accounts (supports social login - Google, GitHub, etc.)
+- Replit Auth for user accounts (OIDC-based authentication)
 - Persona-based UI customization (Hacker, Catalyst, Agent archetypes)
 - Core pages: Dashboard, Field Notes (journal), Deep Dive (frameworks), Tracker, Resources
 
@@ -22,10 +22,11 @@ A daily journal and toolkit app for employees who want to change their workplace
 
 ## Architecture
 - **Frontend:** React + Vite, TailwindCSS, shadcn/ui components, Wouter routing
-- **Backend:** Express.js with Clerk authentication (@clerk/express)
+- **Backend:** Express.js with Replit Auth (passport OIDC)
 - **Database:** PostgreSQL with Drizzle ORM
-- **Key Tables:** users, sessions, journal_entries, experiments
-- **Auth:** Clerk (@clerk/clerk-react on frontend, @clerk/express on backend)
+- **Email:** Resend for transactional emails (toolkit access requests)
+- **Key Tables:** users, sessions, journal_entries, experiments, toolkit_usage
+- **Auth:** Replit Auth (OIDC-based, session cookies)
 
 ## User Preferences
 - "Corporate Brutalist" aesthetic with softer, approachable language
@@ -83,3 +84,23 @@ A daily journal and toolkit app for employees who want to change their workplace
     - POST /api/start-trial endpoint starts a no-card trial
     - Stripe checkout only needed when trial ends or user wants to subscribe early
   - Single trial popup on login (no banners cluttering the UI)
+- December 2024: Migrated from Clerk back to Replit Auth
+  - Simpler authentication flow with OIDC
+  - Login/logout via /api/login and /api/logout routes
+  - Session-based auth with secure cookies
+- December 2024: Fixed Stripe subscription button with proper error handling
+- December 2024: Toolkit page improvements
+  - Experiments redirect to Field Notes with structured prompts
+  - Templates/Diagnostics show "Request Access" for non-subscribers
+  - Clicking Request Access sends email notification to jamie@jamienotter.com via Resend
+  - Single CTA at bottom instead of trial buttons on every card
+- December 2024: Fixed persona persistence
+  - Persona now saves to database when set via quiz
+  - Loads from user profile on page refresh
+  - All three paths (Hacker, Catalyst, Agent) persist correctly
+
+## Phase 2 Roadmap
+- Push notifications for daily prompts (browser + mobile PWA)
+- Interactive diagnostic assessments
+- PDF downloads for templates (once content is ready)
+- Email-based daily prompt delivery
