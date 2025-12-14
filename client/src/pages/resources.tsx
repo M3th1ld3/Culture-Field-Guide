@@ -40,11 +40,16 @@ export default function Resources() {
   const hasSubscription = subscriptionStatus === 'active' || subscriptionStatus === 'trialing';
 
   const handleStartTrial = async () => {
+    if (!isAuthenticated) {
+      window.location.href = '/api/login';
+      return;
+    }
     setIsLoading(true);
     try {
       const response = await fetch('/api/start-trial', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
       });
       if (response.ok) {
         queryClient.invalidateQueries({ queryKey: ['/api/subscription'] });
@@ -238,7 +243,7 @@ export default function Resources() {
         </div>
       </CardContent>
       <CardFooter className="pt-0 flex flex-col gap-2">
-        {hasSubscription ? (
+        {hasSubscription && (
           <div className="w-full space-y-2">
             <Button 
               className="w-full bg-primary hover:bg-primary/90 text-secondary rounded-none font-mono"
@@ -258,20 +263,6 @@ export default function Resources() {
               Log to Field Notes
             </Button>
           </div>
-        ) : (
-          <Button 
-            disabled={isLoading}
-            onClick={handleStartTrial}
-            className="w-full bg-primary hover:bg-primary/90 text-secondary rounded-none font-mono"
-            data-testid={`button-start-trial-${item.id}`}
-          >
-            {isLoading ? (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            ) : (
-              <Sparkles className="mr-2 h-4 w-4" />
-            )}
-            Start Free Trial
-          </Button>
         )}
       </CardFooter>
     </Card>
@@ -385,6 +376,31 @@ export default function Resources() {
           </div>
         </TabsContent>
       </Tabs>
+
+      {!hasSubscription && (
+        <div className="mt-12 border-2 border-primary bg-primary/5 p-8 text-center">
+          <Crown className="h-10 w-10 text-primary mx-auto mb-4" />
+          <h3 className="font-mono text-xl font-bold text-primary mb-2">
+            Unlock Your Full Toolkit
+          </h3>
+          <p className="text-muted-foreground mb-6 max-w-md mx-auto">
+            Start your 14-day free trial to access all experiments, templates, and diagnostics. No credit card required.
+          </p>
+          <Button
+            onClick={handleStartTrial}
+            disabled={isLoading}
+            className="bg-primary hover:bg-primary/90 text-secondary rounded-none font-mono px-8"
+            data-testid="button-start-trial-cta"
+          >
+            {isLoading ? (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            ) : (
+              <Sparkles className="mr-2 h-4 w-4" />
+            )}
+            Start Free Trial
+          </Button>
+        </div>
+      )}
     </Layout>
   );
 }
