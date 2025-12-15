@@ -48,7 +48,5 @@ integrations = ["javascript_log_in_with_replit:1.0.0", "javascript_database:1.0.
 [userenv.shared]
 
 [userenv.production]
-VITE_CLERK_PUBLISHABLE_KEY = "pk_test_ZW5nYWdpbmctbGVlY2gtMTAuY2xlcmsuYWNjb3VudHMuZGV2JA"
 
 [userenv.development]
-VITE_CLERK_PUBLISHABLE_KEY = "pk_test_ZW5nYWdpbmctbGVlY2gtMTAuY2xlcmsuYWNjb3VudHMuZGV2JA"
