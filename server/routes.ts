@@ -57,19 +57,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/journal', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      console.log("Creating journal entry for user:", userId);
-      console.log("Request body:", JSON.stringify(req.body, null, 2));
       
-      const validatedEntry = insertJournalEntrySchema.parse({
+      // Parse the date string to Date object if provided
+      const entryData = {
         ...req.body,
         userId,
-      });
+        date: req.body.date ? new Date(req.body.date) : new Date(),
+      };
+      
+      const validatedEntry = insertJournalEntrySchema.parse(entryData);
       
       const entry = await storage.createJournalEntry(validatedEntry);
       res.json(entry);
     } catch (error: any) {
       console.error("Error creating journal entry:", error);
-      console.error("Error details:", error?.errors || error?.message || error);
       res.status(400).json({ message: "Invalid journal entry data", details: error?.errors || error?.message });
     }
   });
