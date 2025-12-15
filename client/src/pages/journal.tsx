@@ -146,27 +146,8 @@ export default function Journal() {
 
   const saveMutation = useMutation({
     mutationFn: async (entry: any) => {
-      console.log("Attempting to save journal entry:", entry);
-      // Retry up to 3 times with delay for intermittent auth issues
-      let lastError: any;
-      for (let attempt = 0; attempt < 3; attempt++) {
-        try {
-          console.log(`Save attempt ${attempt + 1}`);
-          const result = await apiRequest("POST", "/api/journal", entry);
-          console.log("Save successful:", result);
-          return result;
-        } catch (error: any) {
-          console.error(`Save attempt ${attempt + 1} failed:`, error);
-          lastError = error;
-          // Only retry on auth errors
-          if (error?.message?.includes('401') && attempt < 2) {
-            await new Promise(resolve => setTimeout(resolve, 500 * (attempt + 1)));
-            continue;
-          }
-          throw error;
-        }
-      }
-      throw lastError;
+      const response = await apiRequest("POST", "/api/journal", entry);
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/tracker-summary'] });
@@ -211,17 +192,20 @@ export default function Journal() {
     setIsSaving(true);
     
     try {
+      // Map 'suggested' to 'open' for the database since schema only allows 'prompted' or 'open'
+      const dbEntryType = entryType === 'suggested' ? 'open' : entryType;
+      
       await saveMutation.mutateAsync({
-        date: date?.toISOString(),
-        entryType,
+        date: (date || new Date()).toISOString(),
+        entryType: dbEntryType,
         category: category || null,
         tags: tags.length > 0 ? tags : null,
-        promptText: entryType === 'prompted' ? todaysPrompt : null,
+        promptText: entryType === 'prompted' ? todaysPrompt : (suggestedExperiment ? `${suggestedExperiment.title}: ${suggestedExperiment.content}` : null),
         words: observation,
         thoughts: hypothesis,
         stuff: stuff,
         notes: playbook,
-        impactRating: impactLevel ? impactConfig[impactLevel].score : null,
+        impactRating: impactConfig[impactLevel].score,
         peopleAffected: peopleAffected ? parseInt(peopleAffected) : null,
         effortMinutes: effortMinutes ? parseInt(effortMinutes) : null,
       });
@@ -239,6 +223,7 @@ export default function Journal() {
         setLocation("/tracker");
       }, 1000);
     } catch (error: any) {
+      console.error("Journal save error:", error);
       const isAuthError = error?.message?.includes('401') || error?.message?.includes('Unauthorized');
       if (isAuthError) {
         localStorage.setItem('journal_draft', JSON.stringify({
@@ -252,7 +237,7 @@ export default function Journal() {
       } else {
         toast({
           title: "Error saving",
-          description: "Something went wrong. Please try again.",
+          description: error?.message || "Something went wrong. Please try again.",
           variant: "destructive",
         });
       }
