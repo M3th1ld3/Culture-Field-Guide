@@ -51,10 +51,13 @@ export async function sendToolkitRequestNotification(
   itemTitle: string,
   itemType: string
 ) {
+  console.log('Attempting to send email notification for toolkit request:', { userEmail, itemId, itemTitle, itemType });
+  
   try {
     const { client, fromEmail } = await getResendClient();
+    console.log('Resend client obtained, from email:', fromEmail);
     
-    await client.emails.send({
+    const result = await client.emails.send({
       from: fromEmail,
       to: 'jamie@jamienotter.com',
       subject: `[Culture Field Guide] ${itemType} Request: ${itemTitle}`,
@@ -73,6 +76,7 @@ export async function sendToolkitRequestNotification(
       `
     });
     
+    console.log('Email sent successfully:', result);
     return { success: true };
   } catch (error) {
     console.error('Failed to send toolkit request notification:', error);
