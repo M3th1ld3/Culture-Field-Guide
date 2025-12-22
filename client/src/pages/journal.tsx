@@ -40,80 +40,424 @@ const categoryOptions = [
   { value: "other", label: "Other" },
 ];
 
-const dailyPrompts = [
+interface PromptWithExamples {
+  prompt: string;
+  wordsExample: string;
+  thoughtsExample: string;
+  stuffExample: string;
+  playbookExample: string;
+}
+
+const dailyPrompts: PromptWithExamples[] = [
   // Values & Behavior Gaps
-  "Where did you see someone protecting 'how we do things' over 'why we do things' today?",
-  "What unwritten rule did you notice people following without questioning?",
-  "When did someone's actions contradict what they said was important?",
-  "Where did hierarchy override good ideas today?",
-  "What meeting could have been an email? What does that say about your culture?",
-  "What value does your organization claim but rarely demonstrate?",
-  "When did 'that's just how things are done here' stop a good idea?",
-  "Who got recognized today, and what does that reveal about real priorities?",
+  {
+    prompt: "Where did you see someone protecting 'how we do things' over 'why we do things' today?",
+    wordsExample: "In the project review, someone said 'That's not how we handle client requests' when a new approach was suggested...",
+    thoughtsExample: "The team may believe that following established processes is safer than innovating, even when the old way isn't working...",
+    stuffExample: "The 47-page process manual that no one has updated in 3 years but everyone references...",
+    playbookExample: "Next time, I'll ask 'What problem was this process originally designed to solve?' to open discussion..."
+  },
+  {
+    prompt: "What unwritten rule did you notice people following without questioning?",
+    wordsExample: "No one schedules meetings before 10am even though it's not policy. When I asked why, people just shrugged...",
+    thoughtsExample: "There might be an assumption that early meetings signal overwork, or that leadership prefers late starts...",
+    stuffExample: "Looking at the calendar, all team meetings cluster between 10am-3pm despite flexible hours policy...",
+    playbookExample: "I'll casually ask different team members about the 10am pattern to understand the real reason..."
+  },
+  {
+    prompt: "When did someone's actions contradict what they said was important?",
+    wordsExample: "Manager said 'work-life balance is our priority' then sent emails at 11pm expecting responses...",
+    thoughtsExample: "Leadership may not realize how their behavior sets expectations regardless of stated policy...",
+    stuffExample: "The Slack 'online' status showing managers active late at night, email timestamps from weekends...",
+    playbookExample: "I'll use scheduled send for my own messages and mention it casually to normalize boundaries..."
+  },
+  {
+    prompt: "Where did hierarchy override good ideas today?",
+    wordsExample: "Junior developer's solution was dismissed until a senior person said the exact same thing 10 minutes later...",
+    thoughtsExample: "The team may value who says something more than what is said. Ideas need 'sponsorship' to be heard...",
+    stuffExample: "Meeting notes show ideas attributed to senior staff even when juniors proposed them first...",
+    playbookExample: "I'll practice saying 'Building on what [junior person] said...' to credit original sources..."
+  },
+  {
+    prompt: "What meeting could have been an email? What does that say about your culture?",
+    wordsExample: "45-minute status update where 12 people listened to one person read bullet points aloud...",
+    thoughtsExample: "Meetings may serve as visibility theater—people need to be 'seen' working rather than trusted to work...",
+    stuffExample: "Calendar shows 6 recurring 'sync' meetings per week with no clear agendas or outcomes...",
+    playbookExample: "For my next meeting, I'll send a pre-read and ask 'Do we still need to meet, or can we async this?'"
+  },
+  {
+    prompt: "What value does your organization claim but rarely demonstrate?",
+    wordsExample: "Website says 'We value transparency' but layoffs were announced with zero warning or explanation...",
+    thoughtsExample: "The gap between stated values and lived values may indicate values are marketing, not operating principles...",
+    stuffExample: "Values poster in lobby vs. actual performance review criteria that mention none of those values...",
+    playbookExample: "I'll find one small way to model the stated value authentically this week and note what happens..."
+  },
+  {
+    prompt: "When did 'that's just how things are done here' stop a good idea?",
+    wordsExample: "Suggested a simpler approval process and was told 'We've always needed three signatures'...",
+    thoughtsExample: "Historical processes may have outlived their original purpose but persist through inertia...",
+    stuffExample: "The approval form still has a field for a department that was eliminated two years ago...",
+    playbookExample: "I'll research when and why the three-signature rule started to understand if it's still relevant..."
+  },
+  {
+    prompt: "Who got recognized today, and what does that reveal about real priorities?",
+    wordsExample: "Employee of the month went to someone who worked 80-hour weeks, not the person who improved a process...",
+    thoughtsExample: "Recognition may reward visible effort over actual impact, reinforcing hustle culture...",
+    stuffExample: "Award wall shows photos of people described as 'always available' and 'first in, last out'...",
+    playbookExample: "I'll publicly thank someone for a smart efficiency win to model different recognition criteria..."
+  },
   
   // Decision Making
-  "Who actually made decisions today vs. who was supposed to?",
-  "What decision took too long because too many people had to approve?",
-  "When did someone make a decision alone that should have involved others?",
-  "What information was hoarded instead of shared today?",
-  "Where did fear of being wrong prevent someone from speaking up?",
-  "What decision was made in a hallway or Slack DM instead of a meeting?",
+  {
+    prompt: "Who actually made decisions today vs. who was supposed to?",
+    wordsExample: "The team lead deferred to the VP even though the decision was supposed to be the lead's call...",
+    thoughtsExample: "Decision rights may be unclear, or people may not feel empowered to use the authority they have...",
+    stuffExample: "RACI chart says team lead is the 'Decider' but meeting notes show VP making final calls...",
+    playbookExample: "I'll ask 'Who owns this decision?' at the start of discussions to clarify accountability..."
+  },
+  {
+    prompt: "What decision took too long because too many people had to approve?",
+    wordsExample: "Simple vendor choice took 3 weeks because it needed sign-off from 5 different stakeholders...",
+    thoughtsExample: "Approval layers may exist from past mistakes, creating bottlenecks that slow everything down...",
+    stuffExample: "Email chain with 47 messages just to approve a $500 software purchase...",
+    playbookExample: "I'll document the time and cost of this approval process to make a case for streamlining..."
+  },
+  {
+    prompt: "When did someone make a decision alone that should have involved others?",
+    wordsExample: "Manager changed the project timeline without consulting the team who has to deliver it...",
+    thoughtsExample: "Speed may be valued over buy-in, or the person may not realize who is affected by their choices...",
+    stuffExample: "Slack announcement of new deadline with no discussion thread, just reactions...",
+    playbookExample: "I'll ask 'Who else should weigh in on this?' before my own decisions to model inclusion..."
+  },
+  {
+    prompt: "What information was hoarded instead of shared today?",
+    wordsExample: "Found out a colleague knew about a policy change for weeks but didn't tell the team...",
+    thoughtsExample: "Information may be treated as power, or sharing might not be rewarded or expected...",
+    stuffExample: "Important updates buried in emails to individuals instead of posted in team channels...",
+    playbookExample: "I'll start a weekly 'things I learned' share in our team channel to normalize transparency..."
+  },
+  {
+    prompt: "Where did fear of being wrong prevent someone from speaking up?",
+    wordsExample: "In post-mortem, people stayed quiet until the manager spoke first, then agreed with everything...",
+    thoughtsExample: "Being wrong may carry social or career costs that outweigh the value of contributing...",
+    stuffExample: "Meeting recordings show long silences after open questions, then rush to agree with first speaker...",
+    playbookExample: "I'll share my own uncertainty first: 'I might be wrong, but...' to make dissent safer..."
+  },
+  {
+    prompt: "What decision was made in a hallway or Slack DM instead of a meeting?",
+    wordsExample: "Major project pivot was decided between two people over coffee, announced as fait accompli...",
+    thoughtsExample: "Real decisions may happen in informal spaces, making formal meetings performative...",
+    stuffExample: "DM history shows key choices made privately, then 'discussed' in meetings for show...",
+    playbookExample: "I'll bring informal decisions back to the group: 'X and I discussed this—what does everyone think?'"
+  },
   
   // Communication Patterns
-  "What went unsaid in a meeting today that everyone was thinking?",
-  "When did someone's tone contradict their words?",
-  "What feedback was given indirectly that should have been direct?",
-  "Where did 'reply all' reveal something about power dynamics?",
-  "What question did someone avoid asking to avoid conflict?",
-  "When did jargon or buzzwords obscure meaning instead of creating it?",
+  {
+    prompt: "What went unsaid in a meeting today that everyone was thinking?",
+    wordsExample: "Everyone knew the project was behind but no one mentioned it when the executive asked for updates...",
+    thoughtsExample: "Bad news may be seen as career-limiting, creating a culture of optimistic reporting...",
+    stuffExample: "Status reports all green even though private Slacks show red flags everywhere...",
+    playbookExample: "I'll name the elephant: 'Can we talk about the timeline risk everyone's worried about?'"
+  },
+  {
+    prompt: "When did someone's tone contradict their words?",
+    wordsExample: "Manager said 'I'm open to feedback' with crossed arms and a tight smile...",
+    thoughtsExample: "People may say the right things but signal through body language that they don't mean it...",
+    stuffExample: "Video recording of 'open door' announcement shows closed body language, quick subject changes...",
+    playbookExample: "I'll pay attention to my own tone and posture when asking for input to ensure alignment..."
+  },
+  {
+    prompt: "What feedback was given indirectly that should have been direct?",
+    wordsExample: "Instead of telling me directly, my manager told my colleague to 'mention' I should change my approach...",
+    thoughtsExample: "Direct feedback may feel too confrontational, but indirect feedback creates confusion and mistrust...",
+    stuffExample: "Passive-aggressive Slack messages, CC'ing managers instead of addressing issues directly...",
+    playbookExample: "I'll practice direct feedback: 'I want to share something directly rather than indirectly...'"
+  },
+  {
+    prompt: "Where did 'reply all' reveal something about power dynamics?",
+    wordsExample: "Junior person's suggestion got no response until senior person replied supporting it...",
+    thoughtsExample: "Email threads may show whose voice carries weight and whose gets ignored...",
+    stuffExample: "Email analytics showing response rates vary dramatically by sender's title...",
+    playbookExample: "I'll make a point to respond to and amplify good ideas regardless of who sends them..."
+  },
+  {
+    prompt: "What question did someone avoid asking to avoid conflict?",
+    wordsExample: "Nobody asked why we're still doing the project after the business case changed...",
+    thoughtsExample: "Questioning leadership decisions may be seen as disloyal or career-limiting...",
+    stuffExample: "Meeting notes show questions about 'how' but never 'why' or 'should we'...",
+    playbookExample: "I'll ask the uncomfortable question with curiosity: 'Help me understand the thinking behind...'"
+  },
+  {
+    prompt: "When did jargon or buzzwords obscure meaning instead of creating it?",
+    wordsExample: "'We need to leverage our synergies to drive stakeholder value' said in a meeting with no follow-up clarity...",
+    thoughtsExample: "Jargon may serve as a shield to avoid committing to specific actions or outcomes...",
+    stuffExample: "Strategy document full of buzzwords but no concrete metrics or accountabilities...",
+    playbookExample: "I'll practice asking 'Can you give me a specific example of what that looks like?'"
+  },
   
   // Psychological Safety
-  "Who felt safe to disagree openly today?",
-  "What mistake was hidden instead of learned from?",
-  "When did someone get defensive instead of curious?",
-  "Where was vulnerability punished or rewarded today?",
-  "What risk did someone avoid because failure wasn't safe?",
-  "Who spoke up for the first time, and what made that possible?",
+  {
+    prompt: "Who felt safe to disagree openly today?",
+    wordsExample: "Only the VP's direct reports pushed back on the proposal; everyone else stayed silent...",
+    thoughtsExample: "Safety to disagree may depend on rank, tenure, or relationship with the leader...",
+    stuffExample: "Meeting transcripts show dissent only from senior staff, agreement from everyone else...",
+    playbookExample: "I'll explicitly invite dissent: 'What am I missing? What could go wrong with this?'"
+  },
+  {
+    prompt: "What mistake was hidden instead of learned from?",
+    wordsExample: "Team quietly fixed a customer-facing bug without telling anyone or documenting what happened...",
+    thoughtsExample: "Admitting mistakes may feel riskier than hiding them, blocking organizational learning...",
+    stuffExample: "No incident reports filed this quarter despite multiple production issues everyone knows about...",
+    playbookExample: "I'll share my own mistake openly: 'I messed up X. Here's what I learned...'"
+  },
+  {
+    prompt: "When did someone get defensive instead of curious?",
+    wordsExample: "When asked about the delay, project manager immediately listed excuses instead of exploring causes...",
+    thoughtsExample: "Questions may feel like attacks, triggering defense mode instead of learning mode...",
+    stuffExample: "Email thread shows escalating justifications rather than problem-solving...",
+    playbookExample: "I'll model curiosity when questioned: 'That's a fair point. Let me think about that...'"
+  },
+  {
+    prompt: "Where was vulnerability punished or rewarded today?",
+    wordsExample: "Someone admitted they didn't understand the strategy and got a condescending explanation...",
+    thoughtsExample: "Asking for help may be seen as weakness rather than strength in this culture...",
+    stuffExample: "Performance reviews mention 'needs to be more independent' for people who ask questions...",
+    playbookExample: "I'll reward vulnerability: 'Great question. I'm glad you asked because others probably wondered too...'"
+  },
+  {
+    prompt: "What risk did someone avoid because failure wasn't safe?",
+    wordsExample: "Team chose the 'safe' vendor even though the innovative option could have been transformative...",
+    thoughtsExample: "When failure is punished, people optimize for not losing rather than winning...",
+    stuffExample: "Project proposals all look similar—no bold ideas, just incremental improvements...",
+    playbookExample: "I'll propose a 'safe-to-fail' experiment: small enough to learn, bounded enough to limit damage..."
+  },
+  {
+    prompt: "Who spoke up for the first time, and what made that possible?",
+    wordsExample: "New hire asked a fundamental question in a meeting and the manager thanked them warmly...",
+    thoughtsExample: "First-time speakers need explicit invitation and positive reinforcement to keep contributing...",
+    stuffExample: "Chat log shows quiet people participating after leader explicitly asked for their input...",
+    playbookExample: "I'll ask specifically: 'Sarah, you've been quiet—I'd love to hear your perspective...'"
+  },
   
   // Innovation & Change
-  "What new idea was dismissed without exploration today?",
-  "Where did 'we tried that before' shut down conversation?",
-  "What process is everyone frustrated with but no one is changing?",
-  "When did perfectionism prevent progress?",
-  "What's the smallest change that would make the biggest difference?",
-  "Where is your organization solving yesterday's problems instead of tomorrow's?",
+  {
+    prompt: "What new idea was dismissed without exploration today?",
+    wordsExample: "Someone suggested a new tool and was told 'We don't have budget for that' without any discussion...",
+    thoughtsExample: "Ideas may be killed with false constraints before their potential is even considered...",
+    stuffExample: "Idea submission system with 200 entries and 2 implementations...",
+    playbookExample: "I'll ask 'What would have to be true for this to work?' instead of listing obstacles..."
+  },
+  {
+    prompt: "Where did 'we tried that before' shut down conversation?",
+    wordsExample: "Proposal for flexible work was dismissed because 'we tried that in 2019 and it didn't work'...",
+    thoughtsExample: "Past failures may be used to avoid present discomfort of trying again under new conditions...",
+    stuffExample: "List of 'things we've tried' used as a shield against any similar-sounding proposals...",
+    playbookExample: "I'll ask 'What was different then? What's different now?' to reopen closed doors..."
+  },
+  {
+    prompt: "What process is everyone frustrated with but no one is changing?",
+    wordsExample: "Everyone complains about the expense report system but submits to it weekly...",
+    thoughtsExample: "The cost of complaining may feel lower than the cost of driving change...",
+    stuffExample: "Slack channel dedicated to venting about the process, zero messages about fixing it...",
+    playbookExample: "I'll move from complaint to proposal: 'I'm frustrated too. What if we tried...?'"
+  },
+  {
+    prompt: "When did perfectionism prevent progress?",
+    wordsExample: "Launch delayed another month because stakeholders wanted 'just a few more tweaks'...",
+    thoughtsExample: "Perfect may be the enemy of good, and 'not ready' may mask fear of failure...",
+    stuffExample: "Project timeline showing 3 launch dates, each pushed back for 'polish'...",
+    playbookExample: "I'll ask 'What's the minimum we need to learn?' to shift from perfection to progress..."
+  },
+  {
+    prompt: "What's the smallest change that would make the biggest difference?",
+    wordsExample: "Just moving standup from 9am to 9:30am would let parents do school dropoff...",
+    thoughtsExample: "Small changes may be overlooked because they seem too simple to matter...",
+    stuffExample: "List of requested changes, sorted by effort—tiny items never prioritized...",
+    playbookExample: "I'll identify one small change and just do it, then share the impact..."
+  },
+  {
+    prompt: "Where is your organization solving yesterday's problems instead of tomorrow's?",
+    wordsExample: "Still optimizing office space utilization when hybrid work has fundamentally changed needs...",
+    thoughtsExample: "Organizations may fight the last war because it's familiar and measurable...",
+    stuffExample: "Strategic plan full of 2019 priorities, no mention of AI or remote work reality...",
+    playbookExample: "I'll ask 'Is this still the right problem to solve?' in my next planning session..."
+  },
   
   // Collaboration & Silos
-  "What information does another team need that they don't have?",
-  "When did departments compete instead of collaborate?",
-  "What work was duplicated because teams didn't talk?",
-  "Where did 'not my job' prevent something good from happening?",
-  "Who went out of their way to help across boundaries today?",
-  "What meeting included people who didn't need to be there?",
+  {
+    prompt: "What information does another team need that they don't have?",
+    wordsExample: "Marketing launched a campaign without knowing product had changed the feature set...",
+    thoughtsExample: "Teams may assume others know what they know, or not see cross-functional sharing as their job...",
+    stuffExample: "Product roadmap in a folder that marketing doesn't have access to...",
+    playbookExample: "I'll create a one-page summary of our work and share it proactively with adjacent teams..."
+  },
+  {
+    prompt: "When did departments compete instead of collaborate?",
+    wordsExample: "Sales and product fighting over who gets credit for a customer win instead of celebrating together...",
+    thoughtsExample: "Incentives and recognition may pit teams against each other instead of aligning them...",
+    stuffExample: "Bonus structure that rewards individual team metrics, not company outcomes...",
+    playbookExample: "I'll publicly credit the other team's contribution to our shared success..."
+  },
+  {
+    prompt: "What work was duplicated because teams didn't talk?",
+    wordsExample: "Discovered another team built the same dashboard we just spent two weeks creating...",
+    thoughtsExample: "Lack of visibility across teams may waste resources and create frustration...",
+    stuffExample: "Two nearly identical tools maintained by different teams who didn't know about each other...",
+    playbookExample: "I'll post what I'm working on in a cross-team channel before starting major work..."
+  },
+  {
+    prompt: "Where did 'not my job' prevent something good from happening?",
+    wordsExample: "Bug was obvious to support team but they didn't report it because 'engineering handles bugs'...",
+    thoughtsExample: "Role boundaries may be drawn too tightly, preventing natural collaboration...",
+    stuffExample: "Job descriptions with rigid boundaries, no mention of cross-functional contribution...",
+    playbookExample: "I'll step slightly outside my role to help and see what reaction I get..."
+  },
+  {
+    prompt: "Who went out of their way to help across boundaries today?",
+    wordsExample: "Designer stayed late to help engineer understand the UX rationale, not their job...",
+    thoughtsExample: "Some people naturally bridge silos—they're worth studying and celebrating...",
+    stuffExample: "Slack history showing certain people consistently answer questions outside their domain...",
+    playbookExample: "I'll thank the boundary-crosser publicly and specifically for their help..."
+  },
+  {
+    prompt: "What meeting included people who didn't need to be there?",
+    wordsExample: "10-person meeting where 7 people never spoke or were asked to contribute...",
+    thoughtsExample: "Inclusion may be confused with involvement—people invited for visibility, not value...",
+    stuffExample: "Calendar invites with 15+ attendees, RACI chart showing only 3 needed...",
+    playbookExample: "I'll ask 'Who actually needs to be in this room?' before sending my next invite..."
+  },
   
   // Leadership Behaviors
-  "What did a leader say vs. what did they do today?",
-  "When did a manager take credit for a team's work?",
-  "Where did leaders ask for feedback but not act on it?",
-  "What behavior is tolerated in leaders that wouldn't be in others?",
-  "When did a leader admit they didn't know something?",
-  "What priority did leadership communicate that contradicted another priority?",
+  {
+    prompt: "What did a leader say vs. what did they do today?",
+    wordsExample: "VP said 'take risks' in all-hands, then criticized a team publicly for a failed experiment...",
+    thoughtsExample: "Leaders may not realize their actions teach more than their words...",
+    stuffExample: "All-hands recording praising innovation next to Slack thread criticizing failure...",
+    playbookExample: "I'll align my own small actions with my stated values as a model..."
+  },
+  {
+    prompt: "When did a manager take credit for a team's work?",
+    wordsExample: "In exec presentation, manager said 'I delivered this' for a project the team did...",
+    thoughtsExample: "Credit-taking may be unconscious, or rewarded by a system that values individual achievement...",
+    stuffExample: "Presentation deck with manager's name on work done by 5 team members...",
+    playbookExample: "I'll explicitly credit team members by name when presenting shared work..."
+  },
+  {
+    prompt: "Where did leaders ask for feedback but not act on it?",
+    wordsExample: "Annual survey shows same problems for 3 years, leadership presents same action plan...",
+    thoughtsExample: "Asking for feedback may be performative, creating cynicism when nothing changes...",
+    stuffExample: "Survey results folder with identical themes highlighted year after year...",
+    playbookExample: "I'll close the loop on feedback I receive: 'You said X. Here's what I'm doing about it...'"
+  },
+  {
+    prompt: "What behavior is tolerated in leaders that wouldn't be in others?",
+    wordsExample: "Executive regularly interrupts and no one says anything; junior person was coached for the same...",
+    thoughtsExample: "Power may create behavioral immunity that undermines fairness and trust...",
+    stuffExample: "Performance reviews showing different standards applied at different levels...",
+    playbookExample: "I'll hold myself to the same standard I expect from my team..."
+  },
+  {
+    prompt: "When did a leader admit they didn't know something?",
+    wordsExample: "Director said 'I don't know the answer, but let's figure it out together'...",
+    thoughtsExample: "Admitting uncertainty takes courage and models psychological safety for others...",
+    stuffExample: "Meeting where leader's 'I don't know' led to best brainstorming session in months...",
+    playbookExample: "I'll practice saying 'I don't know' when I genuinely don't, and notice the response..."
+  },
+  {
+    prompt: "What priority did leadership communicate that contradicted another priority?",
+    wordsExample: "'Move fast' Monday, 'be careful' Wednesday, no acknowledgment of the conflict...",
+    thoughtsExample: "Leaders may not see how conflicting messages create paralysis and frustration...",
+    stuffExample: "Email chain showing contradictory directives within the same week...",
+    playbookExample: "I'll ask 'Help me prioritize—if these conflict, which wins?' to surface the tension..."
+  },
   
   // Time & Priorities
-  "What urgent task pushed out something important?",
-  "Where did 'busy' become a badge of honor?",
-  "What meeting ran over because the real issue wasn't being addressed?",
-  "When did someone work on the wrong thing because goals were unclear?",
-  "What's celebrated: working smart or working long?",
-  "Where did short-term thinking override long-term value?",
+  {
+    prompt: "What urgent task pushed out something important?",
+    wordsExample: "Strategic planning workshop cancelled because of a 'fire' that turned out to be minor...",
+    thoughtsExample: "Urgency may be a habit, and 'fires' may be manufactured or tolerated to avoid important work...",
+    stuffExample: "Calendar showing recurring strategic meetings cancelled, reactive meetings never...",
+    playbookExample: "I'll protect time for important-not-urgent by scheduling it first and defending it..."
+  },
+  {
+    prompt: "Where did 'busy' become a badge of honor?",
+    wordsExample: "'How are you?' 'So busy!' said with pride, as if rest would be shameful...",
+    thoughtsExample: "Busyness may be conflated with importance or value, discouraging efficiency...",
+    stuffExample: "Slack statuses all showing variations of 'slammed,' 'swamped,' 'drowning'...",
+    playbookExample: "I'll answer 'How are you?' with something other than busy: 'Focused' or 'Good, thanks'..."
+  },
+  {
+    prompt: "What meeting ran over because the real issue wasn't being addressed?",
+    wordsExample: "Hour-long debate about slide formatting when the real tension was about ownership...",
+    thoughtsExample: "Surface issues may mask deeper conflicts that feel too risky to address directly...",
+    stuffExample: "Meeting notes showing circular discussion, same topics recurring meeting after meeting...",
+    playbookExample: "I'll ask 'What's the real issue here?' when discussion spins without resolution..."
+  },
+  {
+    prompt: "When did someone work on the wrong thing because goals were unclear?",
+    wordsExample: "Spent two weeks on a report that wasn't needed because priorities shifted without notice...",
+    thoughtsExample: "Poor communication of priorities may waste talent and create frustration...",
+    stuffExample: "Multiple conflicting goal documents floating around with different priorities...",
+    playbookExample: "I'll clarify 'What's most important this week?' at the start of each week..."
+  },
+  {
+    prompt: "What's celebrated: working smart or working long?",
+    wordsExample: "Award went to person who pulled all-nighters, not the one who finished early by being efficient...",
+    thoughtsExample: "Visible effort may be rewarded over actual results, incentivizing performance of work...",
+    stuffExample: "Employee spotlights emphasizing hours worked, not outcomes achieved...",
+    playbookExample: "I'll praise efficiency: 'Love how you found a faster way to get the same result...'"
+  },
+  {
+    prompt: "Where did short-term thinking override long-term value?",
+    wordsExample: "Cut the training budget to make quarterly numbers, knowing it will hurt next year...",
+    thoughtsExample: "Quarterly pressure may sacrifice sustainable success for immediate metrics...",
+    stuffExample: "Budget allocations showing cuts to development, investment in quick wins...",
+    playbookExample: "I'll ask 'What's the long-term cost of this short-term choice?' in budget discussions..."
+  },
   
   // Physical Environment & Artifacts
-  "What does the physical workspace say about who matters?",
-  "What's on the walls that no one believes anymore?",
-  "What tool or system reflects outdated thinking?",
-  "Where does the org chart lie about how work actually gets done?",
-  "What document exists that no one uses?",
-  "What ritual has lost its meaning but continues anyway?",
+  {
+    prompt: "What does the physical workspace say about who matters?",
+    wordsExample: "Executives have offices with windows; everyone else is in an open plan with no privacy...",
+    thoughtsExample: "Space allocation may reveal actual hierarchy more honestly than org charts...",
+    stuffExample: "Floor plan showing corner offices for leaders, cramped desks for individual contributors...",
+    playbookExample: "I'll notice where people choose to work when they have a choice, and what that signals..."
+  },
+  {
+    prompt: "What's on the walls that no one believes anymore?",
+    wordsExample: "Mission statement from 2015 still displayed, but strategy has completely changed...",
+    thoughtsExample: "Outdated artifacts may create cynicism when they don't match lived experience...",
+    stuffExample: "Values poster listing 'transparency' in a company known for secrecy...",
+    playbookExample: "I'll suggest updating or removing one artifact that no longer fits reality..."
+  },
+  {
+    prompt: "What tool or system reflects outdated thinking?",
+    wordsExample: "Still using a time-tracking system designed for manufacturing in a creative agency...",
+    thoughtsExample: "Tools may encode old assumptions that no longer serve the current reality...",
+    stuffExample: "Software requiring hourly logging when work is project-based and asynchronous...",
+    playbookExample: "I'll document how the tool doesn't fit our work and propose a better alternative..."
+  },
+  {
+    prompt: "Where does the org chart lie about how work actually gets done?",
+    wordsExample: "Org chart shows neat reporting lines, but all real coordination happens through informal networks...",
+    thoughtsExample: "Formal structure may not reflect actual influence and information flow...",
+    stuffExample: "Org chart next to a network map of who actually talks to whom...",
+    playbookExample: "I'll map actual decision flows for one project to reveal the informal structure..."
+  },
+  {
+    prompt: "What document exists that no one uses?",
+    wordsExample: "The 40-page onboarding guide that every new hire ignores in favor of asking colleagues...",
+    thoughtsExample: "Documents may be created to check boxes rather than to be used...",
+    stuffExample: "Wiki with hundreds of pages, analytics showing single-digit views...",
+    playbookExample: "I'll find one unused document and either update it to be useful or delete it..."
+  },
+  {
+    prompt: "What ritual has lost its meaning but continues anyway?",
+    wordsExample: "Monthly all-hands where the same slides are presented, no one asks questions...",
+    thoughtsExample: "Rituals may persist through inertia long after they've stopped adding value...",
+    stuffExample: "Calendar showing recurring events with declining attendance over time...",
+    playbookExample: "I'll ask 'What do we get from this ritual?' to either revive its meaning or retire it..."
+  },
 ];
 
 export default function Journal() {
@@ -269,7 +613,7 @@ export default function Journal() {
         entryType: dbEntryType,
         category: category || null,
         tags: tags.length > 0 ? tags : null,
-        promptText: entryType === 'prompted' ? todaysPrompt : (suggestedExperiment ? `${suggestedExperiment.title}: ${suggestedExperiment.content}` : null),
+        promptText: entryType === 'prompted' ? todaysPrompt.prompt : (suggestedExperiment ? `${suggestedExperiment.title}: ${suggestedExperiment.content}` : null),
         words: observation,
         thoughts: hypothesis,
         stuff: stuff,
@@ -473,7 +817,7 @@ export default function Journal() {
                   <span className="bg-secondary text-primary px-2 py-0.5 text-xs font-mono font-bold uppercase">Today's Prompt</span>
                 </div>
                 <p className="text-xl font-mono font-medium leading-relaxed">
-                  "{todaysPrompt}"
+                  "{todaysPrompt.prompt}"
                 </p>
               </div>
             </div>
@@ -549,7 +893,7 @@ export default function Journal() {
                     id="observation"
                     value={observation}
                     onChange={(e) => setObservation(e.target.value)}
-                    placeholder={entryType === 'prompted' ? "e.g., In the project review, Sarah said 'we value speed,' but then the team spent 45 minutes debating the font choice..." : ""} 
+                    placeholder={entryType === 'prompted' ? `e.g., ${todaysPrompt.wordsExample}` : ""} 
                     className="min-h-[100px] bg-white border-2 border-muted focus-visible:ring-0 focus-visible:border-primary text-lg resize-none rounded-none font-sans p-4"
                     data-testid="input-observation"
                   />
@@ -562,7 +906,7 @@ export default function Journal() {
                     id="hypothesis"
                     value={hypothesis}
                     onChange={(e) => setHypothesis(e.target.value)}
-                    placeholder={entryType === 'prompted' ? "e.g., The team assumes that making a mistake is more dangerous than missing a deadline..." : ""} 
+                    placeholder={entryType === 'prompted' ? `e.g., ${todaysPrompt.thoughtsExample}` : ""} 
                     className="min-h-[100px] bg-white border-2 border-muted focus-visible:ring-0 focus-visible:border-primary text-lg resize-none rounded-none font-sans p-4"
                     data-testid="input-hypothesis"
                   />
@@ -575,7 +919,7 @@ export default function Journal() {
                     id="stuff"
                     value={stuff}
                     onChange={(e) => setStuff(e.target.value)}
-                    placeholder={entryType === 'prompted' ? "e.g., The seating chart puts executives on a separate floor, the decision template requires 5 signatures..." : ""} 
+                    placeholder={entryType === 'prompted' ? `e.g., ${todaysPrompt.stuffExample}` : ""} 
                     className="min-h-[80px] bg-white border-2 border-muted focus-visible:ring-0 focus-visible:border-primary text-lg resize-none rounded-none font-sans p-4"
                     data-testid="input-stuff"
                   />
@@ -588,7 +932,7 @@ export default function Journal() {
                     id="playbook"
                     value={playbook}
                     onChange={(e) => setPlaybook(e.target.value)}
-                    placeholder={entryType === 'prompted' ? "e.g., I will introduce a 'Good Enough for Now' checklist at the start of the next review meeting..." : ""} 
+                    placeholder={entryType === 'prompted' ? `e.g., ${todaysPrompt.playbookExample}` : ""} 
                     className="min-h-[80px] bg-white border-2 border-muted focus-visible:ring-0 focus-visible:border-primary text-lg resize-none rounded-none font-sans p-4"
                     data-testid="input-playbook"
                   />
