@@ -68,8 +68,9 @@ export default function Journal() {
   const [, setLocation] = useLocation();
   const queryClient = useQueryClient();
 
-  // Get today's prompt (rotate based on day of year)
-  const dayOfYear = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / 86400000);
+  // Get prompt based on selected date (rotate based on day of year)
+  const selectedDate = date || new Date();
+  const dayOfYear = Math.floor((selectedDate.getTime() - new Date(selectedDate.getFullYear(), 0, 0).getTime()) / 86400000);
   const todaysPrompt = dailyPrompts[dayOfYear % dailyPrompts.length];
 
   // Check for prefill data from toolkit or restored draft after login
