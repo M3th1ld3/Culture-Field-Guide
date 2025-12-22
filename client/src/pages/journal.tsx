@@ -41,11 +41,79 @@ const categoryOptions = [
 ];
 
 const dailyPrompts = [
+  // Values & Behavior Gaps
   "Where did you see someone protecting 'how we do things' over 'why we do things' today?",
   "What unwritten rule did you notice people following without questioning?",
   "When did someone's actions contradict what they said was important?",
   "Where did hierarchy override good ideas today?",
   "What meeting could have been an email? What does that say about your culture?",
+  "What value does your organization claim but rarely demonstrate?",
+  "When did 'that's just how things are done here' stop a good idea?",
+  "Who got recognized today, and what does that reveal about real priorities?",
+  
+  // Decision Making
+  "Who actually made decisions today vs. who was supposed to?",
+  "What decision took too long because too many people had to approve?",
+  "When did someone make a decision alone that should have involved others?",
+  "What information was hoarded instead of shared today?",
+  "Where did fear of being wrong prevent someone from speaking up?",
+  "What decision was made in a hallway or Slack DM instead of a meeting?",
+  
+  // Communication Patterns
+  "What went unsaid in a meeting today that everyone was thinking?",
+  "When did someone's tone contradict their words?",
+  "What feedback was given indirectly that should have been direct?",
+  "Where did 'reply all' reveal something about power dynamics?",
+  "What question did someone avoid asking to avoid conflict?",
+  "When did jargon or buzzwords obscure meaning instead of creating it?",
+  
+  // Psychological Safety
+  "Who felt safe to disagree openly today?",
+  "What mistake was hidden instead of learned from?",
+  "When did someone get defensive instead of curious?",
+  "Where was vulnerability punished or rewarded today?",
+  "What risk did someone avoid because failure wasn't safe?",
+  "Who spoke up for the first time, and what made that possible?",
+  
+  // Innovation & Change
+  "What new idea was dismissed without exploration today?",
+  "Where did 'we tried that before' shut down conversation?",
+  "What process is everyone frustrated with but no one is changing?",
+  "When did perfectionism prevent progress?",
+  "What's the smallest change that would make the biggest difference?",
+  "Where is your organization solving yesterday's problems instead of tomorrow's?",
+  
+  // Collaboration & Silos
+  "What information does another team need that they don't have?",
+  "When did departments compete instead of collaborate?",
+  "What work was duplicated because teams didn't talk?",
+  "Where did 'not my job' prevent something good from happening?",
+  "Who went out of their way to help across boundaries today?",
+  "What meeting included people who didn't need to be there?",
+  
+  // Leadership Behaviors
+  "What did a leader say vs. what did they do today?",
+  "When did a manager take credit for a team's work?",
+  "Where did leaders ask for feedback but not act on it?",
+  "What behavior is tolerated in leaders that wouldn't be in others?",
+  "When did a leader admit they didn't know something?",
+  "What priority did leadership communicate that contradicted another priority?",
+  
+  // Time & Priorities
+  "What urgent task pushed out something important?",
+  "Where did 'busy' become a badge of honor?",
+  "What meeting ran over because the real issue wasn't being addressed?",
+  "When did someone work on the wrong thing because goals were unclear?",
+  "What's celebrated: working smart or working long?",
+  "Where did short-term thinking override long-term value?",
+  
+  // Physical Environment & Artifacts
+  "What does the physical workspace say about who matters?",
+  "What's on the walls that no one believes anymore?",
+  "What tool or system reflects outdated thinking?",
+  "Where does the org chart lie about how work actually gets done?",
+  "What document exists that no one uses?",
+  "What ritual has lost its meaning but continues anyway?",
 ];
 
 export default function Journal() {
