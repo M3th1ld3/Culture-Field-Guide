@@ -333,14 +333,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "File not found" });
       }
 
-      // Check if user has active subscription
-      if (!user?.stripeSubscriptionId) {
-        return res.status(403).json({ message: "Subscription required" });
+      // Check if user has active subscription OR active trial
+      let hasAccess = false;
+      
+      // Check for local trial (no Stripe needed)
+      if (user?.trialStartDate) {
+        const trialStart = new Date(user.trialStartDate);
+        const trialEnd = new Date(trialStart);
+        trialEnd.setDate(trialEnd.getDate() + 14);
+        if (new Date() < trialEnd) {
+          hasAccess = true;
+        }
       }
-
-      const subscription = await storage.getSubscription(user.stripeSubscriptionId);
-      if (!subscription || subscription.status !== 'active') {
-        return res.status(403).json({ message: "Active subscription required" });
+      
+      // Check for Stripe subscription
+      if (!hasAccess && user?.stripeSubscriptionId) {
+        const subscription = await storage.getSubscription(user.stripeSubscriptionId);
+        if (subscription && (subscription.status === 'active' || subscription.status === 'trialing')) {
+          hasAccess = true;
+        }
+      }
+      
+      if (!hasAccess) {
+        return res.status(403).json({ message: "Subscription required" });
       }
 
       // Serve the file
