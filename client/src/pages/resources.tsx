@@ -23,6 +23,7 @@ interface ToolkitItem {
   description: string;
   outcome: string;
   link?: string;
+  downloadFile?: string;
 }
 
 export default function Resources() {
@@ -81,8 +82,11 @@ export default function Resources() {
       const prompt = `## Experiment: ${item.title}\n\n**Duration:** ${item.duration}\n**Goal:** ${item.outcome}\n\n### Instructions:\n${item.description}\n\n---\n\n### My Observations:\n\n**Day 1:**\n`;
       localStorage.setItem('fieldnotes_prefill', prompt);
       setLocation('/journal');
+    } else if (item.downloadFile) {
+      // Items with downloadFile - trigger premium download
+      window.open(`/api/download/premium/${item.downloadFile}`, '_blank');
     } else {
-      // Templates and Diagnostics - request access (notify Jamie)
+      // Templates and Diagnostics without downloadFile - request access (notify Jamie)
       try {
         await fetch('/api/toolkit/request-access', {
           method: 'POST',
@@ -158,14 +162,48 @@ export default function Resources() {
 
   const templates: ToolkitItem[] = [
     {
-      id: "playbook-template",
+      id: "culture-playbook-101",
+      title: "Culture Playbook 101",
+      type: "Guide",
+      duration: "PDF Download",
+      category: "Template",
+      icon: BookOpen,
+      description: "Overview of the culture playbook model, complete with examples of plays. Learn the systems approach to culture change.",
+      outcome: "Understand the playbook model for culture change",
+      downloadFile: "culture-playbook-101.pdf"
+    },
+    {
+      id: "playbook-design-template",
       title: "Playbook Design Template",
       type: "Template",
-      duration: "PDF Download",
+      duration: "Word Doc",
       category: "Template",
       icon: Layers,
       description: "The official template for designing Process, Structure, and Technology plays.",
-      outcome: "Create your first culture play in under 30 minutes"
+      outcome: "Create your first play in less than 15 minutes",
+      downloadFile: "playbook-design-template.docx"
+    },
+    {
+      id: "raci-model-framework",
+      title: "RACI Model Framework",
+      type: "Guide",
+      duration: "PDF Download",
+      category: "Template",
+      icon: Users,
+      description: "Explanation of the RACI decision making roles which helps a LOT with cross-functional collaboration.",
+      outcome: "Clarify who decides and who doesn't",
+      downloadFile: "raci-model-framework.pdf"
+    },
+    {
+      id: "culture-team-charter",
+      title: "Culture Team Charter Template",
+      type: "Template",
+      duration: "Word Doc",
+      category: "Template",
+      icon: FileText,
+      description: "Write up a charter that creates an internal team to lead your culture change efforts.",
+      outcome: "Make culture work official!",
+      downloadFile: "culture-team-charter-template.docx"
     },
     {
       id: "meeting-guide",
@@ -188,7 +226,7 @@ export default function Resources() {
       outcome: "Master the observation framework"
     },
     {
-      id: "culture-playbook",
+      id: "culture-playbook-workbook",
       title: "Culture Change Playbook",
       type: "Workbook",
       duration: "30 pages",
@@ -275,8 +313,17 @@ export default function Resources() {
               onClick={() => handleAccessItem(item)}
               data-testid={`button-access-${item.id}`}
             >
-              <Sparkles className="mr-2 h-4 w-4" />
-              Start {item.type}
+              {item.downloadFile ? (
+                <>
+                  <Download className="mr-2 h-4 w-4" />
+                  Download {item.type}
+                </>
+              ) : (
+                <>
+                  <Sparkles className="mr-2 h-4 w-4" />
+                  Start {item.type}
+                </>
+              )}
             </Button>
             <Button 
               variant="outline"
