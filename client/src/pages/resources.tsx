@@ -240,23 +240,25 @@ export default function Resources() {
   const diagnostics: ToolkitItem[] = [
     {
       id: "maturity-assessment",
-      title: "Culture Maturity Assessment",
+      title: "Culture Management Maturity Model",
       type: "Diagnostic",
-      duration: "10 min",
+      duration: "PDF Download",
       category: "Diagnostic",
       icon: BookOpen,
-      description: "Determine where your organization sits on the 6-level maturity scale.",
-      outcome: "Know exactly where to focus your culture change efforts"
+      description: "Determine how mature your organization's culture operations are on the 6-level maturity scale.",
+      outcome: "Know exactly where to start building capacity",
+      downloadFile: "maturity-self-assessment.pdf"
     },
     {
       id: "hidden-patterns",
-      title: "Hidden Patterns Diagnostic",
+      title: "Hidden Culture Patterns Diagnostic",
       type: "Diagnostic",
-      duration: "15 min",
+      duration: "PDF Download",
       category: "Diagnostic",
       icon: BrainCircuit,
-      description: "Uncover the 8 common culture patterns that silently undermine organizations.",
-      outcome: "Identify the invisible forces blocking change"
+      description: "Uncover the 8 common culture patterns that could be messing with your success.",
+      outcome: "Instantly prioritize your culture change efforts",
+      downloadFile: "culture-patterns-self-assessment.pdf"
     },
     {
       id: "network-analysis",
