@@ -328,7 +328,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const filename = req.params.filename;
 
       // Validate filename to prevent directory traversal
-      const allowedFiles = ['MaturityModel.pdf', 'HowCultureReallyWorks.pdf', 'Top5CultureProblems.pdf'];
+      const allowedFiles = [
+        'MaturityModel.pdf', 
+        'HowCultureReallyWorks.pdf', 
+        'Top5CultureProblems.pdf',
+        'culture-playbook-101.pdf',
+        'playbook-design-template.docx',
+        'raci-model-framework.pdf',
+        'culture-team-charter-template.docx',
+        'maturity-self-assessment.pdf',
+        'culture-patterns-self-assessment.pdf'
+      ];
       if (!allowedFiles.includes(filename)) {
         return res.status(404).json({ message: "File not found" });
       }
