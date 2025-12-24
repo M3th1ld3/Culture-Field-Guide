@@ -204,36 +204,6 @@ export default function Resources() {
       description: "Write up a charter that creates an internal team to lead your culture change efforts.",
       outcome: "Make culture work official!",
       downloadFile: "culture-team-charter-template.docx"
-    },
-    {
-      id: "meeting-guide",
-      title: "The 'Meeting After the Meeting' Guide",
-      type: "Guide",
-      duration: "5 min read",
-      category: "Template",
-      icon: Eye,
-      description: "How to identify when psychological safety is missing from formal spaces.",
-      outcome: "Spot hidden culture signals you've been missing"
-    },
-    {
-      id: "wats-cheatsheet",
-      title: "WATS Framework Deep Dive",
-      type: "Reference",
-      duration: "10 pages",
-      category: "Template",
-      icon: FileText,
-      description: "Complete guide to Words, Actions, Thoughts, and Stuff with example observations and analysis techniques.",
-      outcome: "Master the observation framework"
-    },
-    {
-      id: "culture-playbook-workbook",
-      title: "Culture Change Playbook",
-      type: "Workbook",
-      duration: "30 pages",
-      category: "Template",
-      icon: BookOpen,
-      description: "Jamie Notter's complete workbook for planning and executing culture change initiatives.",
-      outcome: "A complete roadmap for your culture transformation"
     }
   ];
 
@@ -259,16 +229,6 @@ export default function Resources() {
       description: "Uncover the 8 common culture patterns that could be messing with your success.",
       outcome: "Instantly prioritize your culture change efforts",
       downloadFile: "culture-patterns-self-assessment.pdf"
-    },
-    {
-      id: "network-analysis",
-      title: "Organizational Network Analysis",
-      type: "Diagnostic",
-      duration: "Template + Guide",
-      category: "Diagnostic",
-      icon: Users,
-      description: "Map who actually influences decisions versus the org chart.",
-      outcome: "Know who to align with for maximum impact"
     }
   ];
 
