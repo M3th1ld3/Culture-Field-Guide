@@ -368,8 +368,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Subscription required" });
       }
 
-      // Serve the file
-      const filePath = path.join(__dirname, 'premium-content', filename);
+      // Serve the file - use process.cwd() for reliable path resolution
+      const filePath = path.join(process.cwd(), 'server', 'premium-content', filename);
       res.download(filePath, filename);
     } catch (error) {
       console.error("Error downloading premium content:", error);
