@@ -212,7 +212,7 @@ function SavedCard({ item, onUnsave, isRemoving }: { item: ContentItem; onUnsave
         {item.example && (
           <div className="mt-4 p-4 bg-muted/50 border border-dashed border-primary/20">
             <p className="text-xs font-mono uppercase text-muted-foreground mb-2">
-              {item.category === "mindset_shift" ? "Think About This" : "Try This"}
+              {(item.category === "mindset_shift" || item.category === "reflection_question") ? "Think About This" : "Try This"}
             </p>
             <p className="text-sm italic text-foreground/80">{item.example}</p>
           </div>
