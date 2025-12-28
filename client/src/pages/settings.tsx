@@ -185,6 +185,11 @@ export default function Settings() {
                 </>
               ) : (
                 <>
+                  <div className="mb-4 p-3 bg-primary/5 border border-primary/20 rounded-sm">
+                    <p className="text-sm text-primary font-medium">
+                      Start with a 14-day free trial — no credit card required.
+                    </p>
+                  </div>
                   <Button 
                     onClick={handleSubscribe}
                     disabled={isManagingSubscription}
