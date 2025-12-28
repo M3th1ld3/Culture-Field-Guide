@@ -307,7 +307,7 @@ function ContentCard({ item, expanded, onToggle, isSaved, onToggleSave, onCatego
   };
 
   const shareByEmail = () => {
-    window.open(`mailto:?subject=${encodeURIComponent(item.title)}&body=${encodeURIComponent(`${item.content}\n\n${shareUrl}`)}`, '_blank');
+    window.location.href = `mailto:?subject=${encodeURIComponent(item.title)}&body=${encodeURIComponent(`${item.content}\n\n${shareUrl}`)}`;
   };
 
   return (
