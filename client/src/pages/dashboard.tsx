@@ -149,6 +149,13 @@ export default function Dashboard() {
         </div>
       </div>
 
+      {/* App Intro */}
+      <div className="mb-8 text-center">
+        <p className="text-sm text-muted-foreground">
+          Culture Field Guide was developed by <a href="https://jamienotter.com" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-medium">Jamie Notter</a> based on his workplace culture research. Learn more at <a href="https://jamienotter.com" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-medium">jamienotter.com</a>
+        </p>
+      </div>
+
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* Stats Column */}
         <div className="space-y-6">
