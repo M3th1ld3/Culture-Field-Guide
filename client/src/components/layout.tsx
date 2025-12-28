@@ -380,25 +380,35 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         
         {/* Footer */}
         <footer className="max-w-5xl mx-auto w-full mt-16 pt-8 border-t border-dashed border-primary/20">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
-            <div className="flex items-center gap-4">
-              <a 
-                href="https://jamienotter.com" 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className="hover:text-primary transition-colors"
-              >
-                &copy; {new Date().getFullYear()} Jamie Notter
-              </a>
-            </div>
-            <div className="flex items-center gap-4 font-mono">
-              <Link href="/privacy" className="hover:text-primary transition-colors">
-                Privacy Policy
-              </Link>
-              <span className="text-primary/30">|</span>
-              <Link href="/terms" className="hover:text-primary transition-colors">
-                Terms of Use
-              </Link>
+          <div className="flex flex-col gap-6">
+            <nav className="flex flex-wrap items-center justify-center gap-4 text-sm font-mono">
+              <Link href="/dashboard" className="hover:text-primary transition-colors text-muted-foreground">Overview</Link>
+              <Link href="/journal" className="hover:text-primary transition-colors text-muted-foreground">Field Notes</Link>
+              <Link href="/tracker" className="hover:text-primary transition-colors text-muted-foreground">Impact Tracker</Link>
+              <Link href="/deep-dive" className="hover:text-primary transition-colors text-muted-foreground">Deep Dive</Link>
+              <Link href="/library" className="hover:text-primary transition-colors text-muted-foreground">Content Library</Link>
+              <Link href="/resources" className="hover:text-primary transition-colors text-muted-foreground">Toolkit</Link>
+            </nav>
+            <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
+              <div className="flex items-center gap-4">
+                <a 
+                  href="https://jamienotter.com" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="hover:text-primary transition-colors"
+                >
+                  &copy; {new Date().getFullYear()} Jamie Notter
+                </a>
+              </div>
+              <div className="flex items-center gap-4 font-mono">
+                <Link href="/privacy" className="hover:text-primary transition-colors">
+                  Privacy Policy
+                </Link>
+                <span className="text-primary/30">|</span>
+                <Link href="/terms" className="hover:text-primary transition-colors">
+                  Terms of Use
+                </Link>
+              </div>
             </div>
           </div>
         </footer>
