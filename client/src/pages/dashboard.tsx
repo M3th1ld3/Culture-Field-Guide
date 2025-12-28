@@ -71,7 +71,12 @@ export default function Dashboard() {
   const activeContent = persona ? content[persona] : content["Hacker"];
 
   // Fetch daily prompt from API (returns null if not authenticated)
-  const { data: dailyPrompt, isLoading: promptLoading } = useQuery({
+  const { data: dailyPrompt, isLoading: promptLoading } = useQuery<{
+    category: string;
+    title: string;
+    content: string;
+    example: string;
+  } | null>({
     queryKey: ["/api/daily-prompt"],
     queryFn: getQueryFn({ on401: "returnNull" }),
   });
