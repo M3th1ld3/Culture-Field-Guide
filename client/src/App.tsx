@@ -21,19 +21,20 @@ import { useLocation } from "wouter";
 import { useEffect } from "react";
 
 function Router() {
-  const { persona } = usePersona();
+  const { persona, isLoading } = usePersona();
   const [location, setLocation] = useLocation();
 
-  const publicPaths = ["/quiz", "/privacy", "/terms"];
+  const publicPaths = ["/quiz", "/privacy", "/terms", "/", "/dashboard"];
   useEffect(() => {
-    if (!persona && !publicPaths.includes(location)) {
+    if (!isLoading && !persona && !publicPaths.includes(location)) {
        setLocation("/quiz");
     }
-  }, [persona, location, setLocation]);
+  }, [persona, isLoading, location, setLocation]);
 
   return (
     <Switch>
       <Route path="/" component={Dashboard}/>
+      <Route path="/dashboard" component={Dashboard}/>
       <Route path="/quiz" component={Quiz}/>
       <Route path="/orientation" component={Orientation}/>
       <Route path="/journal" component={Journal}/>
