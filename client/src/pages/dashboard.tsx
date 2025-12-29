@@ -34,6 +34,7 @@ export default function Dashboard() {
         status: "SYSTEM STATUS: OPPORTUNITY DETECTED",
         statusColor: "text-secondary",
         statusBg: "bg-primary",
+        tagline: "Don't wait for permission.",
         greeting: "Agent Alex, welcome back. Today's focus is radical transparency. The system is ready for an update.",
         primaryAction: "Log Observation",
         secondaryAction: "View Toolkit",
@@ -46,6 +47,7 @@ export default function Dashboard() {
         status: "CATALYST STATUS: REACTION PRIMED",
         statusColor: "text-orange-500",
         statusBg: "bg-primary",
+        tagline: "Be the spark that starts the reaction.",
         greeting: "Catalyst Alex, the organization is stagnant. It needs a spark. Today's focus: Radical Transparency.",
         primaryAction: "Log Reaction",
         secondaryAction: "Catalyst Tools",
@@ -58,6 +60,7 @@ export default function Dashboard() {
         status: "MISSION STATUS: ON TRACK",
         statusColor: "text-blue-500",
         statusBg: "bg-primary",
+        tagline: "Work the system from within.",
         greeting: "Agent Alex, your directive is clear. Implement Radical Transparency protocols to align the team.",
         primaryAction: "File Report",
         secondaryAction: "Agency Resources",
@@ -107,7 +110,7 @@ export default function Dashboard() {
           <p className="font-mono text-xs uppercase tracking-[0.3em] mb-2" style={{ color: '#fbbf24' }}>Your Personal</p>
           <h1 className="font-mono text-4xl md:text-5xl font-bold mb-3 tracking-tight" style={{ color: '#ffffff' }}>Culture Field Guide</h1>
           <p className="text-lg max-w-xl mx-auto" style={{ color: '#cbd5e1' }}>
-            Observe patterns. Run experiments. Change your workplace from the inside.
+            {persona ? activeContent.tagline : "Observe patterns. Run experiments. Change your workplace from the inside."}
           </p>
         </div>
       </div>
