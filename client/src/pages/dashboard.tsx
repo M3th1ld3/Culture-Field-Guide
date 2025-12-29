@@ -110,8 +110,15 @@ export default function Dashboard() {
           <p className="font-mono text-xs uppercase tracking-[0.3em] mb-2" style={{ color: '#fbbf24' }}>Your Personal</p>
           <h1 className="font-mono text-4xl md:text-5xl font-bold mb-3 tracking-tight" style={{ color: '#ffffff' }}>Culture Field Guide</h1>
           <p className="text-lg max-w-xl mx-auto" style={{ color: '#cbd5e1' }}>
-            {persona ? activeContent.tagline : "Observe patterns. Run experiments. Change your workplace from the inside."}
+            Observe patterns. Run experiments. Change your workplace from the inside.
           </p>
+          {persona && (
+            <p className="mt-3 text-sm font-mono italic" style={{ 
+              color: persona === 'Hacker' ? '#22c55e' : persona === 'Catalyst' ? '#f97316' : '#3b82f6' 
+            }}>
+              "{activeContent.tagline}"
+            </p>
+          )}
         </div>
       </div>
 
