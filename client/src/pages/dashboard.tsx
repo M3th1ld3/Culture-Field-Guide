@@ -98,67 +98,72 @@ export default function Dashboard() {
 
   return (
     <Layout>
-      {/* Hero / Welcome */}
-      <div className="relative overflow-hidden border border-primary bg-card text-card-foreground mb-8 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+      {/* Journal Cover Header */}
+      <div className="relative overflow-hidden border-2 border-primary bg-primary text-secondary mb-8 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
         <div className="absolute inset-0 z-0">
-             <img src={heroBg} className="w-full h-full object-cover opacity-10 grayscale" alt="Background pattern" />
+             <img src={heroBg} className="w-full h-full object-cover opacity-5" alt="Background pattern" />
         </div>
-        <div className="relative z-10 p-8 md:p-12 flex flex-col md:flex-row gap-8 items-start">
-          <div className="max-w-2xl flex-1">
-            <div className={`inline-flex items-center gap-2 ${activeContent.statusBg} ${activeContent.statusColor} px-3 py-1 text-xs font-mono font-bold mb-4`}>
-              <span className={`w-2 h-2 ${activeContent.statusColor} bg-current rounded-full animate-pulse`}></span>
-              {activeContent.status}
-            </div>
-            
-            <div className="mb-6">
-                {promptLoading ? (
-                  <div className="flex items-center gap-2 py-8">
-                    <Loader2 className="h-5 w-5 animate-spin text-primary" />
-                    <span className="font-mono text-sm text-muted-foreground">Loading today's insight...</span>
-                  </div>
-                ) : (
-                  <>
-                    <div className="flex items-center gap-2 mb-2">
-                        <dailyContent.icon className="h-5 w-5 text-primary" />
-                        <span className="font-mono text-sm font-bold uppercase text-primary/70">{dailyContent.type}</span>
-                    </div>
-                    <h1 className="font-mono text-3xl md:text-4xl font-bold mb-4 leading-tight tracking-tighter">
-                    {dailyContent.title}
-                    </h1>
-                    <p className="text-lg text-muted-foreground mb-4 max-w-lg font-medium">
-                    {dailyContent.content}
-                    </p>
-                    {dailyContent.action && (
-                      <div className="bg-secondary/10 border-l-4 border-secondary p-4 mb-6">
-                          <p className="font-bold text-primary text-sm font-mono uppercase mb-1">Try This:</p>
-                          <p className="italic text-primary/80">{dailyContent.action}</p>
-                      </div>
-                    )}
-                  </>
-                )}
-            </div>
-
-            <div className="flex flex-wrap gap-4">
-              <Link href="/journal">
-                <Button size="lg" className="bg-primary text-secondary hover:bg-primary/90 shadow-none border-2 border-transparent hover:border-secondary transition-all rounded-none font-bold">
-                  <Terminal className="mr-2 h-4 w-4" /> {activeContent.primaryAction}
-                </Button>
-              </Link>
-              <Link href="/resources">
-                <Button size="lg" variant="outline" className="bg-white border-2 border-primary text-primary hover:bg-muted rounded-none font-bold shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:translate-y-[1px] hover:shadow-none transition-all">
-                  {activeContent.secondaryAction}
-                </Button>
-              </Link>
-            </div>
-          </div>
+        <div className="relative z-10 p-8 md:p-12 text-center">
+          <p className="font-mono text-xs uppercase tracking-[0.3em] text-secondary/70 mb-2">Your Personal</p>
+          <h1 className="font-mono text-4xl md:text-5xl font-bold mb-3 tracking-tight">Culture Field Guide</h1>
+          <p className="text-lg text-secondary/80 max-w-xl mx-auto mb-4">
+            Observe patterns. Run experiments. Change your workplace from the inside.
+          </p>
+          <p className="text-xs text-secondary/60 font-mono">
+            Based on the research of <a href="https://jamienotter.com" target="_blank" rel="noopener noreferrer" className="underline hover:text-secondary">Jamie Notter</a>
+          </p>
         </div>
       </div>
 
-      {/* App Intro */}
-      <div className="mb-8 text-center">
-        <p className="text-sm text-muted-foreground">
-          Culture Field Guide was developed by <a href="https://jamienotter.com" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-medium">Jamie Notter</a> based on his workplace culture research. Learn more at <a href="https://jamienotter.com" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-medium">jamienotter.com</a>
-        </p>
+      {/* Daily Insight */}
+      <div className="relative overflow-hidden border border-primary bg-card text-card-foreground mb-8 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+        <div className="relative z-10 p-6 md:p-8">
+          <div className={`inline-flex items-center gap-2 ${activeContent.statusBg} ${activeContent.statusColor} px-3 py-1 text-xs font-mono font-bold mb-4`}>
+            <span className={`w-2 h-2 ${activeContent.statusColor} bg-current rounded-full animate-pulse`}></span>
+            {activeContent.status}
+          </div>
+          
+          <div className="mb-6">
+              {promptLoading ? (
+                <div className="flex items-center gap-2 py-8">
+                  <Loader2 className="h-5 w-5 animate-spin text-primary" />
+                  <span className="font-mono text-sm text-muted-foreground">Loading today's insight...</span>
+                </div>
+              ) : (
+                <>
+                  <div className="flex items-center gap-2 mb-2">
+                      <dailyContent.icon className="h-5 w-5 text-primary" />
+                      <span className="font-mono text-sm font-bold uppercase text-primary/70">{dailyContent.type}</span>
+                  </div>
+                  <h2 className="font-mono text-2xl md:text-3xl font-bold mb-4 leading-tight tracking-tighter">
+                  {dailyContent.title}
+                  </h2>
+                  <p className="text-base text-muted-foreground mb-4 max-w-xl font-medium">
+                  {dailyContent.content}
+                  </p>
+                  {dailyContent.action && (
+                    <div className="bg-secondary/10 border-l-4 border-secondary p-4 mb-6">
+                        <p className="font-bold text-primary text-sm font-mono uppercase mb-1">Try This:</p>
+                        <p className="italic text-primary/80">{dailyContent.action}</p>
+                    </div>
+                  )}
+                </>
+              )}
+          </div>
+
+          <div className="flex flex-wrap gap-4">
+            <Link href="/journal">
+              <Button size="lg" className="bg-primary text-secondary hover:bg-primary/90 shadow-none border-2 border-transparent hover:border-secondary transition-all rounded-none font-bold">
+                <Terminal className="mr-2 h-4 w-4" /> {activeContent.primaryAction}
+              </Button>
+            </Link>
+            <Link href="/resources">
+              <Button size="lg" variant="outline" className="bg-white border-2 border-primary text-primary hover:bg-muted rounded-none font-bold shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:translate-y-[1px] hover:shadow-none transition-all">
+                {activeContent.secondaryAction}
+              </Button>
+            </Link>
+          </div>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
