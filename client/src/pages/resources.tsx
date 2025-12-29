@@ -335,8 +335,17 @@ export default function Resources() {
             className="w-full border-primary/30 text-primary hover:bg-primary/5 rounded-none font-mono text-xs"
             data-testid={`button-request-${item.id}`}
           >
-            <ArrowRight className="mr-2 h-3 w-3" />
-            Request Access
+            {item.downloadFile ? (
+              <>
+                <Download className="mr-2 h-3 w-3" />
+                Download
+              </>
+            ) : (
+              <>
+                <ArrowRight className="mr-2 h-3 w-3" />
+                Request Access
+              </>
+            )}
           </Button>
         )}
       </CardFooter>
