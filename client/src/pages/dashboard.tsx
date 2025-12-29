@@ -106,11 +106,8 @@ export default function Dashboard() {
         <div className="relative z-10 p-8 md:p-12 text-center">
           <p className="font-mono text-xs uppercase tracking-[0.3em] mb-2" style={{ color: '#fbbf24' }}>Your Personal</p>
           <h1 className="font-mono text-4xl md:text-5xl font-bold mb-3 tracking-tight" style={{ color: '#ffffff' }}>Culture Field Guide</h1>
-          <p className="text-lg max-w-xl mx-auto mb-4" style={{ color: '#cbd5e1' }}>
+          <p className="text-lg max-w-xl mx-auto" style={{ color: '#cbd5e1' }}>
             Observe patterns. Run experiments. Change your workplace from the inside.
-          </p>
-          <p className="text-xs font-mono" style={{ color: '#94a3b8' }}>
-            Based on the research of <a href="https://jamienotter.com" target="_blank" rel="noopener noreferrer" className="underline hover:text-white" style={{ color: '#fbbf24' }}>Jamie Notter</a>
           </p>
         </div>
       </div>

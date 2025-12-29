@@ -389,6 +389,17 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               <Link href="/library" className="hover:text-primary transition-colors text-muted-foreground">Content Library</Link>
               <Link href="/resources" className="hover:text-primary transition-colors text-muted-foreground">Toolkit</Link>
             </nav>
+            <p className="text-xs text-center text-muted-foreground">
+              All contents of this app are based on the research of{' '}
+              <a 
+                href="https://jamienotter.com" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="text-primary hover:underline font-medium"
+              >
+                Jamie Notter
+              </a>
+            </p>
             <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
               <div className="flex items-center gap-4">
                 <a 
