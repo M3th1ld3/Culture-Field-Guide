@@ -99,18 +99,18 @@ export default function Dashboard() {
   return (
     <Layout>
       {/* Journal Cover Header */}
-      <div className="relative overflow-hidden border-2 border-primary bg-primary text-secondary mb-8 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+      <div className="relative overflow-hidden border-2 border-primary bg-primary mb-8 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
         <div className="absolute inset-0 z-0">
-             <img src={heroBg} className="w-full h-full object-cover opacity-5" alt="Background pattern" />
+             <img src={heroBg} className="w-full h-full object-cover opacity-5 invert" alt="Background pattern" />
         </div>
         <div className="relative z-10 p-8 md:p-12 text-center">
-          <p className="font-mono text-xs uppercase tracking-[0.3em] text-secondary/70 mb-2">Your Personal</p>
-          <h1 className="font-mono text-4xl md:text-5xl font-bold mb-3 tracking-tight">Culture Field Guide</h1>
-          <p className="text-lg text-secondary/80 max-w-xl mx-auto mb-4">
+          <p className="font-mono text-xs uppercase tracking-[0.3em] text-amber-400/80 mb-2">Your Personal</p>
+          <h1 className="font-mono text-4xl md:text-5xl font-bold mb-3 tracking-tight text-white">Culture Field Guide</h1>
+          <p className="text-lg text-slate-300 max-w-xl mx-auto mb-4">
             Observe patterns. Run experiments. Change your workplace from the inside.
           </p>
-          <p className="text-xs text-secondary/60 font-mono">
-            Based on the research of <a href="https://jamienotter.com" target="_blank" rel="noopener noreferrer" className="underline hover:text-secondary">Jamie Notter</a>
+          <p className="text-xs text-slate-400 font-mono">
+            Based on the research of <a href="https://jamienotter.com" target="_blank" rel="noopener noreferrer" className="underline hover:text-white text-amber-400">Jamie Notter</a>
           </p>
         </div>
       </div>
