@@ -75,6 +75,21 @@ export default function Settings() {
         <p className="text-muted-foreground mb-8">Manage your preferences and account</p>
 
         <div className="space-y-6">
+          {/* How It Works */}
+          <Card className="border-2 border-primary/10 rounded-none shadow-sm bg-slate-50">
+            <CardHeader>
+              <CardTitle className="font-mono text-lg">How Culture Field Guide Works</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3 text-sm text-muted-foreground">
+              <p>
+                <strong className="text-primary">Logging in</strong> creates your free account and saves your progress, journal entries, and preferences. You can log in anytime without paying.
+              </p>
+              <p>
+                <strong className="text-primary">Subscribing</strong> unlocks premium content including downloadable templates, diagnostic tools, and the full Content Library. Start with a 14-day free trial — no credit card required.
+              </p>
+            </CardContent>
+          </Card>
+
           {/* Profile */}
           <Card className="border-2 border-primary/10 rounded-none shadow-sm">
             <CardHeader>
