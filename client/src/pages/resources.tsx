@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { redirectToCheckout, PRICE_IDS } from "@/lib/stripe";
 
 interface ToolkitItem {
   id: string;
@@ -83,25 +84,51 @@ export default function Resources() {
       localStorage.setItem('fieldnotes_prefill', prompt);
       setLocation('/journal');
     } else if (item.downloadFile) {
-      // Items with downloadFile - trigger premium download
-      window.open(`/api/download/premium/${item.downloadFile}`, '_blank');
+      // Items with downloadFile - check subscription first
+      if (hasSubscription) {
+        // Subscribed - download directly
+        window.open(`/api/download/premium/${item.downloadFile}`, '_blank');
+      } else if (!isAuthenticated) {
+        // Not logged in - redirect to login
+        window.location.href = '/api/login';
+      } else {
+        // Logged in but not subscribed - redirect to checkout
+        try {
+          await redirectToCheckout(PRICE_IDS.monthly);
+        } catch (error) {
+          console.error("Checkout error:", error);
+        }
+      }
     } else {
-      // Templates and Diagnostics without downloadFile - request access (notify Jamie)
-      try {
-        await fetch('/api/toolkit/request-access', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'include',
-          body: JSON.stringify({ 
-            itemId: item.id, 
-            itemTitle: item.title,
-            itemType: item.type 
-          }),
-        });
-        alert(`Thanks! Jamie will send you the ${item.title} directly. Check your email soon.`);
-      } catch (error) {
-        console.error("Request failed:", error);
-        alert("Something went wrong. Please try again.");
+      // Templates and Diagnostics without downloadFile - check subscription
+      if (hasSubscription) {
+        // Subscribed but no file - request access (notify Jamie)
+        try {
+          await fetch('/api/toolkit/request-access', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({ 
+              itemId: item.id, 
+              itemTitle: item.title,
+              itemType: item.type 
+            }),
+          });
+          alert(`Thanks! Jamie will send you the ${item.title} directly. Check your email soon.`);
+        } catch (error) {
+          console.error("Request failed:", error);
+          alert("Something went wrong. Please try again.");
+        }
+      } else if (!isAuthenticated) {
+        // Not logged in - redirect to login
+        window.location.href = '/api/login';
+      } else {
+        // Logged in but not subscribed - redirect to checkout
+        try {
+          await redirectToCheckout(PRICE_IDS.monthly);
+        } catch (error) {
+          console.error("Checkout error:", error);
+        }
       }
     }
   };
