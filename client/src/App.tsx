@@ -19,10 +19,15 @@ import Library from "@/pages/library";
 import Saved from "@/pages/saved";
 import { useLocation } from "wouter";
 import { useEffect } from "react";
+import { initGA } from "./lib/analytics";
+import { useAnalytics } from "./hooks/use-analytics";
 
 function Router() {
   const { persona, isLoading } = usePersona();
   const [location, setLocation] = useLocation();
+  
+  // Track page views
+  useAnalytics();
 
   const publicPaths = ["/quiz", "/privacy", "/terms", "/", "/dashboard"];
   useEffect(() => {
@@ -52,6 +57,13 @@ function Router() {
 }
 
 function App() {
+  // Initialize Google Analytics on app load
+  useEffect(() => {
+    if (import.meta.env.VITE_GA_MEASUREMENT_ID) {
+      initGA();
+    }
+  }, []);
+
   return (
     <QueryClientProvider client={queryClient}>
       <PersonaProvider>

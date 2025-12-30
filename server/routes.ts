@@ -2,11 +2,12 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { insertJournalEntrySchema, insertExperimentSchema, insertEmailLeadSchema } from "@shared/schema";
+import { insertJournalEntrySchema, insertExperimentSchema, insertEmailLeadSchema, insertAnalyticsEventSchema } from "@shared/schema";
 import { stripeService } from "./stripeService";
 import { getStripePublishableKey } from "./stripeClient";
 import { sendToolkitRequestNotification } from "./resendClient";
 import path from "path";
+import { v4 as uuidv4 } from "uuid";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Setup Replit authentication
@@ -617,6 +618,55 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error processing toolkit request:", error);
       res.status(500).json({ message: "Failed to process request" });
+    }
+  });
+
+  // Analytics event tracking (works for both logged-in and anonymous users)
+  app.post('/api/analytics/event', async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub || null;
+      const { eventType, eventData, page, referrer, userAgent } = req.body;
+      
+      if (!eventType) {
+        return res.status(400).json({ message: "Event type is required" });
+      }
+      
+      // Get or create session ID from cookie
+      let sessionId = req.cookies?.analytics_session;
+      if (!sessionId) {
+        sessionId = uuidv4();
+        res.cookie('analytics_session', sessionId, { 
+          maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
+          httpOnly: true,
+          sameSite: 'lax'
+        });
+      }
+      
+      await storage.trackAnalyticsEvent({
+        userId,
+        sessionId,
+        eventType,
+        page,
+        referrer,
+        userAgent,
+        eventData
+      });
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error tracking analytics event:", error);
+      res.status(500).json({ message: "Failed to track event" });
+    }
+  });
+  
+  // Get analytics summary (admin only for now)
+  app.get('/api/analytics/summary', isAuthenticated, async (req: any, res) => {
+    try {
+      const summary = await storage.getAnalyticsSummary();
+      res.json(summary);
+    } catch (error) {
+      console.error("Error fetching analytics summary:", error);
+      res.status(500).json({ message: "Failed to fetch analytics" });
     }
   });
 

@@ -7,6 +7,7 @@ import {
   userContentSaves,
   emailLeads,
   toolkitUsage,
+  analyticsEvents,
   type User,
   type UpsertUser,
   type JournalEntry,
@@ -18,6 +19,8 @@ import {
   type InsertEmailLead,
   type EmailLead,
   type ToolkitUsage,
+  type InsertAnalyticsEvent,
+  type AnalyticsEvent,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, sql, and, notInArray, inArray } from "drizzle-orm";
@@ -85,6 +88,15 @@ export interface IStorage {
   // Toolkit usage tracking
   trackToolkitInteraction(itemSlug: string, action: 'view' | 'click' | 'log'): Promise<void>;
   getToolkitUsage(): Promise<ToolkitUsage[]>;
+  
+  // Analytics tracking
+  trackAnalyticsEvent(event: InsertAnalyticsEvent): Promise<AnalyticsEvent>;
+  getAnalyticsSummary(): Promise<{
+    totalPageViews: number;
+    uniqueSessions: number;
+    topPages: { page: string; count: number }[];
+    recentEvents: AnalyticsEvent[];
+  }>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -627,6 +639,59 @@ export class DatabaseStorage implements IStorage {
 
   async getToolkitUsage(): Promise<ToolkitUsage[]> {
     return await db.select().from(toolkitUsage).orderBy(desc(toolkitUsage.clickCount));
+  }
+  
+  // Analytics tracking
+  async trackAnalyticsEvent(event: InsertAnalyticsEvent): Promise<AnalyticsEvent> {
+    const [analyticsEvent] = await db
+      .insert(analyticsEvents)
+      .values(event)
+      .returning();
+    return analyticsEvent;
+  }
+  
+  async getAnalyticsSummary(): Promise<{
+    totalPageViews: number;
+    uniqueSessions: number;
+    topPages: { page: string; count: number }[];
+    recentEvents: AnalyticsEvent[];
+  }> {
+    // Get total page views
+    const [pageViewResult] = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(analyticsEvents)
+      .where(eq(analyticsEvents.eventType, 'page_view'));
+    
+    // Get unique sessions
+    const [sessionResult] = await db
+      .select({ count: sql<number>`count(distinct ${analyticsEvents.sessionId})` })
+      .from(analyticsEvents);
+    
+    // Get top pages
+    const topPagesResult = await db
+      .select({
+        page: analyticsEvents.page,
+        count: sql<number>`count(*)`
+      })
+      .from(analyticsEvents)
+      .where(eq(analyticsEvents.eventType, 'page_view'))
+      .groupBy(analyticsEvents.page)
+      .orderBy(sql`count(*) desc`)
+      .limit(10);
+    
+    // Get recent events
+    const recentEvents = await db
+      .select()
+      .from(analyticsEvents)
+      .orderBy(desc(analyticsEvents.createdAt))
+      .limit(50);
+    
+    return {
+      totalPageViews: Number(pageViewResult?.count || 0),
+      uniqueSessions: Number(sessionResult?.count || 0),
+      topPages: topPagesResult.map(p => ({ page: p.page || 'unknown', count: Number(p.count) })),
+      recentEvents
+    };
   }
 }
 

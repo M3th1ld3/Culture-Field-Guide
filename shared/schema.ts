@@ -235,3 +235,24 @@ export const toolkitUsage = pgTable("toolkit_usage", {
 });
 
 export type ToolkitUsage = typeof toolkitUsage.$inferSelect;
+
+// Analytics events tracking (for both logged-in and anonymous users)
+export const analyticsEvents = pgTable("analytics_events", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id), // null for anonymous
+  sessionId: varchar("session_id", { length: 100 }), // browser session identifier
+  eventType: varchar("event_type", { length: 50 }).notNull(), // page_view, click, signup, etc.
+  page: varchar("page", { length: 255 }),
+  referrer: varchar("referrer", { length: 500 }),
+  userAgent: varchar("user_agent", { length: 500 }),
+  eventData: jsonb("event_data"), // additional event-specific data
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertAnalyticsEventSchema = createInsertSchema(analyticsEvents).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertAnalyticsEvent = z.infer<typeof insertAnalyticsEventSchema>;
+export type AnalyticsEvent = typeof analyticsEvents.$inferSelect;
