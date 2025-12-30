@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { Bell, Mail, Clock, CreditCard, User } from "lucide-react";
+import { Bell, Mail, Clock, CreditCard, User, BarChart3 } from "lucide-react";
+import { Link } from "wouter";
 import { usePersona } from "@/hooks/use-persona";
 import { redirectToCustomerPortal, redirectToCheckout, PRICE_IDS } from "@/lib/stripe";
 import { useToast } from "@/hooks/use-toast";
@@ -163,6 +164,32 @@ export default function Settings() {
                   data-testid="switch-weekly-digest"
                 />
               </div>
+            </CardContent>
+          </Card>
+
+          {/* Admin Tools */}
+          <Card className="border-2 border-blue-200 rounded-none shadow-sm bg-blue-50/50">
+            <CardHeader>
+              <div className="flex items-center gap-3">
+                <BarChart3 className="h-5 w-5 text-blue-600" />
+                <CardTitle className="font-mono text-lg text-blue-900">Admin Tools</CardTitle>
+              </div>
+              <CardDescription>Analytics and management tools</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Link href="/analytics">
+                <Button 
+                  variant="outline"
+                  className="w-full font-mono border-blue-300 text-blue-700 hover:bg-blue-100 rounded-none"
+                  data-testid="button-view-analytics"
+                >
+                  <BarChart3 className="h-4 w-4 mr-2" />
+                  View Traffic Analytics
+                </Button>
+              </Link>
+              <p className="text-xs text-muted-foreground text-center mt-3">
+                See page views, visitor stats, and conversion rates
+              </p>
             </CardContent>
           </Card>
 
