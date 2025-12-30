@@ -17,6 +17,7 @@ import Privacy from "@/pages/privacy";
 import Terms from "@/pages/terms";
 import Library from "@/pages/library";
 import Saved from "@/pages/saved";
+import Analytics from "@/pages/analytics";
 import { useLocation } from "wouter";
 import { useEffect } from "react";
 import { initGA } from "./lib/analytics";
@@ -29,7 +30,7 @@ function Router() {
   // Track page views
   useAnalytics();
 
-  const publicPaths = ["/quiz", "/privacy", "/terms", "/", "/dashboard"];
+  const publicPaths = ["/quiz", "/privacy", "/terms", "/", "/dashboard", "/analytics"];
   useEffect(() => {
     if (!isLoading && !persona && !publicPaths.includes(location)) {
        setLocation("/quiz");
@@ -51,6 +52,7 @@ function Router() {
       <Route path="/terms" component={Terms}/>
       <Route path="/library" component={Library}/>
       <Route path="/saved" component={Saved}/>
+      <Route path="/analytics" component={Analytics}/>
       <Route component={NotFound} />
     </Switch>
   );
