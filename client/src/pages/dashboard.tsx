@@ -2,10 +2,11 @@ import Layout from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { ArrowRight, CheckCircle2, Terminal, ShieldAlert, Sparkles, Zap, BrainCircuit, Eye, Briefcase, Lightbulb, Brain, HelpCircle, Loader2 } from "lucide-react";
+import { ArrowRight, CheckCircle2, Terminal, ShieldAlert, Sparkles, Zap, BrainCircuit, Eye, Briefcase, Lightbulb, Brain, HelpCircle, Loader2, BookOpen, Target, TrendingUp } from "lucide-react";
 import heroBg from "@assets/generated_images/minimalist_abstract_pattern_representing_a_disruption_in_a_structured_system.png";
 import { Link } from "wouter";
 import { usePersona } from "@/hooks/use-persona";
+import { useAuth } from "@/hooks/useAuth";
 import { useQuery } from "@tanstack/react-query";
 import { getQueryFn } from "@/lib/queryClient";
 
@@ -27,6 +28,7 @@ const categoryLabels: Record<string, string> = {
 
 export default function Dashboard() {
   const { persona } = usePersona();
+  const { isAuthenticated } = useAuth();
 
   // Content personalization map
   const content = {
@@ -118,6 +120,51 @@ export default function Dashboard() {
           </p>
         </div>
       </div>
+
+      {/* CTA for non-authenticated users */}
+      {!isAuthenticated && (
+        <div className="mb-8 border-2 border-primary bg-gradient-to-r from-amber-50 to-orange-50 p-6 md:p-8 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+          <div className="text-center mb-6">
+            <h2 className="font-mono text-2xl font-bold text-primary mb-2">Start Your Free 14-Day Trial</h2>
+            <p className="text-muted-foreground max-w-2xl mx-auto">
+              Get daily prompts, proven frameworks, and practical tools to change your workplace culture — no credit card required.
+            </p>
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+            <div className="flex items-start gap-3 bg-white/60 p-4 border border-primary/20">
+              <BookOpen className="h-5 w-5 text-primary mt-0.5 shrink-0" />
+              <div>
+                <p className="font-mono font-bold text-sm text-primary">Daily Field Notes</p>
+                <p className="text-xs text-muted-foreground">Guided prompts to spot culture patterns</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3 bg-white/60 p-4 border border-primary/20">
+              <Target className="h-5 w-5 text-primary mt-0.5 shrink-0" />
+              <div>
+                <p className="font-mono font-bold text-sm text-primary">Change Toolkit</p>
+                <p className="text-xs text-muted-foreground">Experiments & templates that work</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3 bg-white/60 p-4 border border-primary/20">
+              <TrendingUp className="h-5 w-5 text-primary mt-0.5 shrink-0" />
+              <div>
+                <p className="font-mono font-bold text-sm text-primary">Impact Tracker</p>
+                <p className="text-xs text-muted-foreground">See your progress over time</p>
+              </div>
+            </div>
+          </div>
+          
+          <div className="text-center">
+            <a href="/api/login">
+              <Button size="lg" className="bg-primary text-secondary hover:bg-primary/90 rounded-none font-mono font-bold shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:translate-y-[1px] hover:shadow-none transition-all px-8">
+                Start Free Trial <ArrowRight className="ml-2 h-4 w-4" />
+              </Button>
+            </a>
+            <p className="text-xs text-muted-foreground mt-3">No credit card required. Cancel anytime.</p>
+          </div>
+        </div>
+      )}
 
       {/* Daily Insight */}
       <div className="relative overflow-hidden border border-primary bg-card text-card-foreground mb-8 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
