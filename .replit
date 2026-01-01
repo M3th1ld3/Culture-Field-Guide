@@ -46,6 +46,7 @@ integrations = ["javascript_log_in_with_replit:1.0.0", "javascript_database:1.0.
 [userenv]
 
 [userenv.shared]
+VITE_GA_MEASUREMENT_ID = "G-8PP2EPH1PB"
 
 [userenv.production]
 
