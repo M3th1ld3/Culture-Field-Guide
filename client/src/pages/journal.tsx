@@ -683,11 +683,11 @@ export default function Journal() {
   
   return (
     <Layout>
-      <div className="max-w-3xl mx-auto">
+      <div className="max-w-3xl mx-auto w-full overflow-hidden px-1">
         <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 border-b pb-4 border-dashed">
-          <div>
-            <h1 className="font-mono text-3xl font-bold text-primary tracking-tight">Daily Field Notes</h1>
-            <p className="text-muted-foreground font-mono text-sm mt-1">Capture observations. Analyze patterns. Drive change.</p>
+          <div className="min-w-0">
+            <h1 className="font-mono text-2xl md:text-3xl font-bold text-primary tracking-tight">Daily Field Notes</h1>
+            <p className="text-muted-foreground font-mono text-xs md:text-sm mt-1 break-words">Capture observations. Analyze patterns. Drive change.</p>
           </div>
           
           <Popover>
@@ -753,34 +753,37 @@ export default function Journal() {
           }
         }} className="mb-6">
           <TabsList className={cn(
-            "grid w-full rounded-none h-auto p-0 bg-transparent gap-2",
+            "grid w-full rounded-none h-auto p-0 bg-transparent gap-1 md:gap-2",
             suggestedExperiment ? "grid-cols-3" : "grid-cols-2"
           )}>
             {suggestedExperiment && (
               <TabsTrigger 
                 value="suggested" 
-                className="rounded-none border-2 border-secondary bg-secondary/20 data-[state=active]:bg-secondary data-[state=active]:text-primary py-3"
+                className="rounded-none border-2 border-secondary bg-secondary/20 data-[state=active]:bg-secondary data-[state=active]:text-primary py-2 md:py-3 text-xs md:text-sm"
                 data-testid="tab-suggested"
               >
-                <Lightbulb className="h-4 w-4 mr-2" />
-                Suggested
+                <Lightbulb className="h-4 w-4 mr-1 md:mr-2" />
+                <span className="hidden sm:inline">Suggested</span>
+                <span className="sm:hidden">Try</span>
               </TabsTrigger>
             )}
             <TabsTrigger 
               value="prompted" 
-              className="rounded-none border-2 border-primary data-[state=active]:bg-primary data-[state=active]:text-secondary py-3"
+              className="rounded-none border-2 border-primary data-[state=active]:bg-primary data-[state=active]:text-secondary py-2 md:py-3 text-xs md:text-sm"
               data-testid="tab-prompted"
             >
-              <Sparkles className="h-4 w-4 mr-2" />
-              Daily Prompt
+              <Sparkles className="h-4 w-4 mr-1 md:mr-2" />
+              <span className="hidden sm:inline">Daily Prompt</span>
+              <span className="sm:hidden">Prompt</span>
             </TabsTrigger>
             <TabsTrigger 
               value="open" 
-              className="rounded-none border-2 border-primary data-[state=active]:bg-primary data-[state=active]:text-secondary py-3"
+              className="rounded-none border-2 border-primary data-[state=active]:bg-primary data-[state=active]:text-secondary py-2 md:py-3 text-xs md:text-sm"
               data-testid="tab-open"
             >
-              <PenLine className="h-4 w-4 mr-2" />
-              Open Entry
+              <PenLine className="h-4 w-4 mr-1 md:mr-2" />
+              <span className="hidden sm:inline">Open Entry</span>
+              <span className="sm:hidden">Open</span>
             </TabsTrigger>
           </TabsList>
         </Tabs>
@@ -788,18 +791,18 @@ export default function Journal() {
         <div className="space-y-6">
           {/* Suggested Experiment Section */}
           {entryType === 'suggested' && suggestedExperiment && (
-            <div className="bg-secondary text-primary p-6 shadow-[4px_4px_0px_0px_rgba(200,200,200,1)] relative overflow-hidden">
-              <div className="absolute top-0 right-0 p-2 opacity-20">
+            <div className="bg-secondary text-primary p-4 md:p-6 shadow-[4px_4px_0px_0px_rgba(200,200,200,1)] relative overflow-hidden">
+              <div className="absolute top-0 right-0 p-2 opacity-20 hidden md:block">
                 <Lightbulb className="h-24 w-24" />
               </div>
               <div className="relative z-10">
                 <div className="flex items-center gap-2 mb-3">
                   <span className="bg-primary text-secondary px-2 py-0.5 text-xs font-mono font-bold uppercase">Suggested Experiment</span>
                 </div>
-                <p className="text-xl font-mono font-bold leading-relaxed mb-2">
+                <p className="text-base md:text-xl font-mono font-bold leading-relaxed mb-2 break-words">
                   {suggestedExperiment.title}
                 </p>
-                <p className="text-sm opacity-80 leading-relaxed">
+                <p className="text-sm opacity-80 leading-relaxed break-words">
                   {suggestedExperiment.content}
                 </p>
               </div>
@@ -808,15 +811,15 @@ export default function Journal() {
 
           {/* Prompt Section (only for prompted entries) */}
           {entryType === 'prompted' && (
-            <div className="bg-primary text-primary-foreground p-6 shadow-[4px_4px_0px_0px_rgba(200,200,200,1)] relative overflow-hidden">
-              <div className="absolute top-0 right-0 p-2 opacity-20">
+            <div className="bg-primary text-primary-foreground p-4 md:p-6 shadow-[4px_4px_0px_0px_rgba(200,200,200,1)] relative overflow-hidden">
+              <div className="absolute top-0 right-0 p-2 opacity-20 hidden md:block">
                 <BrainCircuit className="h-24 w-24" />
               </div>
               <div className="relative z-10">
                 <div className="flex items-center gap-2 mb-3">
                   <span className="bg-secondary text-primary px-2 py-0.5 text-xs font-mono font-bold uppercase">Today's Prompt</span>
                 </div>
-                <p className="text-xl font-mono font-medium leading-relaxed">
+                <p className="text-base md:text-xl font-mono font-medium leading-relaxed break-words">
                   "{todaysPrompt.prompt}"
                 </p>
               </div>
@@ -825,12 +828,12 @@ export default function Journal() {
 
           {/* Open Entry Header */}
           {entryType === 'open' && (
-            <div className="bg-muted/50 border-2 border-dashed border-primary/30 p-6">
+            <div className="bg-muted/50 border-2 border-dashed border-primary/30 p-4 md:p-6">
               <div className="flex items-center gap-2 mb-2">
                 <PenLine className="h-5 w-5 text-primary" />
-                <span className="font-mono font-bold text-primary">Open Journal Entry</span>
+                <span className="font-mono font-bold text-primary text-sm md:text-base">Open Journal Entry</span>
               </div>
-              <p className="text-sm text-muted-foreground">
+              <p className="text-xs md:text-sm text-muted-foreground break-words">
                 Record any culture observation, experiment, or insight. Use the category and tags to organize your entries.
               </p>
             </div>
@@ -885,7 +888,7 @@ export default function Journal() {
               </div>
 
               {/* Writing Area */}
-              <div className="bg-white border-2 border-primary p-6 md:p-8 space-y-6 shadow-[8px_8px_0px_0px_rgba(0,0,0,0.1)]">
+              <div className="bg-white border-2 border-primary p-4 md:p-8 space-y-4 md:space-y-6 shadow-[4px_4px_0px_0px_rgba(0,0,0,0.1)] md:shadow-[8px_8px_0px_0px_rgba(0,0,0,0.1)]">
                 <div className="space-y-2">
                   <Label htmlFor="observation" className="text-sm font-bold text-primary uppercase font-mono bg-muted inline-block px-2 py-1">Words & Actions (Observation)</Label>
                   <p className="text-xs text-muted-foreground font-mono mb-2">What was actually said or done? (Be specific, no interpretations yet)</p>
