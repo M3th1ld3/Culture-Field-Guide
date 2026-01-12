@@ -348,6 +348,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               <li className="flex items-center gap-2"><Sparkles className="h-4 w-4" /> No credit card required</li>
             </ul>
           </div>
+          <p className="text-xs text-center text-muted-foreground">
+            After your trial: <span className="font-semibold">$19/month</span> or <span className="font-semibold">$199/year</span>
+          </p>
           <DialogFooter className="flex-col sm:flex-row gap-2">
             <Button 
               variant="outline" 

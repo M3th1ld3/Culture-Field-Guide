@@ -129,6 +129,9 @@ export default function Dashboard() {
             <p className="text-muted-foreground max-w-2xl mx-auto">
               Get daily prompts, proven frameworks, and practical tools to change your workplace culture — no credit card required.
             </p>
+            <p className="text-sm text-primary font-medium mt-2">
+              Then just $19/month or $199/year
+            </p>
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
