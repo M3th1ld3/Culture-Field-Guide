@@ -159,11 +159,14 @@ export default function Dashboard() {
           </div>
           
           <div className="text-center">
-            <a href="/api/login">
-              <Button size="lg" className="bg-primary text-secondary hover:bg-primary/90 rounded-none font-mono font-bold shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:translate-y-[1px] hover:shadow-none transition-all px-8">
-                Start Free Trial <ArrowRight className="ml-2 h-4 w-4" />
-              </Button>
-            </a>
+            <Button 
+              size="lg" 
+              className="bg-primary text-secondary hover:bg-primary/90 rounded-none font-mono font-bold shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:translate-y-[1px] hover:shadow-none transition-all px-8"
+              onClick={() => window.location.href = '/api/login'}
+              data-testid="button-start-trial-hero"
+            >
+              Start Free Trial <ArrowRight className="ml-2 h-4 w-4" />
+            </Button>
             <p className="text-xs text-muted-foreground mt-3">No credit card required. Cancel anytime.</p>
           </div>
         </div>
