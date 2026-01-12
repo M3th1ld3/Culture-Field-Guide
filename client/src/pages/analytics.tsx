@@ -17,23 +17,40 @@ interface AnalyticsSummary {
 }
 
 export default function Analytics() {
-  const { data: summary, isLoading } = useQuery<AnalyticsSummary>({
-    queryKey: ["/api/analytics/summary"],
-  });
-
-  const { data: user } = useQuery({
+  const { data: user, isLoading: userLoading } = useQuery({
     queryKey: ["/api/auth/user"],
+    retry: false,
   });
 
-  const { data: users } = useQuery({
-    queryKey: ["/api/analytics/users"],
+  const { data: summary, isLoading, error } = useQuery<AnalyticsSummary>({
+    queryKey: ["/api/analytics/summary"],
+    enabled: !!user,
+    retry: false,
   });
 
-  if (isLoading) {
+  if (userLoading || isLoading) {
     return (
       <Layout>
         <div className="flex items-center justify-center min-h-[400px]">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+        </div>
+      </Layout>
+    );
+  }
+
+  if (!user) {
+    return (
+      <Layout>
+        <div className="max-w-2xl mx-auto px-4 py-16 text-center">
+          <BarChart3 className="h-16 w-16 mx-auto text-gray-400 mb-4" />
+          <h1 className="text-2xl font-bold text-gray-900 mb-2">Login Required</h1>
+          <p className="text-gray-600 mb-6">You need to be logged in to view analytics data.</p>
+          <a 
+            href="/api/login" 
+            className="inline-flex items-center px-6 py-3 bg-primary text-white font-medium rounded-none hover:bg-primary/90"
+          >
+            Log In to View Analytics
+          </a>
         </div>
       </Layout>
     );
